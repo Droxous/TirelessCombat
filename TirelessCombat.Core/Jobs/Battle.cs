@@ -28,6 +28,9 @@ public interface IBattle
 {
     int Level { get; }
 
+    /// <summary>False before the pull.</summary>
+    bool InFight { get; }
+
     /// <summary>Learned. Many skills need a quest, so the level alone doesn't tell.</summary>
     bool Knows(uint skill);
 
@@ -100,8 +103,8 @@ public interface IBattle
 
 /// <param name="Skill">0 if there is nothing to do.</param>
 /// <param name="Why">For the player.</param>
-/// <param name="OnOther">Not at the target, but at another enemy in reach that doesn't have the effect of this skill yet.</param>
-public readonly record struct Choice(uint Skill, string Why, bool OnOther = false)
+/// <param name="Spreads">An effect of this skill. It goes to another enemy in reach that doesn't have it yet, not to the target.</param>
+public readonly record struct Choice(uint Skill, string Why, uint Spreads = 0)
 {
     public static readonly Choice None = new(0, "");
 
@@ -111,6 +114,16 @@ public readonly record struct Choice(uint Skill, string Why, bool OnOther = fals
 /// <summary>Plays one job.</summary>
 public interface IRotation
 {
+    /// <summary>Its number in the game, and that of the class it comes from, 0 if there is none.</summary>
+    (uint Job, uint Class) Numbers { get; }
+
+    SkillFact[] Skills { get; }
+
+    Sources About { get; }
+
+    /// <summary>The buttons that it plays on. The first one also tells how long a turn is.</summary>
+    uint[] Buttons(Aimed aimed);
+
     /// <summary>From how many enemies on it is better to hit them all at once.</summary>
     int GroupFrom(IBattle battle);
 
@@ -118,6 +131,27 @@ public interface IRotation
 
     /// <summary>The weaponskill that would come next, and whether it wants a side of the enemy.</summary>
     Choice NextTurn(IBattle battle, Aimed aimed);
+
+    /// <summary>From where on the enemy a skill does more: 1 for the flank, 2 for the rear, 0 for anywhere.</summary>
+    int SideOf(uint skill) => 0;
+
+    /// <summary>What a tank does for itself.</summary>
+    Choice Defend(IBattle battle, Threat threat) => Choice.None;
+
+    /// <summary>Helps those who are attacked. This matters most in story fights, where the fight is lost when one of them dies.</summary>
+    /// <param name="allies">Without the character.</param>
+    /// <param name="hasHealer">Somebody else heals.</param>
+    /// <param name="mayUse">Whether the skill reaches this ally.</param>
+    Help Protect(IBattle battle, Threat threat, IReadOnlyList<Ally> allies, bool hasHealer, Func<uint, ulong, bool> mayUse) => Help.None;
+}
+
+/// <summary>All jobs that have a rotation of their own.</summary>
+public static class Rotations
+{
+    public static readonly IRotation[] All = [new Paladin(), new Dragoon()];
+
+    /// <param name="job">The number of a job or class.</param>
+    public static IRotation? Of(uint job) => All.FirstOrDefault(x => x.Numbers.Job == job || x.Numbers.Class == job && job != 0);
 }
 
 public static class BattleExtensions

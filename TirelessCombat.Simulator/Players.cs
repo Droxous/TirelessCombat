@@ -3,13 +3,25 @@ using TirelessCombat.Core.Jobs;
 using TirelessCombat.Simulator.Jobs;
 using WrathCombo.Combos.PvE;
 using WrathCombo.CustomComboNS;
+using WrathCombo.CustomComboNS.Functions;
 
 namespace TirelessCombat.Simulator;
 
 public enum Played
 {
-    Dragoon,
     Paladin,
+    Dragoon,
+}
+
+/// <summary>What the simulator needs to play a job on both sides.</summary>
+/// <param name="Old">The simple mode for one enemy, and the one for groups.</param>
+internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCombo Single, CustomCombo Group)> Old)
+{
+    public static readonly Dictionary<Played, Entry> All = new()
+    {
+        [Played.Paladin] = new(new Paladin(), () => new PaladinRules(), () => (new PLD.PLD_ST_SimpleMode(), new PLD.PLD_AoE_SimpleMode())),
+        [Played.Dragoon] = new(new Dragoon(), () => new DragoonRules(), () => (new DRG.DRG_ST_SimpleMode(), new DRG.DRG_AoE_SimpleMode())),
+    };
 }
 
 /// <summary>Presses the buttons in the simulated world.</summary>
@@ -45,11 +57,9 @@ public sealed class OwnPlayer(IRotation rotation) : SimPlayer
             this.battle.Lives.Look(w.Now, w.InFight ? w.Alive.Select(x => ((ulong)w.Enemies.IndexOf(x), x.Health)) : []);
         }
 
-        if (!w.InFight || w.Target is null)
-            return;
-        if (rotation is Paladin && w.EnemyHit > 0)
+        if (w.InFight && w.EnemyHit > 0)
         {
-            var defence = Paladin.Defend(this.battle, new Threat
+            var defence = rotation.Defend(this.battle, new Threat
             {
                 Health = (float)w.HealthShare,
                 Loss = this.health.Loss,
@@ -63,11 +73,9 @@ public sealed class OwnPlayer(IRotation rotation) : SimPlayer
 
         var count = w.Alive.Count(x => x.Distance <= 5);
         var choice = rotation.Next(this.battle, count >= rotation.GroupFrom(this.battle) ? Aimed.Group : Aimed.Single);
-        var target = w.Target;
-        if (choice.OnOther && choice.Skill is Dragoon.ChaosThrust or Dragoon.ChaoticSpring)
-            target = this.battle.Spread(choice.Skill, choice.Skill == Dragoon.ChaosThrust ? Dragoon.HasChaosThrust : Dragoon.HasChaoticSpring) ?? target;
+        var target = choice.Spreads != 0 ? this.battle.Spread(choice.Skill, choice.Spreads) ?? w.Target : w.Target;
         // A weaponskill may be chosen early. An ability has to work at once.
-        if (!w.Use(choice.Skill, target) && w.Now >= w.LockEnd && w.Now >= w.CastEnd && (w.TurnLeft <= 0 || w.Fact(choice.Skill) is { Kind: SkillKind.Ability }))
+        if (!w.Use(choice.Skill, target) && w.InFight && target is not null && w.Now >= w.LockEnd && w.Now >= w.CastEnd && (w.TurnLeft <= 0 || w.Fact(choice.Skill) is { Kind: SkillKind.Ability }))
             this.Refused.Add(choice.Skill);
     }
 }
@@ -78,25 +86,25 @@ public sealed class OldPlayer(Played job) : SimPlayer
     /// <summary>From how many enemies on Wrath Combo uses its mode for groups, as it comes.</summary>
     private const int GroupFrom = 3;
 
-    private CustomCombo single = null!;
-    private CustomCombo group = null!;
+    private readonly uint single = Entry.All[job].Own.Buttons(Aimed.Single)[0];
+    private readonly uint group = Entry.All[job].Own.Buttons(Aimed.Group)[0];
+    private (CustomCombo Single, CustomCombo Group) modes;
 
     public override void Start(World w)
     {
-        (this.single, this.group) = job switch
-        {
-            Played.Dragoon => ((CustomCombo)new DRG.DRG_ST_SimpleMode(), (CustomCombo)new DRG.DRG_AoE_SimpleMode()),
-            _ => (new PLD.PLD_ST_SimpleMode(), new PLD.PLD_AoE_SimpleMode()),
-        };
+        Seam.World = w;
+        CustomComboFunctions.ForgetHandlers();
+        this.modes = Entry.All[job].Old();
+        w.Changed = CustomComboFunctions.TellHandlers;
     }
 
     public override void Play(World w)
     {
-        if (!w.InFight || w.Target is null)
-            return;
         Seam.World = w;
-        var needed = job == Played.Dragoon ? DRG.DoomSpike : PLD.TotalEclipse;
-        var isGroup = w.Knows(needed) && w.HitBy(needed, w.Target).Count() >= GroupFrom;
-        w.Use(isGroup ? this.group.Play(needed) : this.single.Play(job == Played.Dragoon ? DRG.TrueThrust : PLD.FastBlade), w.Target);
+        w.Other = null;
+        var button = w.Rules.Now(w, this.group);
+        var isGroup = w.Knows(this.group) && w.HitBy(w.Knows(button) ? button : this.group, w.Target).Count() >= GroupFrom;
+        var skill = isGroup ? this.modes.Group.Play(this.group) : this.modes.Single.Play(this.single);
+        w.Use(skill, w.Other is { Enemy: { } other } instead && instead.Skill == skill ? other : w.Target);
     }
 }

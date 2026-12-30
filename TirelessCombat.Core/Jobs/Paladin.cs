@@ -3,6 +3,14 @@ namespace TirelessCombat.Core.Jobs;
 /// <summary>The attacks of Gladiator and Paladin, from level 1 to 100. Where they come from: <see cref="Sources"/>.</summary>
 public sealed partial class Paladin : IRotation
 {
+    public (uint Job, uint Class) Numbers => (19, 1);
+
+    public SkillFact[] Skills => Facts;
+
+    public Sources About => Sources;
+
+    public uint[] Buttons(Aimed aimed) => [aimed == Aimed.Single ? FastBlade : TotalEclipse];
+
     public int GroupFrom(IBattle b)
     {
         if (!b.Knows(TotalEclipse))

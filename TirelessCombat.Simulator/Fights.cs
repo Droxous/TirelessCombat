@@ -1,5 +1,5 @@
+
 using TirelessCombat.Core.Jobs;
-using TirelessCombat.Simulator.Jobs;
 
 namespace TirelessCombat.Simulator;
 
@@ -21,6 +21,14 @@ public sealed record Fight(string Name, int Enemies, double Seconds, int Waves =
     ];
 }
 
+/// <summary>A fight in which the enemies hit back.</summary>
+/// <param name="Hit">What one hit costs without any defence, as a part of all health.</param>
+/// <param name="Healing">What the others heal in a second.</param>
+public sealed record Pull(Fight Fight, double Hit, double Healing)
+{
+    public static readonly Pull[] All = [new(Fight.All[1], 0.12, 0.02), new(Fight.All[4], 0.075, 0.03), new(Fight.All[5], 0.06, 0.04), new(Fight.All[6], 0.045, 0.05)];
+}
+
 /// <param name="Time">Seconds of fighting until all are dead.</param>
 /// <param name="Power">Own damage in a second of fighting.</param>
 /// <param name="Idle">Seconds in which a weaponskill could have been used, but wasn't.</param>
@@ -34,19 +42,19 @@ public static class Arena
     /// <summary>How long the way to the next enemies takes.</summary>
     private const double Way = 8;
 
+    /// <summary>To get ready before the first enemy.</summary>
+    private const double Before = 10;
+
     private static readonly Dictionary<(Played, int), double> Strengths = [];
 
-    public static JobRules RulesOf(Played job) => job switch
-    {
-        Played.Dragoon => new DragoonRules(),
-        _ => new PaladinRules(),
-    };
+    public static JobRules RulesOf(Played job) => Entry.All[job].Rules();
 
-    public static SimPlayer Own(Played job) => job switch
-    {
-        Played.Dragoon => new OwnPlayer(new Dragoon()),
-        _ => new OwnPlayer(new Paladin()),
-    };
+    public static SimPlayer Own(Played job) => new OwnPlayer(Entry.All[job].Own);
+
+    public static IEnumerable<Played> Tanks => Entry.All.Where(x => x.Value.Own.Skills.Any(y => y.Id == Role.Rampart)).Select(x => x.Key);
+
+    public static Result Defend(Played job, int level, Pull pull, bool isOwn) =>
+        Run(job, level, pull.Fight, () => isOwn ? Own(job) : new OldPlayer(job), w => (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing));
 
     /// <summary>What the old rotation does to one enemy in a second. All enemies get their health from it.</summary>
     public static double Strength(Played job, int level)
@@ -85,7 +93,7 @@ public static class Arena
         var strength = Strength(job, level);
         var all = Enumerable.Range(0, Tries).AsParallel().AsOrdered().Select(luck =>
         {
-            var w = new World(RulesOf(job), level);
+            var w = new World(RulesOf(job), level, luck);
             prepare?.Invoke(w);
             var waves = Waves(fight, strength, luck);
             var time = Play(w, player(), waves, fight.Friends * strength, fight.Enemies > 1, 3000);
@@ -98,6 +106,13 @@ public static class Arena
     public static double Play(World w, SimPlayer player, double[][] waves, double friends, bool friendsHitAll, double limit)
     {
         player.Start(w);
+        // Nobody is there yet.
+        for (var t = 0.0; t < Before; t += World.Step)
+        {
+            player.Play(w);
+            w.Move(0, false);
+        }
+
         var time = 0.0;
         foreach (var wave in waves)
         {
@@ -107,6 +122,7 @@ public static class Arena
                 w.Enemies.Add(new Dummy(health) { Distance = 2, NextHit = 1 + 0.4 * i++ });
             w.InFight = true;
             w.FightStart = w.Now;
+            w.Turns = 0;
             while (w.Alive.Any() && time < limit)
             {
                 if (w.Target is not { IsAlive: true })
@@ -118,11 +134,14 @@ public static class Arena
 
             w.InFight = false;
             w.Target = null;
+            w.IsWalking = true;
             for (var t = 0.0; t < Way; t += World.Step)
             {
                 player.Play(w);
                 w.Move(0, false);
             }
+
+            w.IsWalking = false;
         }
 
         return time;

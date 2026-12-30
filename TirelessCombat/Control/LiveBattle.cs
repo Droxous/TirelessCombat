@@ -24,6 +24,8 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
 
     public int Level => Player.Level;
 
+    public bool InFight => InCombat();
+
     public bool Knows(uint skill) => ActionLearned(skill) && GetActionLevel(skill) <= this.Level;
 
     public uint Now(uint skill) => OriginalHook(skill);
@@ -66,7 +68,7 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
     public int Stacks(uint status) => LocalPlayer.Status(status).Stacks;
 
     // Reprisal doesn't add up, so it doesn't matter who used it.
-    public float OnTarget(uint status) => CurrentTarget.Status(status, status == Paladin.HasReprisal).RemainingTimeOrZero();
+    public float OnTarget(uint status) => CurrentTarget.Status(status, status == Role.HasReprisal).RemainingTimeOrZero();
 
     public float Count(Gauge gauge) => gauge switch
     {

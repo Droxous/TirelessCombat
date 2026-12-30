@@ -1,3 +1,4 @@
+using ECommons.ExcelServices;
 using TirelessCombat.Core.Jobs;
 
 namespace TirelessCombat.Simulator;
@@ -23,6 +24,20 @@ public sealed class Dummy(double health)
     public bool IsAlive => this.Health > 0;
 }
 
+/// <summary>Somebody who fights along.</summary>
+public sealed class Friend(Job job)
+{
+    public Job Job => job;
+
+    /// <summary>0 to 1.</summary>
+    public double Health = 1;
+
+    /// <summary>When the own effects on this one end.</summary>
+    public readonly Dictionary<uint, double> Effects = [];
+
+    public bool IsAlive => this.Health > 0;
+}
+
 /// <summary>The clock, the character and the enemies. It knows the rules of the game that are the same for all jobs.</summary>
 public sealed class World
 {
@@ -36,16 +51,33 @@ public sealed class World
     public readonly JobRules Rules;
     public readonly int Level;
     public readonly List<Dummy> Enemies = [];
+    public readonly List<Friend> Friends = [];
+
+    /// <summary>For what the game leaves to luck.</summary>
+    public readonly Random Luck;
+
     public readonly Dictionary<uint, double> Used = [];
+    public readonly Dictionary<uint, Dummy?> UsedOn = [];
     public readonly List<uint> Woven = [];
     public readonly List<(double At, uint Skill)> Log = [];
     private readonly Dictionary<uint, double> fullAt = [];
     private readonly Dictionary<uint, double> effects = [];
+    private readonly Dictionary<uint, double> givenAt = [];
     private readonly Dictionary<uint, int> stacks = [];
     private readonly HashSet<uint> learned;
 
     public double Now;
     public double TurnEnd;
+
+    /// <summary>Of the last weaponskill or spell.</summary>
+    public double TurnLength = 2.5;
+
+    /// <summary>Weaponskills and spells in this fight.</summary>
+    public int Turns;
+
+    /// <summary>Somebody else than the target should get a skill.</summary>
+    internal (uint Skill, Dummy? Enemy, Friend? Friend, bool Self)? Other;
+
     public double LockEnd;
     public double CastEnd;
     public uint Combo;
@@ -79,12 +111,16 @@ public sealed class World
 
     public bool BigHitIsForAll;
 
+    /// <summary>An effect on the character comes or goes.</summary>
+    public Action<uint, bool>? Changed;
+
     private (uint Skill, Dummy? Target)? casting;
     private double nextAuto;
     private double nextTick = 3;
 
-    public World(JobRules rules, int level)
+    public World(JobRules rules, int level, int luck = 0)
     {
+        this.Luck = new Random(1000 + luck);
         this.Rules = rules;
         this.Level = level;
         this.learned = [.. rules.Facts.Where(x => x.Level <= level).Select(x => x.Id)];
@@ -97,7 +133,23 @@ public sealed class World
 
     public double Locked => Math.Max(0, Math.Max(this.LockEnd, this.CastEnd) - this.Now);
 
-    public bool IsMoving => this.Target is { Distance: > 3 };
+    public bool IsMoving => this.IsWalking || this.Target is { } target && target.Distance > this.Rules.AutoRange;
+
+    /// <summary>On the way to the next enemies.</summary>
+    public bool IsWalking;
+
+    public IEnumerable<(double At, uint Skill)> InThisFight => this.Log.Where(x => x.At >= this.FightStart);
+
+    public uint Last(SkillKind kind) => this.Log.LastOrDefault(x => this.Fact(x.Skill)!.Kind == kind).Skill;
+
+    public double Since(uint effect) => this.Has(effect) ? this.Now - this.givenAt.GetValueOrDefault(effect) : 0;
+
+    public double RecastOf(uint skill) => this.Fact(skill) is null ? 2.5 : HasOwnRecast(this.Fact(skill)!) ? this.Rules.RecastOf(this, skill) : this.Rules.TurnOf(this, skill);
+
+    public int ManaFor(uint skill) => this.Rules.ManaFor(this, skill);
+
+    /// <summary>Weaponskills and spells may have a recast time of their own, on top of the one they all share.</summary>
+    private static bool HasOwnRecast(SkillFact fact) => fact.Kind == SkillKind.Ability || fact.Recast > 6;
 
     public bool Knows(uint skill) => this.learned.Contains(skill);
 
@@ -113,9 +165,15 @@ public sealed class World
     {
         this.effects[effect] = this.Now + length;
         this.stacks[effect] = count;
+        this.givenAt[effect] = this.Now;
+        this.Changed?.Invoke(effect, true);
     }
 
-    public void Take(uint effect) => this.effects.Remove(effect);
+    public void Take(uint effect)
+    {
+        if (this.effects.Remove(effect))
+            this.Changed?.Invoke(effect, false);
+    }
 
     public void TakeOne(uint effect)
     {
@@ -130,17 +188,26 @@ public sealed class World
     public int Charges(uint skill)
     {
         var fact = this.Fact(skill);
-        if (fact is null || fact.Kind != SkillKind.Ability)
+        if (fact is null || !HasOwnRecast(fact))
             return this.TurnLeft <= 0 ? 1 : 0;
-        return this.MaxCharges(skill) - (int)Math.Ceiling(this.WaitForAll(skill) / fact.Recast - 1e-9);
+        return this.MaxCharges(skill) - (int)Math.Ceiling(this.WaitForAll(skill) / this.RecastOf(skill) - 1e-9);
     }
 
     public double Wait(uint skill)
     {
         var fact = this.Fact(skill);
-        if (fact is null || fact.Kind != SkillKind.Ability)
+        if (fact is null || !HasOwnRecast(fact))
             return this.TurnLeft;
-        return Math.Max(0, this.WaitForAll(skill) - fact.Recast * (this.MaxCharges(skill) - 1));
+        var own = Math.Max(0, this.WaitForAll(skill) - this.RecastOf(skill) * (this.MaxCharges(skill) - 1));
+        return fact.Kind == SkillKind.Ability ? own : Math.Max(own, this.TurnLeft);
+    }
+
+    /// <summary>It is ready again earlier.</summary>
+    public void Shorten(uint skill, double seconds)
+    {
+        var group = this.Rules.CooldownOf(skill);
+        if (this.fullAt.TryGetValue(group, out var at))
+            this.fullAt[group] = at - seconds;
     }
 
     public bool IsInReach(uint skill, Dummy? enemy) =>
@@ -160,7 +227,7 @@ public sealed class World
     {
         if (skill == 0 || !this.Knows(skill) || this.Fact(skill) is not { } fact || this.Now < this.LockEnd || this.Now < this.CastEnd)
             return false;
-        if (this.Rules.Now(this, skill) != skill || !this.Rules.IsAllowed(this, skill) || this.Mana < this.Rules.ManaFor(skill))
+        if (this.Rules.Now(this, skill) != skill || !this.Rules.IsAllowed(this, skill) || this.Mana < this.ManaFor(skill))
             return false;
         if (fact.Range > 0 && (target is not { IsAlive: true } || target.Distance > fact.Range))
             return false;
@@ -169,23 +236,27 @@ public sealed class World
         {
             if (this.Charges(skill) < 1)
                 return false;
-            var group = this.Rules.CooldownOf(skill);
-            this.fullAt[group] = Math.Max(this.Now, this.fullAt.GetValueOrDefault(group)) + fact.Recast;
+            this.StartRecast(skill);
             this.Woven.Add(skill);
             this.LockEnd = this.Now + this.Rules.LockOf(skill) + Delay;
             this.Apply(skill, target);
             return true;
         }
 
-        if (this.TurnLeft > 0)
+        if (this.TurnLeft > 0 || HasOwnRecast(fact) && this.Charges(skill) < 1)
             return false;
         var cast = this.Rules.CastOf(this, skill);
         if (cast > 0 && this.IsMoving)
             return false;
         if (this.InFight)
             this.Idle += Math.Max(0, this.Now - Math.Max(this.TurnEnd, this.FightStart));
+        if (this.InFight)
+            this.Turns++;
         this.Woven.Clear();
-        this.TurnEnd = this.Now + 2.5;
+        this.TurnLength = this.Rules.TurnOf(this, skill);
+        this.TurnEnd = this.Now + this.TurnLength;
+        if (HasOwnRecast(fact))
+            this.StartRecast(skill);
         if (cast > 0)
         {
             this.CastEnd = this.Now + cast;
@@ -198,6 +269,12 @@ public sealed class World
         }
 
         return true;
+    }
+
+    private void StartRecast(uint skill)
+    {
+        var group = this.Rules.CooldownOf(skill);
+        this.fullAt[group] = Math.Max(this.Now, this.fullAt.GetValueOrDefault(group)) + this.RecastOf(skill);
     }
 
     /// <summary>Hits everything the skill reaches.</summary>
@@ -229,6 +306,8 @@ public sealed class World
             this.Apply(cast.Skill, cast.Target);
         }
 
+        foreach (var (effect, _) in this.effects.Where(x => x.Value <= this.Now).ToArray())
+            this.Take(effect);
         if (this.Now >= this.ComboEnd)
             this.Combo = 0;
         this.Rules.Pass(this);
@@ -250,12 +329,12 @@ public sealed class World
         }
 
         this.Suffer();
-        if (this.InFight && this.Target is { IsAlive: true, Distance: <= 3 } target)
+        if (this.InFight && this.Target is { IsAlive: true } target && target.Distance <= this.Rules.AutoRange)
         {
             if (this.Now >= this.nextAuto && this.casting is null)
             {
-                this.nextAuto = this.Now + this.Rules.AutoDelay;
-                this.Hurt(target, 90 * this.Rules.AutoDelay / 3 * this.Rules.Power(this));
+                this.nextAuto = this.Now + this.Rules.AutoDelay * this.Rules.Haste(this);
+                this.Hurt(target, this.Rules.AutoPotency * this.Rules.AutoDelay / 3 * this.Rules.Power(this));
                 this.Rules.OnAuto(this);
             }
 
@@ -308,8 +387,9 @@ public sealed class World
     private void Apply(uint skill, Dummy? target)
     {
         this.Used[skill] = this.Now;
+        this.UsedOn[skill] = target;
         this.Log.Add((this.Now, skill));
-        this.Mana -= this.Rules.ManaFor(skill);
+        this.Mana -= this.ManaFor(skill);
         this.Rules.Apply(this, skill, target);
     }
 
@@ -327,7 +407,31 @@ public abstract class JobRules(SkillFact[] facts)
 
     public SkillFact[] Facts => facts;
 
+    public abstract Job Job { get; }
+
+    /// <summary>Between two hits of the weapon.</summary>
     public abstract double AutoDelay { get; }
+
+    /// <summary>For three seconds.</summary>
+    public virtual double AutoPotency => 90;
+
+    public virtual double AutoRange => 3;
+
+    /// <summary>What the player sees of it, in the shape of the game.</summary>
+    public virtual object? Gauge(World w) => null;
+
+    /// <summary>The number behind a gauge that our rotations ask for.</summary>
+    public virtual double Count(World w, Gauge gauge) => 0;
+
+    public virtual bool HasPet => false;
+
+    /// <summary>Less than 1 is faster.</summary>
+    public virtual double Haste(World w) => 1;
+
+    /// <summary>How long a weaponskill or spell holds up the next one.</summary>
+    public virtual double TurnOf(World w, uint skill) => (this.byId[skill].Recast is > 0 and <= 6 and var own ? own : 2.5) * this.Haste(w);
+
+    public virtual double RecastOf(World w, uint skill) => this.byId[skill].Recast;
 
     public SkillFact? FactOf(uint skill) => this.byId.GetValueOrDefault(skill);
 
@@ -344,7 +448,7 @@ public abstract class JobRules(SkillFact[] facts)
 
     public virtual bool IsAllowed(World w, uint skill) => true;
 
-    public virtual int ManaFor(uint skill) => 0;
+    public virtual int ManaFor(World w, uint skill) => 0;
 
     public virtual double CastOf(World w, uint skill) => this.byId[skill].Cast;
 

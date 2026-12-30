@@ -44,15 +44,20 @@ public enum Guarding
     /// <summary>Helps the whole group.</summary>
     ForAll,
 
-    /// <summary>Nothing hurts for some seconds.</summary>
+    /// <summary>Nothing hurts for some seconds, or it can't kill.</summary>
     Invulnerable,
+
+    /// <summary>Brings back own health.</summary>
+    Heal,
 }
 
 /// <param name="Status">Of the character, or of the enemy if <paramref name="IsOnEnemy"/>.</param>
 /// <param name="Strength">Part of a hit that it takes away.</param>
-/// <param name="Cost">Of the gauge.</param>
 /// <param name="Enemies">With fewer enemies around it isn't worth it.</param>
-public sealed record Protection(uint Skill, uint Status, Guarding Kind, float Strength, float Length, bool IsOnEnemy = false, int Cost = 0, int Enemies = 1);
+/// <param name="IsFree">Ready again so soon that there is nothing to save.</param>
+/// <param name="Below">Only with less health than this, 0 to 1.</param>
+/// <param name="If">What else it needs, for example a part of the gauge.</param>
+public sealed record Protection(uint Skill, uint Status, Guarding Kind, float Strength, float Length, bool IsOnEnemy = false, int Enemies = 1, bool IsFree = false, float Below = 2, Func<IBattle, bool>? If = null);
 
 /// <summary>Spreads the defensive skills of a tank over a fight, instead of using all at once.</summary>
 public static class Defence
@@ -98,13 +103,16 @@ public static class Defence
         if (b.IsMoving && b.FightTime < 15 && threat.Health > 0.6f)
             return Choice.None;
 
+        if (Ready(b, all, Guarding.Heal, threat) is { } heal)
+            return new(heal.Skill, "Brings health back");
+
         var isHard = threat.Attackers >= BigPull || threat.Loss > HardHits || threat.Health < 0.5f;
         if (isHard && strong <= 0.5f && Ready(b, all, Guarding.Strong, threat) is { } next)
             return new(next.Skill, "One after the other, not all at once");
 
         // The small ones fill the time in which there is no strong one, and those that are always there are always used.
         var covered = all.Any(x => x.Kind == Guarding.Small && Left(b, x) > 0.5f);
-        if (!covered && all.FirstOrDefault(x => x.Kind == Guarding.Small && (x.Cost > 0 || strong <= 0.5f && isHard) && IsReady(b, x, threat)) is { } filler)
+        if (!covered && all.FirstOrDefault(x => x.Kind == Guarding.Small && (x.IsFree || strong <= 0.5f && isHard) && IsReady(b, x, threat)) is { } filler)
             return new(filler.Skill, "Takes something off every hit");
 
         return Choice.None;
@@ -124,7 +132,7 @@ public static class Defence
         all.FirstOrDefault(x => x.Kind == kind && IsReady(b, x, threat));
 
     private static bool IsReady(IBattle b, Protection x, Threat threat) =>
-        b.IsReady(x.Skill) && Left(b, x) <= 0.5f && b.Count(Gauge.Oath) >= x.Cost && Math.Max(threat.Attackers, x.IsOnEnemy ? b.Hits(x.Skill) : 0) >= x.Enemies && (!x.IsOnEnemy || b.Hits(x.Skill) > 0);
+        b.IsReady(x.Skill) && Left(b, x) <= 0.5f && threat.Health < x.Below && x.If?.Invoke(b) != false && Math.Max(threat.Attackers, x.IsOnEnemy ? b.Hits(x.Skill) : 0) >= x.Enemies && (!x.IsOnEnemy || b.Hits(x.Skill) > 0);
 
     private static float Left(IBattle b, Protection x) => x.IsOnEnemy ? b.OnTarget(x.Status) : b.Mine(x.Status);
 }

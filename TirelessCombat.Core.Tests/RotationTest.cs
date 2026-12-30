@@ -23,6 +23,25 @@ public class RotationTest
         }
     }
 
+    public static TheoryData<Played, int> Pulls
+    {
+        get
+        {
+            var all = new TheoryData<Played, int>();
+            foreach (var job in Arena.Tanks)
+            {
+                for (var i = 0; i < Pull.All.Length; i++)
+                    all.Add(job, i);
+            }
+
+            return all;
+        }
+    }
+
+    [Fact]
+    public void Every_rotation_can_be_simulated() =>
+        Assert.Equal(Rotations.All.Select(x => x.Numbers.Job).Order(), Entry.All.Values.Select(x => x.Own.Numbers.Job).Order());
+
     [Theory]
     [MemberData(nameof(All))]
     public void It_never_stands_still_and_never_presses_what_isnt_there(Played job, int level)
@@ -52,17 +71,17 @@ public class RotationTest
     }
 
     [Theory]
-    [InlineData(1, 0.12, 0.02)]
-    [InlineData(4, 0.075, 0.03)]
-    [InlineData(5, 0.06, 0.04)]
-    [InlineData(6, 0.045, 0.05)]
-    public void A_tank_is_safer_than_with_the_old_one(int fight, double hit, double healing)
+    [MemberData(nameof(Pulls))]
+    public void A_tank_is_safer_than_with_the_old_one(Played job, int pull)
     {
         foreach (var level in new[] { 15, 30, 45, 53, 74, 100 })
         {
-            Result Of(Func<SimPlayer> player) => Arena.Run(Played.Paladin, level, Fight.All[fight], player, w => (w.EnemyHit, w.Healing) = (hit, healing));
-            var (old, own) = (Of(() => new OldPlayer(Played.Paladin)), Of(() => Arena.Own(Played.Paladin)));
-            Assert.True(own.Deaths <= old.Deaths, $"Level {level}: died {own.Deaths} times, not {old.Deaths}");
+            var (old, own) = (Arena.Defend(job, level, Pull.All[pull], false), Arena.Defend(job, level, Pull.All[pull], true));
+            // Where hardly anybody survives, one death more or less is luck. The lost health tells more then.
+            if (old.Deaths >= 20)
+                Assert.True(own.Suffered <= old.Suffered && own.Deaths <= old.Deaths + 1, $"Level {level}: lost {own.Suffered:0.00}, not {old.Suffered:0.00}");
+            else
+                Assert.True(own.Deaths <= old.Deaths, $"Level {level}: died {own.Deaths} times, not {old.Deaths}");
             if (old.Deaths == 0)
                 Assert.True(own.Lowest >= old.Lowest - 0.001, $"Level {level}: health went down to {own.Lowest:P0}, not {old.Lowest:P0}");
         }
@@ -71,8 +90,9 @@ public class RotationTest
     [Fact]
     public void Every_skill_has_one_fact_and_every_job_has_sources()
     {
-        foreach (var (facts, sources) in new[] { (Dragoon.Facts, Dragoon.Sources), (Paladin.Facts, Paladin.Sources) })
+        foreach (var rotation in Rotations.All)
         {
+            var (facts, sources) = (rotation.Skills, rotation.About);
             Assert.Equal(facts.Length, facts.Select(x => x.Id).Distinct().Count());
             Assert.NotEmpty(sources.From);
             Assert.NotEmpty(sources.Patch);

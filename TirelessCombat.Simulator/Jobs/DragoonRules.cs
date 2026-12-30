@@ -1,3 +1,5 @@
+using Dalamud.Game.ClientState.JobGauge.Types;
+using ECommons.ExcelServices;
 using TirelessCombat.Core.Jobs;
 using static TirelessCombat.Core.Jobs.Dragoon;
 
@@ -9,7 +11,23 @@ public sealed class DragoonRules() : JobRules(Dragoon.Facts)
     public double DragonEnd;
     public int Focus;
 
+    public override Job Job => Job.DRG;
+
     public override double AutoDelay => 2.8;
+
+    public override double Count(World w, Gauge gauge) => gauge switch
+    {
+        Core.Jobs.Gauge.Focus => this.Focus,
+        Core.Jobs.Gauge.Dragon => Math.Max(0, this.DragonEnd - w.Now),
+        _ => 0,
+    };
+
+    public override object Gauge(World w) => new DRGGauge
+    {
+        IsLOTDActive = this.DragonEnd > w.Now,
+        LOTDTimer = (short)(Math.Max(0, this.DragonEnd - w.Now) * 1000),
+        FirstmindsFocusCount = (byte)this.Focus,
+    };
 
     public override int Charges(uint skill, int level) => skill == LifeSurge && level >= 88 ? 2 : 1;
 

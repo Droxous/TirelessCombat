@@ -3,14 +3,21 @@ namespace TirelessCombat.Core.Jobs;
 /// <summary>Lancer and Dragoon, from level 1 to 100. Where it comes from: <see cref="Sources"/>.</summary>
 public sealed partial class Dragoon : IRotation
 {
+    public (uint Job, uint Class) Numbers => (22, 4);
+
+    public SkillFact[] Skills => Facts;
+
+    public Sources About => Sources;
+
+    public uint[] Buttons(Aimed aimed) => [aimed == Aimed.Single ? TrueThrust : DoomSpike];
+
     /// <summary>An enemy that dies earlier isn't worth the damage over time: Full Thrust does more until then.</summary>
     private const float DotPays = 11;
 
     /// <summary>The same for a second enemy, which costs a whole combo with Full Thrust.</summary>
     private const float SpreadPays = 15;
 
-    /// <summary>From where on the enemy a skill does more: 1 for the flank, 2 for the rear, 0 for anywhere.</summary>
-    public static int SideOf(uint skill) => skill switch
+    public int SideOf(uint skill) => skill switch
     {
         ChaosThrust or ChaoticSpring or WheelingThrust => 2,
         FangAndClaw => 1,
@@ -45,7 +52,7 @@ public sealed partial class Dragoon : IRotation
                 return new(b.Now(VorpalThrust), "Next hit of the combo");
             case Disembowel or SpiralBlow when b.Knows(ChaosThrust):
                 var chaos = b.Now(ChaosThrust);
-                return new(chaos, "Damage over time", b.OnTarget(DotOf(chaos)) > DotPays && b.CanSpread(chaos, DotOf(chaos), SpreadPays));
+                return new(chaos, "Damage over time", b.OnTarget(DotOf(chaos)) > DotPays && b.CanSpread(chaos, DotOf(chaos), SpreadPays) ? DotOf(chaos) : 0);
             case VorpalThrust or LanceBarrage when b.Knows(FullThrust):
                 return new(b.Now(FullThrust), "Strongest hit of the combo");
             case ChaosThrust or ChaoticSpring when b.Knows(WheelingThrust):

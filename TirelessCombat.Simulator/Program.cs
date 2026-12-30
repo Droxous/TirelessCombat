@@ -22,21 +22,25 @@ if (args is ["log", ..])
 
 if (args is ["tank", ..])
 {
-    // How much health a pull costs, and whether the tank survives it.
-    Console.WriteLine("| Level | Enemies | Old: lost | Ours: lost | Old: lowest | Ours: lowest | Old: deaths | Ours: deaths |");
-    Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|");
-    foreach (var level in args.Length > 1 ? args[1].Split(',').Select(int.Parse) : [15, 30, 38, 45, 53, 60, 74, 82, 92, 100])
+    // How much health a pull costs, and whether the tank survives it: tank [job] [levels]
+    foreach (var job in Arena.Tanks.Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
     {
-        foreach (var (fight, hit, healing) in new[] { (Fight.All[1], 0.12, 0.02), (Fight.All[4], 0.075, 0.03), (Fight.All[5], 0.06, 0.04), (Fight.All[6], 0.045, 0.05) })
+        Console.WriteLine($"\n### {job}\n");
+        Console.WriteLine("| Level | Enemies | Old: lost | Ours: lost | Old: lowest | Ours: lowest | Old: deaths | Ours: deaths |");
+        Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|");
+        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : [15, 30, 38, 45, 53, 60, 74, 82, 92, 100])
         {
-            Result Of(Func<SimPlayer> player) => Arena.Run(Played.Paladin, level, fight, player, w => (w.EnemyHit, w.Healing) = (hit, healing));
-            var old = Of(() => new OldPlayer(Played.Paladin));
-            var own = Of(() => Arena.Own(Played.Paladin));
-            Console.WriteLine($"| {level} | {fight.Enemies} | {old.Suffered:0.00} | {own.Suffered:0.00} | {old.Lowest:0.00} | {own.Lowest:0.00} | {old.Deaths} | {own.Deaths} |");
+            foreach (var pull in Pull.All)
+            {
+                var (old, own) = (Arena.Defend(job, level, pull, false), Arena.Defend(job, level, pull, true));
+                Console.WriteLine($"| {level} | {pull.Fight.Enemies} | {old.Suffered:0.00} | {own.Suffered:0.00} | {Lowest(old)} | {Lowest(own)} | {old.Deaths} | {own.Deaths} |");
+            }
         }
     }
 
     return;
+
+    static string Lowest(Result x) => x.Deaths > 0 ? "dead" : x.Lowest.ToString("0%");
 }
 
 foreach (var job in Enum.GetValues<Played>().Where(x => args.Length == 0 || args[0] is "all" || x.ToString().Equals(args[0], StringComparison.OrdinalIgnoreCase)))

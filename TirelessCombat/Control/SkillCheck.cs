@@ -16,7 +16,7 @@ internal static class SkillCheck
     {
         get
         {
-            if (OwnRotation.Knowledge is not var (sources, facts))
+            if (OwnRotation.Current is not { About: var sources, Skills: var facts })
                 return [];
             if (!Known.TryGetValue(sources.Job, out var changes))
                 Known[sources.Job] = changes = [.. facts.SelectMany(x => x.Changes(Read(x.Id)))];

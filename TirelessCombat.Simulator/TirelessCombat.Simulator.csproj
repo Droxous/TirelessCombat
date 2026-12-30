@@ -16,9 +16,10 @@
   </ItemGroup>
   <!-- The rotations of Wrath Combo, the very files of the plugin, played as the opponent. -->
   <ItemGroup>
-    <Compile Include="..\TirelessCombat\Combos\PvE\DRG\DRG_Simple.cs" Link="Old\DRG_Simple.cs" />
-    <Compile Include="..\TirelessCombat\Combos\PvE\DRG\DRG_Helper.cs" Link="Old\DRG_Helper.cs" />
-    <Compile Include="..\TirelessCombat\Combos\PvE\PLD\PLD_Simple.cs" Link="Old\PLD_Simple.cs" />
-    <Compile Include="..\TirelessCombat\Combos\PvE\PLD\PLD_Helper.cs" Link="Old\PLD_Helper.cs" />
+    <OldJob Include="WAR;DRK;GNB;PLD;MNK;DRG;NIN;SAM;RPR;VPR;BRD;MCH;DNC;BLM;SMN;RDM;PCT;WHM;SCH;AST;SGE" />
+    <Compile Include="@(OldJob->'..\TirelessCombat\Combos\PvE\%(Identity)\%(Identity).cs')" Link="Old\%(Filename).cs" />
+    <Compile Include="@(OldJob->'..\TirelessCombat\Combos\PvE\%(Identity)\%(Identity)_Helper.cs')" Link="Old\%(Filename).cs" />
+    <Compile Include="..\TirelessCombat\Combos\PvE\DRK\DRK_ActionLogic.cs" Link="Old\DRK_ActionLogic.cs" />
+    <Compile Include="..\TirelessCombat\Combos\PvE\ALL\Roles\*.cs;..\TirelessCombat\Combos\PvE\ALL\JobClasses.cs" Link="Old\%(Filename).cs" />
   </ItemGroup>
 </Project>

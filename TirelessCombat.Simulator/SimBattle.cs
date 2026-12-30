@@ -1,6 +1,5 @@
 using TirelessCombat.Core;
 using TirelessCombat.Core.Jobs;
-using TirelessCombat.Simulator.Jobs;
 
 namespace TirelessCombat.Simulator;
 
@@ -11,11 +10,13 @@ public sealed class SimBattle(World w) : IBattle
 
     public int Level => w.Level;
 
+    public bool InFight => w.InFight;
+
     public bool Knows(uint skill) => w.Knows(skill);
 
     public uint Now(uint skill) => w.Rules.Now(w, skill);
 
-    public float Wait(uint skill) => (float)w.Wait(skill);
+    public float Wait(uint skill) => (float)Math.Max(0, w.Wait(skill) - (w.Fact(skill)?.Kind == SkillKind.Ability ? 0 : w.TurnLeft));
 
     public float WaitForAll(uint skill) => (float)w.WaitForAll(skill);
 
@@ -23,7 +24,7 @@ public sealed class SimBattle(World w) : IBattle
 
     public float TurnLeft => (float)w.TurnLeft;
 
-    public float Turn => 2.5f;
+    public float Turn => (float)(2.5 * w.Rules.Haste(w));
 
     public float Locked => (float)w.Locked;
 
@@ -41,17 +42,11 @@ public sealed class SimBattle(World w) : IBattle
 
     public float OnTarget(uint status) => Left(w.Target, status);
 
-    public float Count(Gauge gauge) => gauge switch
-    {
-        Gauge.Focus => (w.Rules as DragoonRules)?.Focus ?? 0,
-        Gauge.Dragon => (float)Math.Max(0, ((w.Rules as DragoonRules)?.DragonEnd ?? 0) - w.Now),
-        Gauge.Oath => (w.Rules as PaladinRules)?.Oath ?? 0,
-        _ => 0,
-    };
+    public float Count(Gauge gauge) => (float)w.Rules.Count(w, gauge);
 
     public int Mana => w.Mana;
 
-    public int ManaFor(uint skill) => w.Rules.ManaFor(skill);
+    public int ManaFor(uint skill) => w.ManaFor(skill);
 
     public bool HasTarget => w.Target is { IsAlive: true };
 

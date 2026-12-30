@@ -9,7 +9,7 @@ public class DefenceTest
 
     private readonly FakeBattle b = new();
 
-    private uint Next(Threat threat) => Paladin.Defend(this.b, threat).Skill;
+    private uint Next(Threat threat) => new Paladin().Defend(this.b, threat).Skill;
 
     [Fact]
     public void One_strong_skill_after_the_other()
@@ -24,7 +24,7 @@ public class DefenceTest
         Assert.Equal(0u, this.Next(Pull));
         this.b.Effects.Clear();
         this.b.Oath = 0;
-        Assert.Equal(Paladin.Rampart, this.Next(Pull));
+        Assert.Equal(Role.Rampart, this.Next(Pull));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class DefenceTest
     public void It_protects_who_is_attacked()
     {
         uint Help(float health, bool isAttacked, bool hasHealer = false, bool reaches = true) =>
-            Paladin.Protect(this.b, Calm, [new Ally(7, health, isAttacked)], hasHealer, (_, _) => reaches).Choice.Skill;
+            new Paladin().Protect(this.b, Calm, [new Ally(7, health, isAttacked)], hasHealer, (_, _) => reaches).Choice.Skill;
 
         this.b.Oath = 50;
         Assert.Equal(0u, Help(0.9f, true));
@@ -86,8 +86,8 @@ public class DefenceTest
     public void It_heals_itself_when_nobody_else_does()
     {
         var danger = Calm with { Health = 0.3f, Loss = 0.03f };
-        Assert.Equal(new Help(new Choice(Paladin.Clemency, "Nobody else heals you"), 0), Paladin.Protect(this.b, danger, [], false, (_, _) => true));
-        Assert.Equal(Help.None, Paladin.Protect(this.b, danger, [], true, (_, _) => true));
+        Assert.Equal(new Help(new Choice(Paladin.Clemency, "Nobody else heals you"), 0), new Paladin().Protect(this.b, danger, [], false, (_, _) => true));
+        Assert.Equal(Help.None, new Paladin().Protect(this.b, danger, [], true, (_, _) => true));
     }
 
     [Fact]
@@ -96,9 +96,10 @@ public class DefenceTest
         this.b.Combo = Dragoon.Disembowel;
         this.b.TurnLeft = 0;
         this.b.Effects[Dragoon.HasChaosThrust] = 20;
-        Assert.False(new Dragoon().Next(this.b, Aimed.Single).OnOther);
+        Assert.Equal(0u, new Dragoon().Next(this.b, Aimed.Single).Spreads);
         this.b.HasSecond = true;
-        Assert.Equal((Dragoon.ChaosThrust, true), (new Dragoon().Next(this.b, Aimed.Single).Skill, new Dragoon().Next(this.b, Aimed.Single).OnOther));
+        var next = new Dragoon().Next(this.b, Aimed.Single);
+        Assert.Equal((Dragoon.ChaosThrust, Dragoon.HasChaosThrust), (next.Skill, next.Spreads));
     }
 
     /// <summary>A fight at level 60 in which everything is ready.</summary>
@@ -110,6 +111,7 @@ public class DefenceTest
         public bool HasSecond;
 
         public int Level => 62;
+        public bool InFight => true;
         public bool Knows(uint skill) => Paladin.Facts.Concat(Dragoon.Facts).Any(x => x.Id == skill && x.Level <= this.Level);
         public uint Now(uint skill) => skill;
         public float Wait(uint skill) => this.Waits.GetValueOrDefault(skill);

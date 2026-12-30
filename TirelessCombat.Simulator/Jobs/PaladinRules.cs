@@ -1,5 +1,8 @@
+using Dalamud.Game.ClientState.JobGauge.Types;
+using ECommons.ExcelServices;
 using TirelessCombat.Core.Jobs;
 using static TirelessCombat.Core.Jobs.Paladin;
+using static TirelessCombat.Core.Jobs.Role;
 
 namespace TirelessCombat.Simulator.Jobs;
 
@@ -8,7 +11,13 @@ public sealed class PaladinRules() : JobRules(Paladin.Facts)
 {
     public int Oath = 50;
 
+    public override Job Job => Job.PLD;
+
     public override double AutoDelay => 2.24;
+
+    public override double Count(World w, Gauge gauge) => gauge == Core.Jobs.Gauge.Oath ? this.Oath : 0;
+
+    public override object Gauge(World w) => new PLDGauge { OathGauge = (byte)this.Oath };
 
     public override int Charges(uint skill, int level) => skill == Intervene ? 2 : 1;
 
@@ -21,7 +30,7 @@ public sealed class PaladinRules() : JobRules(Paladin.Facts)
         _ => skill,
     };
 
-    public override int ManaFor(uint skill) => FactOf(skill)!.Kind == SkillKind.Spell ? skill == Clemency ? 2000 : 1000 : 0;
+    public override int ManaFor(World w, uint skill) => FactOf(skill)!.Kind == SkillKind.Spell ? skill == Clemency ? 2000 : 1000 : 0;
 
     public override uint Now(World w, uint skill)
     {

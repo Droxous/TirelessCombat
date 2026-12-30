@@ -34,7 +34,7 @@ internal static class RotationsPage
         if (changed)
             Service.Configuration.Save();
 
-        if (OwnRotation.Knowledge is not var (sources, _))
+        if (OwnRotation.Current is not { About: var sources })
             return;
         Widgets.Section("Where it comes from");
         Widgets.TextWrapped($"{sources.Job}, checked with patch {sources.Patch}.", Theme.Colors.Text);

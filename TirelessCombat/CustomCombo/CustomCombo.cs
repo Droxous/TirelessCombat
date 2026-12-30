@@ -2,6 +2,7 @@
 using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using System.Collections.Generic;
+using TirelessCombat.Control;
 using WrathCombo.Attributes;
 using WrathCombo.Combos.PvE;
 using WrathCombo.Core;
@@ -82,7 +83,7 @@ internal abstract partial class CustomCombo : CustomComboFunctions
             return true;
         }
 
-        uint resultingActionID = Invoke(actionID);
+        uint resultingActionID = OwnRotation.Play(Preset, actionID) ?? Invoke(actionID);
 
         var presetException = _presetsAllowedToReturnUnchanged
             .TryGetValue(Preset, out var actionException);

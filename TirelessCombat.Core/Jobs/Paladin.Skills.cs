@@ -64,9 +64,7 @@ public sealed partial class Paladin
 
     public static readonly SkillFact[] Facts =
     [
-        new(Rampart, "Rampart", 8, Ability, 90),
-        new(Reprisal, "Reprisal", 22, Ability, 60, 0, 5, Circle),
-        new(ArmsLength, "Arm's Length", 32, Ability, 120),
+        .. Role.Tank,
         new(FastBlade, "Fast Blade", 1, Weaponskill, 2.5f, 3),
         new(FightOrFlight, "Fight or Flight", 2, Ability, 60),
         new(RiotBlade, "Riot Blade", 4, Weaponskill, 2.5f, 3),
