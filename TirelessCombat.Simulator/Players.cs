@@ -1,4 +1,5 @@
 using System.Reflection;
+using Dalamud.Game.ClientState.Objects.Types;
 using TirelessCombat.Core;
 using TirelessCombat.Core.Jobs;
 using TirelessCombat.Simulator.Jobs;
@@ -49,7 +50,7 @@ internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCo
         [Played.WhiteMage] = new(new WhiteMage(), () => new WhiteMageRules(), () => (new WHM.WHM_ST_Simple_DPS(), new WHM.WHM_AoE_Simple_DPS()), Heals: () => (new WHM.WHM_SimpleST_Heals(), new WHM.WHM_Simple_AoEHeals())),
         [Played.Sage] = new(new Sage(), () => new SageRules(), () => (new SGE.SGE_ST_Simple_DPS(), new SGE.SGE_AoE_Simple_DPS()), Heals: () => (new SGE.SGE_ST_Simple_Heal(), new SGE.SGE_AoE_Simple_Heal())),
         [Played.Scholar] = new(new Scholar(), () => new ScholarRules(), () => (new SCH.SCH_ST_Simple_DPS(), new SCH.SCH_AoE_Simple_DPS()), Heals: () => (new SCH.SCH_Simple_ST_Heal(), new SCH.SCH_Simple_AoE_Heal())),
-        [Played.Astrologian] = new(new Astrologian(), () => new AstrologianRules(), () => (new AST.AST_ST_Simple_DPS(), new AST.AST_AOE_Simple_DPS()), Heals: () => (new AST.AST_Simple_ST_Heals(), new AST.AST_Simple_AoE_Heals())),
+        [Played.Astrologian] = new(new Astrologian(), () => new AstrologianRules(), () => (new AST.AST_ST_Simple_DPS(), new AST.AST_AOE_Simple_DPS()), typeof(AST), () => (new AST.AST_Simple_ST_Heals(), new AST.AST_Simple_AoE_Heals())),
         [Played.Reaper] = new(new Reaper(), () => new ReaperRules(), () => (new RPR.RPR_ST_SimpleMode(), new RPR.RPR_AoE_SimpleMode())),
         [Played.Viper] = new(new Viper(), () => new ViperRules(), () => (new VPR.VPR_ST_SimpleMode(), new VPR.VPR_AoE_SimpleMode())),
         [Played.RedMage] = new(new RedMage(), () => new RedMageRules(), () => (new RDM.RDM_ST_SimpleMode(), new RDM.RDM_AoE_SimpleMode())),
@@ -148,9 +149,12 @@ public sealed class OldPlayer(Played job) : SimPlayer
         w.Changed = CustomComboFunctions.TellHandlers;
     }
 
+    /// <summary>It changes while the old code plays.</summary>
+    internal static bool IsKept(FieldInfo x) => x is { IsLiteral: false, IsInitOnly: false } && (x.FieldType.IsValueType || x.FieldType == typeof(IGameObject));
+
     private static void Forget(Type type)
     {
-        foreach (var x in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(x => x is { IsLiteral: false, IsInitOnly: false } && x.FieldType.IsValueType))
+        foreach (var x in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(x => IsKept(x)))
             x.SetValue(null, null);
         foreach (var x in type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Where(x => !x.ContainsGenericParameters && x.Name != "Config"))
             Forget(x);

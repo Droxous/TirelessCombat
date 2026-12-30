@@ -69,14 +69,25 @@ public class HealingTest
     }
 
     [Theory]
-    [MemberData(nameof(Levels))]
-    public void Not_more_people_die_than_with_the_old_one(Played job, int level)
+    [MemberData(nameof(Healers))]
+    public void Not_more_people_die_than_with_the_old_one(Played job)
     {
-        // A boss for eight needs a level at which there are any.
-        var all = Trouble.All.Where(x => x.Members <= 4 || level >= 50).Select(x => (Old: Clinic.Run(job, level, x, false, 8), Own: Clinic.Run(job, level, x, true, 8))).ToArray();
-        var (old, own) = (all.Sum(x => x.Old.Deaths), all.Sum(x => x.Own.Deaths));
-        // Where many die anyway, a few more or less are luck. The whole table is in docs/ROTATIONS.md.
-        Assert.True(own <= old + 2 + old / 10, $"{own} died, not {old}");
-        Assert.True(all.Average(x => x.Own.Lowest) > all.Average(x => x.Old.Lowest) - 0.03, $"Lowest health {all.Average(x => x.Own.Lowest):P0}, not {all.Average(x => x.Old.Lowest):P0}");
+        // Once as it comes, and once with its settings for announced hits, which make it a good deal safer.
+        var (old, prepared, own) = (0, 0, 0);
+        var (oldLowest, ownLowest) = (0.0, 0.0);
+        foreach (var level in new[] { 30, 45, 53, 74, 100 })
+        {
+            foreach (var trouble in Trouble.All.Where(x => x.Members <= 4 || level >= 50))
+            {
+                var (a, b, c) = (Clinic.Run(job, level, trouble, false, 8), Clinic.Run(job, level, trouble, false, 8, true), Clinic.Run(job, level, trouble, true, 8));
+                (old, prepared, own) = (old + a.Deaths, prepared + b.Deaths, own + c.Deaths);
+                (oldLowest, ownLowest) = (oldLowest + b.Lowest, ownLowest + c.Lowest);
+            }
+        }
+
+        // Every fight by itself is in docs/ROTATIONS.md.
+        Assert.True(own <= old, $"{own} died, not {old}");
+        Assert.True(own <= prepared * 1.1, $"{own} died, not {prepared}");
+        Assert.True(ownLowest >= oldLowest, $"Lowest health {ownLowest:0.00}, not {oldLowest:0.00}");
     }
 }

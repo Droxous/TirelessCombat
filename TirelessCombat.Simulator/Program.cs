@@ -42,14 +42,14 @@ if (args is ["heal", ..])
     foreach (var job in Clinic.Healers.Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
     {
         Console.WriteLine($"\n### {job}\n");
-        Console.WriteLine("| Level | Fight | Old: deaths | Ours: deaths | Old: lowest | Ours: lowest | Old: mana | Ours: mana | Own damage |");
-        Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|---:|");
+        Console.WriteLine("| Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |");
+        Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|");
         foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : [15, 30, 45, 53, 60, 74, 82, 92, 100])
         {
             foreach (var trouble in Trouble.All.Where(x => x.Members == 4 || level >= 50))
             {
-                var (old, own) = (Clinic.Run(job, level, trouble, false), Clinic.Run(job, level, trouble, true));
-                Console.WriteLine($"| {level} | {trouble.Name} | {old.Deaths} | {own.Deaths} | {old.Lowest:0%} | {own.Lowest:0%} | {old.Mana:0} | {own.Mana:0} | {(own.Power / old.Power - 1) * 100:+0.0;-0.0;0.0} |");
+                var (old, prepared, own) = (Clinic.Run(job, level, trouble, false), Clinic.Run(job, level, trouble, false, prepares: true), Clinic.Run(job, level, trouble, true));
+                Console.WriteLine($"| {level} | {trouble.Name} | {old.Deaths} | {prepared.Deaths} | {own.Deaths} | {old.Lowest:0%} | {prepared.Lowest:0%} | {own.Lowest:0%} | {(own.Power / old.Power - 1) * 100:+0.0;-0.0;0.0} | {(own.Power / prepared.Power - 1) * 100:+0.0;-0.0;0.0} |");
             }
         }
     }
@@ -59,7 +59,8 @@ if (args is ["heal", ..])
 
 if (args is ["tank", ..])
 {
-    // How much health a pull costs, and whether the tank survives it: tank [job] [levels]
+    // How much health a pull costs, and whether the tank survives it: tank [job] [levels] [how often]
+    var tries = args.Length > 3 ? int.Parse(args[3]) : Arena.Tries;
     foreach (var job in Arena.Tanks.Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
     {
         Console.WriteLine($"\n### {job}\n");
@@ -69,7 +70,7 @@ if (args is ["tank", ..])
         {
             foreach (var pull in Pull.All)
             {
-                var (old, own) = (Arena.Defend(job, level, pull, false), Arena.Defend(job, level, pull, true));
+                var (old, own) = (Arena.Defend(job, level, pull, false, tries), Arena.Defend(job, level, pull, true, tries));
                 Console.WriteLine($"| {level} | {pull.Fight.Enemies} | {old.Suffered:0.00} | {own.Suffered:0.00} | {Lowest(old)} | {Lowest(own)} | {old.Deaths} | {own.Deaths} |");
             }
         }

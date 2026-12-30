@@ -1,3 +1,4 @@
+using System.Reflection;
 
 using TirelessCombat.Core.Jobs;
 
@@ -52,6 +53,17 @@ public static class Arena
 
     private static readonly Dictionary<(Played, int), double> Strengths = [];
 
+    /// <summary>The jobs whose old code is played by one fight at a time.</summary>
+    public static IEnumerable<string> PlaysAlone() => Entry.All.Values.Select(x => x.Keeps?.Name).OfType<string>();
+
+    /// <summary>The jobs whose old code keeps something from one moment to the next. When the pet was there last is only for the game, here it always is.</summary>
+    public static IEnumerable<string> Remembering() => typeof(OldPlayer).Assembly.GetTypes()
+        .Where(x => x.Namespace == "WrathCombo.Combos.PvE" && !x.ContainsGenericParameters && Entry.All.Values.Any(y => JobOf(x) == JobOf(y.Old().Single.GetType())))
+        .Where(x => x.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Any(y => OldPlayer.IsKept(y) && !y.Name.Contains("SummonTime") && !y.FieldType.Name.EndsWith("Gauge", StringComparison.Ordinal)))
+        .Select(JobOf).Distinct();
+
+    private static string JobOf(Type type) => type.DeclaringType is { } outer ? JobOf(outer) : type.Name;
+
     public static IRotation RotationOf(Played job) => Entry.All[job].Own;
 
     public static JobRules RulesOf(Played job) => Entry.All[job].Rules();
@@ -60,8 +72,8 @@ public static class Arena
 
     public static IEnumerable<Played> Tanks => Entry.All.Where(x => x.Value.Own.Skills.Any(y => y.Id == Role.Rampart)).Select(x => x.Key);
 
-    public static Result Defend(Played job, int level, Pull pull, bool isOwn) =>
-        Run(job, level, pull.Fight, () => isOwn ? Own(job) : new OldPlayer(job), w => (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing));
+    public static Result Defend(Played job, int level, Pull pull, bool isOwn, int tries = Tries) =>
+        Run(job, level, pull.Fight, () => isOwn ? Own(job) : new OldPlayer(job), w => (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing), tries);
 
     /// <summary>What the old rotation does to one enemy in a second. All enemies get their health from it.</summary>
     public static double Strength(Played job, int level)

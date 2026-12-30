@@ -68,24 +68,39 @@ internal static unsafe class Fight
     {
         get
         {
-            var me = Player.Object!;
-            var strength = Healing.UsualStrength(Player.Level);
-            return new Ward([.. Allies.Select(x => ((ulong?)x.Id).GetObject()).OfType<IBattleChara>().Prepend(me)
-                .Where(x => x.GameObjectId == me.GameObjectId || !x.IsDead && x.IsTargetable && IsInRange(x, 30) && IsInLineOfSight(x))
-                .Where(x => x.MaxHp > 0 && !StatusCache.HasStatusInCacheList(StatusCache.DoNotHealStatuses, x)).Select(x =>
-                {
-                    var isMe = x.GameObjectId == me.GameObjectId;
-                    var isTank = x.GetRole() == CombatRole.Tank;
-                    return new Patient(x.GameObjectId, (float)x.CurrentHp / x.MaxHp, isMe ? MyHealth.Loss : TheirHealth.GetValueOrDefault(x.GameObjectId)?.Loss ?? 0, x.ShieldPercentage / 100f,
-                        isTank ? strength * Healing.TankShare : strength, isTank, isMe, isMe || IsInRange(x, 18), status => LiveBattle.LeftOf(x.Status(status, FromPets.Contains(status))));
-                })])
-            {
-                HitForAllIn = Threat.HitForAllIn,
-                BigHitIn = Threat.BigHitIn,
-                BigHitAt = TryGetTankBusterTarget(out var target) ? target.GameObjectId : 0,
-                HasDead = HasDead,
-            };
+            // It holds on to the game's own characters, so it must not live longer than one frame.
+            var frame = Svc.PluginInterface.UiBuilder.FrameCount;
+            if (field is null || wardOf != frame)
+                (field, wardOf) = (LookAtAll(), frame);
+            return field;
         }
+    }
+
+    private static ulong wardOf;
+
+    private static Ward LookAtAll()
+    {
+        var me = Player.Object!;
+        var strength = Healing.UsualStrength(Player.Level);
+        var settings = AutoRotationController.cfg.HealerSettings;
+        // The boss plugin knows more and earlier, but signs and casts of the enemies can be seen without it.
+        var bigHitAt = settings.HandleTankbusters && TryGetTankBusterTarget(out var target) ? target : null;
+        var isForAll = settings.HandleRaidwides && GroupDamageIncoming(4f);
+        return new Ward([.. Allies.Select(x => ((ulong?)x.Id).GetObject()).OfType<IBattleChara>().Prepend(me)
+            .Where(x => x.GameObjectId == me.GameObjectId || !x.IsDead && x.IsTargetable && IsInRange(x, 30) && IsInLineOfSight(x))
+            .Where(x => x.MaxHp > 0 && !StatusCache.HasStatusInCacheList(StatusCache.DoNotHealStatuses, x)).Select(x =>
+            {
+                var isMe = x.GameObjectId == me.GameObjectId;
+                var isTank = x.GetRole() == CombatRole.Tank;
+                return new Patient(x.GameObjectId, GetTargetHPPercent(x, forceUsePending: true) / 100, isMe ? MyHealth.Loss : TheirHealth.GetValueOrDefault(x.GameObjectId)?.Loss ?? 0, x.ShieldPercentage / 100f,
+                    isTank ? strength * Healing.TankShare : strength, isTank, isMe, isMe || IsInRange(x, 18), status => LiveBattle.LeftOf(x.Status(status, FromPets.Contains(status))));
+            })])
+        {
+            HitForAllIn = !settings.HandleRaidwides ? float.PositiveInfinity : isForAll ? Math.Min(Threat.HitForAllIn, 3) : Threat.HitForAllIn,
+            BigHitIn = !settings.HandleTankbusters ? float.PositiveInfinity : bigHitAt is not null ? Math.Min(Threat.BigHitIn, 3) : Threat.BigHitIn,
+            BigHitAt = bigHitAt?.GameObjectId ?? 0,
+            HasDead = HasDead,
+        };
     }
 
     public static bool OtherTankHasStance { get; private set; }

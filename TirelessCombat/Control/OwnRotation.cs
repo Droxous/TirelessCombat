@@ -117,7 +117,9 @@ internal static unsafe class OwnRotation
             return Aim(rotation.Next(b, mode.Aimed), buttons);
         // A dancer shares half of it with a partner.
         if (rotation is Dancer && DNC.CurrentPartnerNonOptimal && ActionReady(DNC.ClosedPosition) && (!InCombat() || b.Fits() && b.Mine(DNC.Buffs.ClosedPosition) <= 0))
-            return Aim(new(DNC.ClosedPosition, "Your dance partner hits harder too"), buttons);
+            return b.Mine(DNC.Buffs.ClosedPosition) > 0
+                ? Say(new(DNC.Ending, "Somebody else is the better dance partner"))
+                : Aim(new(DNC.ClosedPosition, "Your dance partner hits harder too"), buttons);
         if (InCombat() && ForRole(rotation, b) is { IsNone: false } role)
             return Say(role);
         if (InCombat() && DefendsItself(preset) && rotation.Defend(b, Fight.Threat) is { IsNone: false } guard)
@@ -125,12 +127,15 @@ internal static unsafe class OwnRotation
 
         var choice = rotation.Next(b, mode.Aimed);
         // The mana of a healer belongs to whoever is hurt.
-        if (Heals && b.ManaFor(choice.Skill) > 0 && Healing.KeepsMana(b, Fight.Ward))
+        if (Fight.Presses && Heals && b.ManaFor(choice.Skill) > 0 && Healing.KeepsMana(b, Fight.Ward))
             return All.Cease;
         // If nobody has walked to the right side in time.
         var side = rotation.SideOf(choice.Skill);
         if (side != 0 && choice.Spreads == 0 && b.Fits() && RoleActions.Melee.CanTrueNorth() && !(side == 2 ? OnTargetsRear() : OnTargetsFlank()))
             return Say(new(RoleActions.Melee.TrueNorth, "You don't stand on the right side"));
+        // A button that does nothing would only confuse who presses it. Wrath Combo's mode has something for it.
+        if (choice.IsNone && !Fight.Presses)
+            return null;
         if (choice.Spreads != 0)
             Other = b.Spread(choice.Skill, choice.Spreads, 0);
         return Aim(choice, buttons);

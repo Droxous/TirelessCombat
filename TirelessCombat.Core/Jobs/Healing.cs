@@ -223,6 +223,9 @@ public static class Healing
         float Worth(Remedy x, Patient p) => Use(x, p, ward) * x.Worth + x.Off * p.Loss * x.Length + (x.ForAll ? 0.4f * patients.Where(o => o.IsNear && o.Id != p.Id).Sum(o => Use(x, o, ward)) : 0);
     }
 
+    private static bool IsGuarded(Remedy[] known, IEnumerable<Patient> who, bool isForAll) =>
+        who.All(p => known.Any(x => x.Barrier > 0 && (x.ForAll || !isForAll) && HasIt(p, x)));
+
     private static Help Spell(IBattle b, Remedy[] known, Remedy[] all, Ward ward)
     {
         var spells = all.Where(x => x.IsSpell).ToArray();
@@ -232,9 +235,17 @@ public static class Healing
 
         float Expected(Patient p) => p.Health + p.Shield * 0.7f - (p.Loss - Regrowth(known, p)) * (b.TurnLeft + b.Turn + 1);
 
+        // A barrier before a hit that can be seen coming is worth an attack.
+        if (ward.HitForAllIn < 5 && !patients.Any(x => x.Loss > 0.02f && Expected(x) < Hurt) && !IsGuarded(known, ward.Patients.Where(x => x.IsNear), true)
+            && spells.FirstOrDefault(x => x is { ForAll: true, Barrier: > 0 }) is { } wide)
+            return Cast(b, wide, "A hit for everybody is coming", 0);
+        if (ward.BigHitIn < 4 && patients.FirstOrDefault(x => ward.BigHitAt != 0 ? x.Id == ward.BigHitAt : x.IsTank) is { } next && !IsGuarded(known, [next], false)
+            && spells.FirstOrDefault(x => x is { ForAll: false, Barrier: > 0 }) is { } single)
+            return Cast(b, single, "A big hit is coming", next.Id);
+
         var near = patients.Where(x => x.IsNear).ToArray();
         var isSoon = ward.HitForAllIn < 6;
-        var hurt = near.Count(x => Expected(x) < (isSoon ? 0.8f : 0.6f));
+        var hurt = near.Count(x => Expected(x) < (isSoon ? 0.8f : 0.7f));
         if (hurt >= 2 || near.Length == 1 && hurt == 1)
         {
             var forAll = spells.Where(x => x is { ForAll: true, Heals: true }).MaxBy(x => Score(b, x, UseForAll(x, ward)));
@@ -248,7 +259,7 @@ public static class Healing
         if (worst.Loss > 0.02f && left < 0.65f && worst.Missing > 0.15f && spells.FirstOrDefault(x => x is { ForAll: false, Later: > 0, Cast: 0 } && !HasIt(worst, x)) is { } over)
             return Cast(b, over, "Loses health all the time", worst.Id);
         var isNext = ward.BigHitIn < 6 && (worst.Id == ward.BigHitAt || worst.IsTank) || isSoon;
-        if (left >= (isNext ? 0.75f : Hurt))
+        if (left >= (isNext ? 0.75f : 0.55f))
             return Help.None;
         var one = spells.Where(x => x is { ForAll: false, Heals: true }).MaxBy(x => Score(b, x, Use(x, worst, ward)));
         return one is null ? Help.None : Cast(b, one, "Needs help", worst.Id);

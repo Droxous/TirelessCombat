@@ -251,6 +251,8 @@ internal unsafe class AutoRotationController
                         (Player.Job is Job.BLU && BLU.HasHealerMimicry);
 
         var healsAlone = OwnRotation.Heals;
+        if (healsAlone)
+            AutorotRaidwiding = TankbusterHandled = false;
         if (cfg.HealerSettings.HandleRaidwides && !healsAlone)
         {
             if (isHealer && GroupDamageIncoming(out var multi))

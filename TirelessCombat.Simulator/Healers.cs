@@ -36,13 +36,13 @@ public static class Clinic
 
     public static IEnumerable<Played> Healers => Entry.All.Where(x => x.Value.Own is IHealer).Select(x => x.Key);
 
-    public static Care Run(Played job, int level, Trouble trouble, bool isOwn, int tries = Tries)
+    public static Care Run(Played job, int level, Trouble trouble, bool isOwn, int tries = Tries, bool prepares = false)
     {
-        var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck => Play(job, level, trouble, isOwn, luck).Care).ToArray();
+        var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck => Play(job, level, trouble, isOwn, luck, prepares).Care).ToArray();
         return new(all.Average(x => x.Power), all.Sum(x => x.Deaths), all.Average(x => x.Lowest), all.Average(x => x.Mana));
     }
 
-    public static (World World, Care Care) Play(Played job, int level, Trouble trouble, bool isOwn, int luck)
+    public static (World World, Care Care) Play(Played job, int level, Trouble trouble, bool isOwn, int luck, bool prepares = false)
     {
         var w = new World(Arena.RulesOf(job), level, luck) { IsBoss = trouble.Fight.Enemies == 1, HasGroup = true };
         Job[] others = [Job.PLD, Job.DRG, Job.BRD, Job.WAR, Job.WHM, Job.SAM, Job.BLM];
@@ -91,7 +91,7 @@ public static class Clinic
         };
 
         var strength = Arena.Strength(job, level);
-        var time = Arena.Play(w, isOwn ? new OwnHealer((IHealer)Entry.All[job].Own) : new OldHealer(job), Arena.Waves(trouble.Fight, strength, luck), trouble.Fight.Friends * strength, trouble.Fight.Enemies > 1, 1200, trouble.Fight.Walks);
+        var time = Arena.Play(w, isOwn ? new OwnHealer((IHealer)Entry.All[job].Own) : new OldHealer(job, prepares), Arena.Waves(trouble.Fight, strength, luck), trouble.Fight.Friends * strength, trouble.Fight.Enemies > 1, 1200, trouble.Fight.Walks);
         return (w, new(w.Damage / time, w.Deaths, w.LowestHealth, w.Mana));
     }
 }
@@ -165,8 +165,24 @@ public sealed class OwnHealer(IHealer healer) : SimPlayer
 }
 
 /// <summary>What Wrath Combo does for a healer by itself, as it comes after installing: its controller around its simple modes.</summary>
-public sealed class OldHealer(Played job) : SimPlayer
+/// <param name="prepares">With the two settings for announced hits turned on. They are off after installing.</param>
+public sealed class OldHealer(Played job, bool prepares) : SimPlayer
 {
+    /// <summary>In the order in which its controller tries them. Those for several hits in a row don't matter here.</summary>
+    private static readonly uint[] ForAll =
+    [
+        WHM.PlenaryIndulgence, WHM.Temperance, WHM.DivineCaress, WHM.Asylum, WHM.Medica2, WHM.Medica3, SCH.Expedient, SCH.Seraphism, SCH.Succor, SCH.Accession, SCH.Concitation,
+        AST.CollectiveUnconscious, AST.SunSign, AST.CelestialOpposition, AST.AspectedHelios, AST.HeliosConjuction, SGE.Kerachole, SGE.Physis, SGE.Physis2, SGE.Holos, SGE.Eukrasia, SGE.EukrasianPrognosis, SGE.EukrasianPrognosis2,
+    ];
+
+    private static readonly uint[] ForTheTank =
+    [
+        WHM.Aquaveil, WHM.DivineBenison, SCH.Protraction, SCH.Adloquium, SCH.Manifestation, AST.Spire, AST.Bole, AST.CelestialIntersection, AST.Exaltation, SGE.Taurochole, SGE.Eukrasia, SGE.EukrasianDiagnosis,
+    ];
+
+    private readonly HashSet<uint> prepared = [];
+    private readonly Dictionary<uint, double> usedAt = [];
+    private int count;
     private readonly OldPlayer attacks = new(job);
     private (CustomCombo Single, CustomCombo Group) modes;
     private double hurtSince = double.NaN;
@@ -177,6 +193,41 @@ public sealed class OldHealer(Played job) : SimPlayer
     {
         this.attacks.Start(w);
         this.modes = Entry.All[job].Heals!();
+        this.prepared.Clear();
+        this.usedAt.Clear();
+        this.count = 0;
+    }
+
+    /// <summary>More skills the lower everybody's health is, each one once for a hit.</summary>
+    private bool Prepare(World w)
+    {
+        if (w.BigHitIn <= 0)
+        {
+            this.prepared.Clear();
+            this.count = 0;
+            return false;
+        }
+
+        var many = !w.BigHitIsForAll ? 1 : w.Everybody.Average(w.HealthOf) switch { <= 0.3 => 3, <= 0.6 => 2, _ => 1 };
+        if (this.count >= many)
+            return false;
+        foreach (var skill in w.BigHitIsForAll ? ForAll : ForTheTank)
+        {
+            if (this.prepared.Contains(skill) || w.Now - this.usedAt.GetValueOrDefault(skill, -99) < (w.BigHitIsForAll ? 10 : 5) || w.Fact(skill) is null)
+                continue;
+            if (!w.Use(skill, w.Target, w.BigHitIsForAll || skill == SGE.Eukrasia ? null : w.Friends[0], true))
+                continue;
+            this.usedAt[skill] = w.Now;
+            if (skill != SGE.Eukrasia)
+            {
+                this.prepared.Add(skill);
+                this.count++;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     public override void Play(World w)
@@ -188,6 +239,8 @@ public sealed class OldHealer(Played job) : SimPlayer
         }
 
         Seam.World = w;
+        if (prepares && this.Prepare(w))
+            return;
         // One person below 70 %, less if something heals over time already, or two below 80 %.
         var isSingle = w.Everybody.Any(x => w.HealthOf(x) <= Limit(x));
         var isGroup = w.Everybody.Count(x => w.HealthOf(x) <= 0.8) >= 2;
