@@ -40,8 +40,10 @@ Recommendation: if Tireless Navigation is installed, Tireless Combat asks it to 
 
 **B. The new expansion.** Evercold comes on 23 February 2027, with early access on 19 February. It raises the level cap to 110, adds two jobs, and gives existing jobs a second way to play. Rotations for level 100 may be outdated in about eight weeks.
 Recommendation: levels 1 to 90 first for every job, because they matter to you now. Levels 91 to 100 follow, with openers last.
+Done by now: fixed openers were hardly ever better than our own start, so there are none. The numbers are in [ROTATIONS.md](ROTATIONS.md).
 
 **C. The exact Dragoon opener.** The Balance only shows it as a picture that I couldn't open. Guild Order has it as text, and that is what I would use.
+By now it isn't needed any more: with the opener that Wrath Combo has for level 100, Dragoon does the same as without it.
 If you want it checked, look at [this page](https://www.thebalanceffxiv.com/jobs/melee/dragoon/openers/) and send me the picture.
 
 **D. Which new ideas do you want?** They are in section 7. Recommendation: 1 to 8.
@@ -60,13 +62,13 @@ If you want it checked, look at [this page](https://www.thebalanceffxiv.com/jobs
 | One button for playing by hand | W, B | **Take** from W |
 | Suggestions only | R (shows the next skill), B | **Better**: next skill and target on screen, with the reason |
 | Only choose targets, press nothing | R, B | **Idea**: small switch |
-| Simple mode | W | **Better**: without gaps. In W, Samurai has no self-healing in simple mode, and no job has an opener |
+| Simple mode | W | **Better**: without gaps. In W, Samurai has no self-healing in simple mode |
 | Detailed settings for each job | W, R, B | **Take**, sorted by topic instead of 1,939 single switches |
 | Switch parts off by hand: burst, area skills, defense | W, R, B | **Take** |
 | "Heal now", "defend now", "save burst" for a few seconds | R | **Idea** |
 | Different settings while holding Shift, Ctrl or Alt | B | Later, if you want it |
 | Own key presses are fitted into the rotation | R, B, W partly | **Better**: your press always comes first |
-| Starts with a countdown | R, B; W only for openers | **Take** |
+| Starts with a countdown | R, B; W only for openers | **Take**: for every job and level, if you have selected an enemy |
 | On and off when entering or leaving a duty | W, R | **Take** |
 | Off after death, area change or cutscene | R, W partly | **Better**: it pauses and goes on by itself |
 | Buttons for the hotbar: attack, area attack, heal, area heal, on/off | W, B | **Take** |
@@ -101,7 +103,7 @@ If you want it checked, look at [this page](https://www.thebalanceffxiv.com/jobs
 |---|---|---|
 | Rotation for one and several enemies, all jobs | W, R, B | **Better**: see section 5 |
 | Base classes before the job | all three, inside the job | **Better**: tested on their own, with their own levels |
-| Openers | W for 70 to 100, mostly only 100; R few; B some | **Better**: below 100 the normal rotation starts so that it fits, checked by the simulator |
+| Openers | W for 70 to 100, mostly only 100; R few; B some | **Different**: no fixed lists. The normal rotation uses the countdown and waits for the burst of the group, at every level. How that compares is in ROTATIONS.md |
 | Burst together with the party | B for some jobs; W only Dark Knight | **Better**: every job, reads the real buffs, waits only a few seconds |
 | Hold burst for a dying enemy or a break in the fight | B for some jobs | **Better**: every job, with the fight plan |
 | Damage over time only if it is worth it | W by health in percent, R tries, B for some jobs | **Better**: by the time the enemy still lives |

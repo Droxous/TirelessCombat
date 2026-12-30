@@ -1,6 +1,6 @@
 # Rotations
 
-Tireless Combat has its own rotations for every job and the classes before them. The detailed mode of every job still plays the one of Wrath Combo, except for Blue Mage: there is only one mode, and its options don't change our rotation. Healers heal on their own when Tireless Combat fights for you. The heal button that you press yourself is still the one of Wrath Combo. Under "Rotations" in the window you can switch the simple mode back to Wrath Combo at any time.
+Tireless Combat has its own rotations for every job and the classes before them. The detailed mode of every job still plays the one of Wrath Combo, except for Blue Mage: there is only one mode, and its options don't change our rotation. Healers heal on their own when Tireless Combat fights for you. The heal buttons for playing by hand are ours too, except for Astrologian, where those of Wrath Combo are better. Under "Rotations" in the window you can switch the simple mode back to Wrath Combo at any time.
 
 | Job | Levels | Checked with patch |
 |---|---|---|
@@ -28,7 +28,7 @@ Tireless Combat has its own rotations for every job and the classes before them.
 | Blue Mage | 1 to 80 | 7.58 |
 | Beastmaster | 1 to 50 | 7.58 |
 
-There is no opener of its own yet: the first burst follows the same rules as all others.
+There is no fixed opener. The first burst follows the same rules as all others, and waits for the burst of the group. Why, and how that compares with the openers of The Balance, is under "The first burst" below.
 
 The burst may wait a little for a better moment, for example when the boss is about to go away. That brings less than one might think: in fights of five minutes 0.1 to 0.4 % more damage on average, and 0.9 % less in the worst case. It isn't part of the tables.
 
@@ -1140,6 +1140,146 @@ Fewer deaths than both old ones when all fights are added up. Against bosses tha
 | 80 | Boss for eight | 37 | 37 | 8 | 0% | 0% | 2% | +67.2 | +67.2 |
 
 With the abilities of a healer. Wrath Combo has no preparation for this job, so both old columns are the same.
+
+## Heal buttons for playing by hand
+
+Here somebody presses the heal buttons at the same moments, once with what Wrath Combo makes of them and once with ours. The fights are the ones from above, at level 30, 45, 53, 74, 92 and 100 all together (Blue Mage: 60, 70 and 80). If the plugin heals by itself, fewer people die than with either of them.
+
+| Job | Old: deaths | Ours: deaths | Old: lowest | Ours: lowest | Damage |
+|---|---:|---:|---:|---:|---:|
+| Conjurer, White Mage | 1407 | 1234 | 10% | 13% | -1.4 |
+| Scholar | 533 | 480 | 18% | 18% | +6.7 |
+| Sage | 948 | 637 | 18% | 20% | +4.3 |
+| Blue Mage | 623 | 357 | 10% | 11% | +32.8 |
+| Astrologian | 387 | 506 | 17% | 18% | -1.4 |
+
+**Where it is worse:** Conjurer, White Mage, Pulls of 6 at 30 (308 deaths instead of 260); Conjurer, White Mage, Boss that hits hard at 74 (73 deaths instead of 66); Scholar, Boss that hits hard at 74 (91 deaths instead of 76); Scholar, Boss that hits hard at 100 (57 deaths instead of 47); Sage, Pulls of 6 at 92 (7 deaths instead of 0); Sage, Pulls of 6 at 100 (6 deaths instead of 0); Blue Mage, Pulls of 6 at 60 (14 deaths instead of 3). For Astrologian Wrath Combo is better, so its buttons stay.
+
+## The first burst
+
+In a big group everybody makes the others stronger, most of them for 20 seconds every two minutes. In the usual openers that begins about 7 seconds after the pull. Our rotations used to begin at once. Now they wait, if it is a boss and somebody else in the group has such a skill. Each job begins at the moment that was best for it in the simulator. Dark Knight, Reaper, Viper, Black Mage, Pictomancer, Dancer, Scholar and Sage gain nothing from it, so they don't wait.
+
+This is what waiting brings, in percent, on average from level 52 to 100. The time starts with the first hit. All hits do 15 % more during the burst of the others. The last column is a group that never bursts at all, so there it was for nothing.
+
+| Job | After 30 s | After 60 s | After 3 min | After 7 min | After 7 min, for nothing |
+|---|---:|---:|---:|---:|---:|
+| Gladiator, Paladin | +1.9 | +0.6 | +0.2 | +0.3 | +0.1 |
+| Marauder, Warrior | +0.4 | +0.2 | +0.1 | +0.3 | +0.3 |
+| Gunbreaker | +2.3 | +4.3 | +1.0 | 0.0 | 0.0 |
+| Lancer, Dragoon | +2.0 | +0.8 | +0.3 | 0.0 | -0.1 |
+| Conjurer, White Mage | +0.7 | +0.4 | +0.2 | +0.6 | +0.5 |
+| Astrologian | 0.0 | 0.0 | +1.0 | +0.4 | +0.3 |
+| Pugilist, Monk | +1.0 | +0.4 | +0.1 | +0.1 | 0.0 |
+| Rogue, Ninja | +2.6 | +1.5 | +0.9 | +0.3 | -0.2 |
+| Samurai | +1.1 | +1.7 | +0.7 | +0.4 | 0.0 |
+| Archer, Bard | -0.1 | +0.2 | +0.5 | +0.2 | +0.1 |
+| Machinist | +1.6 | +0.5 | +0.3 | +0.1 | +0.2 |
+| Arcanist, Summoner | 0.0 | 0.0 | +0.5 | +0.4 | -0.1 |
+| Red Mage | +5.1 | +0.8 | +0.7 | +0.6 | +0.2 |
+
+## Start with a countdown
+
+While the group counts down, the automatic mode gets everything ready and times the first hit for the end: long casts begin earlier, a dancer dances before, a samurai uses Meikyo Shisui, a ninja has the hand signs done. It needs a selected enemy, and it can be switched off under Enemies. This is what it brings compared with a start without it, in percent, on average from level 15 to 100. The time starts with the first hit on both sides.
+
+| Job | After 30 s | After 60 s | After 3 min | After 7 min |
+|---|---:|---:|---:|---:|
+| Gladiator, Paladin | -0.1 | 0.0 | -0.2 | 0.0 |
+| Marauder, Warrior | +0.1 | 0.0 | 0.0 | +0.1 |
+| Dark Knight | +1.0 | -0.6 | -0.2 | 0.0 |
+| Gunbreaker | -1.0 | +0.3 | +0.1 | -0.1 |
+| Lancer, Dragoon | +0.2 | 0.0 | 0.0 | 0.0 |
+| Conjurer, White Mage | +4.2 | +2.0 | +1.3 | +0.1 |
+| Scholar | -0.3 | +0.7 | +1.2 | +0.3 |
+| Astrologian | +0.8 | +1.0 | +0.1 | +0.5 |
+| Sage | 0.0 | 0.0 | +0.2 | +0.1 |
+| Pugilist, Monk | 0.0 | -0.2 | +0.1 | 0.0 |
+| Rogue, Ninja | -0.8 | -0.1 | -0.1 | +0.1 |
+| Samurai | -0.7 | +1.6 | -0.1 | +0.2 |
+| Reaper | +1.1 | +1.6 | +0.6 | +0.1 |
+| Viper | -0.6 | -0.4 | -0.2 | -0.1 |
+| Archer, Bard | 0.0 | 0.0 | -0.1 | 0.0 |
+| Machinist | -0.5 | -0.4 | +0.1 | 0.0 |
+| Dancer | +14.6 | +7.0 | +2.0 | +1.1 |
+| Thaumaturge, Black Mage | +2.6 | +3.1 | +0.9 | +0.5 |
+| Arcanist, Summoner | +1.0 | -1.1 | +0.3 | 0.0 |
+| Red Mage | +1.9 | +1.1 | +0.5 | +0.1 |
+| Pictomancer | -0.7 | -0.6 | -0.3 | -0.1 |
+
+For most jobs this only means a start at the right moment. Values around 0 are chance: a burst that comes a second earlier or later falls inside or outside of the time that is measured.
+
+### Compared with the openers of The Balance
+
+Wrath Combo has them for its detailed mode. Here our rotation plays one of them first and goes on by itself. The numbers show how much better that is than our own start, in percent. Both use the countdown and get the same burst of the group. Potions are left out on both sides.
+
+| Job | Level | Opener in Wrath Combo | After 30 s | After 3 min | After 7 min | |
+|---|---:|---|---:|---:|---:|---|
+| Gladiator, Paladin | 100 | PLDLvl100StandardOpener | -0.6 | -0.1 | +0.1 |  |
+| Gladiator, Paladin | 100 | PLDLvl100EarlyBuffOpener | +0.4 | -0.7 | -0.2 |  |
+| Marauder, Warrior | 100 | WAROpenerMaxLevel1 | +0.6 | +0.4 | +0.2 |  |
+| Dark Knight | 100 | DRKOpenerMaxLevel1 | -3.1 | +0.1 | -0.2 |  |
+| Dark Knight | 100 | DRKOpenerEarlyBuff | -4.7 | -0.9 | -0.6 |  |
+| Gunbreaker | 90 | Lv90FastNormalNM | +0.5 | -0.9 | -0.1 |  |
+| Gunbreaker | 90 | Lv90SlowNormalNM | +0.5 | -0.9 | -0.1 |  |
+| Gunbreaker | 90 | Lv90FastEarlyNM | -2.7 | -1.6 | -0.4 |  |
+| Gunbreaker | 90 | Lv90SlowEarlyNM | -2.7 | -1.6 | -0.4 |  |
+| Gunbreaker | 100 | Lv100FastNormalNM | +1.1 | -2.4 | -0.9 |  |
+| Gunbreaker | 100 | Lv100SlowNormalNM | +0.9 | -2.4 | -0.9 |  |
+| Gunbreaker | 100 | Lv100FastEarlyNM | -1.2 | -1.4 | -0.4 |  |
+| Gunbreaker | 100 | Lv100SlowEarlyNM | -1.3 | -1.4 | -0.4 |  |
+| Lancer, Dragoon | 100 | DRGStandardOpener | -0.2 | -0.1 | +0.3 |  |
+| Lancer, Dragoon | 100 | DRGPiercingTalonOpener | -1.7 | -0.4 | 0.0 |  |
+| Conjurer, White Mage | 92 | WHMOpenerMaxLevel1 | -3.7 | -0.1 | +0.1 |  |
+| Conjurer, White Mage | 100 | WHMOpenerMaxLevel1 | -3.9 | -0.2 | 0.0 |  |
+| Scholar | 100 | SCHOpenerMaxLevel1 | -3.1 | +0.3 | +0.8 |  |
+| Astrologian | 92 | ASTOpenerMaxLevel1 | -3.3 | +0.3 | +0.1 |  |
+| Astrologian | 100 | ASTOpenerMaxLevel1 | -3.6 | +0.2 | +0.1 |  |
+| Sage | 92 | SGEToxikonOpener | 0.0 | 0.0 | 0.0 | stopped at step 1 of 20 |
+| Sage | 92 | SGEPneumaOpener | +1.2 | -1.7 | -0.3 |  |
+| Sage | 100 | SGEToxikonOpener | 0.0 | 0.0 | 0.0 | stopped at step 1 of 20 |
+| Sage | 100 | SGEPneumaOpener | +0.5 | -1.7 | -0.4 |  |
+| Pugilist, Monk | 90 | MNKLvl90LLOpener | -3.3 | +0.6 | +0.5 |  |
+| Pugilist, Monk | 90 | MNKLvl90SLOpener | -2.3 | +0.4 | 0.0 |  |
+| Pugilist, Monk | 100 | MNKLvl100LLOpener | +0.9 | +0.2 | +0.3 |  |
+| Pugilist, Monk | 100 | MNKLvl100SLOpener | +0.7 | +0.1 | +0.1 |  |
+| Rogue, Ninja | 100 | NINOpenerMaxLevel4thGCDKunai | +1.3 | +0.2 | 0.0 |  |
+| Rogue, Ninja | 100 | NINOpenerMaxLevel3rdGCDDokumori | +0.4 | +0.1 | 0.0 |  |
+| Rogue, Ninja | 100 | NINOpenerMaxLevel3rdGCDKunai | +0.8 | +0.3 | +0.2 |  |
+| Rogue, Ninja | 100 | NINOpenerMaxLevelBuffRush | -0.5 | 0.0 | +0.3 |  |
+| Samurai | 70 | SAMLvl70Opener | -0.5 | +1.1 | -0.2 |  |
+| Samurai | 80 | SAMLvl80Opener | -6.1 | -0.1 | +0.6 |  |
+| Samurai | 90 | SAMLvl90Opener | -15.0 | -0.8 | -0.3 |  |
+| Samurai | 100 | SAMLvl100Opener | -5.3 | -0.2 | -0.1 |  |
+| Reaper | 90 | RPRStandardOpenerLvl90 | +0.9 | -2.4 | -0.5 |  |
+| Reaper | 100 | RPRStandardOpenerLvl100 | -3.1 | +1.1 | +0.2 |  |
+| Viper | 100 | VPRStandardOpener | -5.9 | -1.6 | +0.4 |  |
+| Archer, Bard | 100 | BRDStandard | -5.5 | -1.7 | -1.0 |  |
+| Archer, Bard | 100 | BRDAdjusted | +2.4 | +0.1 | +0.1 |  |
+| Archer, Bard | 100 | BRDComfy | +1.0 | +0.8 | +0.1 |  |
+| Archer, Bard | 100 | BRDEarly | +1.2 | +0.3 | +0.2 |  |
+| Machinist | 90 | MCHLvl90EarlyToolsOpener | +2.9 | -0.4 | -0.1 |  |
+| Machinist | 100 | MCHLvl100StandardOpener | -1.0 | -0.2 | -0.4 |  |
+| Machinist | 100 | MCHLvl100EarlyWFOpener | -1.6 | -1.0 | -0.2 |  |
+| Dancer | 100 | FifteenSecondOpener | -15.4 | -3.7 | -2.0 | stopped at step 7 of 25 |
+| Dancer | 100 | SevenSecondOpener | -0.4 | -1.4 | +0.5 |  |
+| Dancer | 100 | ThirtySecondTechOpener | -19.6 | -5.0 | -1.7 | stopped at step 17 of 25 |
+| Dancer | 100 | SevenPlusSecondTechOpener | 0.0 | 0.0 | 0.0 | stopped at step 1 of 20 |
+| Dancer | 100 | SevenSecondTechOpener | -7.6 | -3.4 | -1.1 |  |
+| Thaumaturge, Black Mage | 100 | BLMStandardOpener | -6.3 | +1.8 | 0.0 |  |
+| Thaumaturge, Black Mage | 100 | BLMFlareOpener | -5.2 | +2.3 | +0.2 |  |
+| Arcanist, Summoner | 100 | SMNOpenerMaxLevel1 | -0.5 | +0.6 | +0.6 |  |
+| Red Mage | 100 | Standard | +3.3 | +0.5 | +0.5 |  |
+| Red Mage | 100 | GapClosing | +3.3 | +0.5 | +0.5 |  |
+| Red Mage | 100 | FirstGCD | -5.4 | -1.3 | -0.7 |  |
+| Pictomancer | 90 | PCT2ndStarryLvl90 | +15.0 | +0.8 | +1.8 |  |
+| Pictomancer | 90 | PCT3rdStarryLvl90 | +14.3 | +0.9 | +1.9 |  |
+| Pictomancer | 100 | PCT2ndStarryMaxLvl | +9.7 | +2.0 | +0.6 |  |
+| Pictomancer | 100 | PCT3rdStarryMaxLvl | +8.1 | +3.4 | +0.9 |  |
+
+Over 7 minutes hardly any opener makes a difference of more than 1 %, and many are worse. The exception is Pictomancer: at level 90 an opener is almost 2 % better, and far ahead in the first 30 seconds. It uses the hammer and the muses before Starry Muse. As a rule for our rotation that was 1.5 % better against one enemy, but 4 % worse against weak ones and 2.4 % worse with a lot of walking, so it isn't in. Red Mage, Scholar and Summoner are half a percent to one percent better with an opener.
+
+A fixed list also goes wrong as soon as you have to walk or somebody is late, so our rotations don't have one. If you want one, the detailed mode of Wrath Combo still has them.
+
+Those that stopped early did so because a skill wasn't ready in the simulator, so their numbers say nothing about the opener itself.
 
 ## Sources
 

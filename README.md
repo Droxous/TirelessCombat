@@ -12,12 +12,13 @@ The choice of enemies, the automatic mode, the rotations of all jobs and the hea
 - **Automatic**, **one button** for playing by hand, or **only suggestions** in a small window. Against other players there is only the one-button mode.
 - **Works right away.** A job without any chosen skills gets the simple mode the first time it fights.
 - **Own rotations for every job** and the classes before them, from level 1 to 100, for Blue Mage to 80 and Beastmaster to 50. Blue Mage works with any set of spells. How they compare with the old ones, and where they are worse, is in the [results](docs/ROTATIONS.md).
-- **Heals by what is coming**, not only by current health: how fast health goes, hits that are announced, and heals already on the way. It gives up attacks only when it has to. This is for when it fights for you. The heal button you press yourself is still the one of Wrath Combo.
+- **Heals by what is coming**, not only by current health: how fast health goes, hits that are announced, and heals already on the way. It gives up attacks only when it has to. The heal buttons for playing by hand choose with the same rules. Only for Astrologian they are still those of Wrath Combo, because those were better in the simulator.
 - **Says why** it chose a skill, and warns when a game patch has changed one of the skills.
 - **Defends itself.** Tanks use one strong skill after the other instead of all at once, keep the tank stance on in duties, and protect allies.
 - **Picks enemies by role.** Tanks take enemies off the others, everybody else helps the tank or protects allies, also in story fights. When one enemy dies, the next one follows at once.
 - **Fights back**, also while you or another plugin choose the enemies.
 - **Never pulls more** than what already fights, unless you allow it. Lists for enemies to attack first and never, and signs over enemies count.
+- **Starts with the countdown** of your group, if you have selected an enemy: everything is ready, and the first hit comes right at the end.
 - **Walks up to the enemy** with Tireless Navigation, when Tireless Boss doesn't do it.
 - **Only one plugin presses buttons.** While Wrath Combo or Rotation Solver runs, or the rotation of a boss plugin is on, Tireless Combat waits and says why.
 - **Plans the fight.** The burst waits a little when the boss is about to go away or to take more damage, or when your group bursts soon, but never so long that a use is lost. Tireless Boss tells what is coming, and what bosses did in earlier fights is remembered.
