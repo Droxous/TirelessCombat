@@ -2,25 +2,31 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class MNKGauge
+public sealed class MNKGauge(System.Func<MNKGauge>? now)
 {
-    public byte Chakra { get; set; }
+    private readonly System.Func<MNKGauge>? now = now;
 
-    public BeastChakra[] BeastChakra { get; set; } = [];
+    public MNKGauge() : this(null)
+    {
+    }
 
-    public BeastChakra BeastChakra1 { get; set; }
+    public byte Chakra { get => this.now is null ? field : this.now().Chakra; set; }
 
-    public BeastChakra BeastChakra2 { get; set; }
+    public BeastChakra[] BeastChakra { get => this.now is null ? field : this.now().BeastChakra; set; } = [];
 
-    public BeastChakra BeastChakra3 { get; set; }
+    public BeastChakra BeastChakra1 { get => this.now is null ? field : this.now().BeastChakra1; set; }
 
-    public Nadi Nadi { get; set; }
+    public BeastChakra BeastChakra2 { get => this.now is null ? field : this.now().BeastChakra2; set; }
 
-    public int OpoOpoFury { get; set; }
+    public BeastChakra BeastChakra3 { get => this.now is null ? field : this.now().BeastChakra3; set; }
 
-    public int RaptorFury { get; set; }
+    public Nadi Nadi { get => this.now is null ? field : this.now().Nadi; set; }
 
-    public int CoeurlFury { get; set; }
+    public int OpoOpoFury { get => this.now is null ? field : this.now().OpoOpoFury; set; }
 
-    public ushort BlitzTimeRemaining { get; set; }
+    public int RaptorFury { get => this.now is null ? field : this.now().RaptorFury; set; }
+
+    public int CoeurlFury { get => this.now is null ? field : this.now().CoeurlFury; set; }
+
+    public ushort BlitzTimeRemaining { get => this.now is null ? field : this.now().BlitzTimeRemaining; set; }
 }

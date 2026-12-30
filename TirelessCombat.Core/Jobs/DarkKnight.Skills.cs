@@ -1,0 +1,112 @@
+using static TirelessCombat.Core.Jobs.SkillKind;
+using static TirelessCombat.Core.Jobs.SkillShape;
+
+namespace TirelessCombat.Core.Jobs;
+
+public sealed partial class DarkKnight
+{
+    public const uint
+        HardSlash = 3617,
+        Unleash = 3621,
+        SyphonStrike = 3623,
+        Unmend = 3624,
+        BloodWeapon = 3625,
+        Grit = 3629,
+        Souleater = 3632,
+        DarkMind = 3634,
+        ShadowWall = 3636,
+        LivingDead = 3638,
+        SaltedEarth = 3639,
+        AbyssalDrain = 3641,
+        CarveAndSpit = 3643,
+        Delirium = 7390,
+        Quietus = 7391,
+        Bloodspiller = 7392,
+        TheBlackestNight = 7393,
+        FloodOfDarkness = 16466,
+        EdgeOfDarkness = 16467,
+        StalwartSoul = 16468,
+        FloodOfShadow = 16469,
+        EdgeOfShadow = 16470,
+        DarkMissionary = 16471,
+        LivingShadow = 16472,
+        Oblation = 25754,
+        SaltAndDarkness = 25755,
+        Shadowbringer = 25757,
+        Shadowstride = 36926,
+        ShadowedVigil = 36927,
+        ScarletDelirium = 36928,
+        Comeuppance = 36929,
+        Torcleaver = 36930,
+        Impalement = 36931,
+        Disesteem = 36932;
+
+    public const uint
+        HasBloodWeapon = 742,
+        HasGrit = 743,
+        HasDarkMind = 746,
+        HasShadowWall = 747,
+        HasSaltedEarth = 749,
+        HasLivingDead = 810,
+        HasWalkingDead = 811,
+        HasBlackestNight = 1178,
+        HasDarkMissionary = 1894,
+        HasDelirium = 1972,
+        HasOblation = 2682,
+        HasUndeadRebirth = 3255,
+        HasShadowedVigil = 3835,
+        HasStrongDelirium = 3836,
+        HasScorn = 3837,
+        HasVigilant = 3902;
+
+    public static readonly SkillFact[] Facts =
+    [
+        .. Role.Tank,
+        new(HardSlash, "Hard Slash", 1, Weaponskill, 2.5f, 3),
+        new(SyphonStrike, "Syphon Strike", 2, Weaponskill, 2.5f, 3),
+        new(Unleash, "Unleash", 6, Spell, 2.5f, 0, 5, Circle),
+        new(Grit, "Grit", 10, Ability, 2),
+        new(Unmend, "Unmend", 15, Spell, 2.5f, 20),
+        new(Souleater, "Souleater", 26, Weaponskill, 2.5f, 3),
+        new(FloodOfDarkness, "Flood of Darkness", 30, Ability, 1, 10, 10, Line),
+        new(BloodWeapon, "Blood Weapon", 35, Ability, 60),
+        new(ShadowWall, "Shadow Wall", 38, Ability, 120),
+        new(EdgeOfDarkness, "Edge of Darkness", 40, Ability, 1, 3),
+        new(StalwartSoul, "Stalwart Soul", 40, Spell, 2.5f, 0, 5, Circle),
+        new(DarkMind, "Dark Mind", 45, Ability, 60),
+        new(LivingDead, "Living Dead", 50, Ability, 300),
+        new(SaltedEarth, "Salted Earth", 52, Ability, 90, 0, 5, Circle),
+        new(Shadowstride, "Shadowstride", 54, Ability, 30, 20, Charges: 2),
+        new(AbyssalDrain, "Abyssal Drain", 56, Ability, 60, 20, 5, Circle),
+        new(CarveAndSpit, "Carve and Spit", 60, Ability, 60, 3),
+        new(Bloodspiller, "Bloodspiller", 62, Weaponskill, 2.5f, 3),
+        new(Quietus, "Quietus", 64, Weaponskill, 2.5f, 0, 5, Circle),
+        new(DarkMissionary, "Dark Missionary", 66, Ability, 90, 0, 30, Circle),
+        new(Delirium, "Delirium", 68, Ability, 60),
+        new(TheBlackestNight, "The Blackest Night", 70, Ability, 15, 30),
+        new(FloodOfShadow, "Flood of Shadow", 74, Ability, 1, 10, 10, Line),
+        new(EdgeOfShadow, "Edge of Shadow", 74, Ability, 1, 3),
+        new(LivingShadow, "Living Shadow", 80, Ability, 120),
+        new(Oblation, "Oblation", 82, Ability, 60, 30, Charges: 2),
+        new(SaltAndDarkness, "Salt and Darkness", 86, Ability, 20),
+        new(Shadowbringer, "Shadowbringer", 90, Ability, 60, 10, 10, Line, Charges: 2),
+        new(ShadowedVigil, "Shadowed Vigil", 92, Ability, 120),
+        new(ScarletDelirium, "Scarlet Delirium", 96, Weaponskill, 2.5f, 3),
+        new(Comeuppance, "Comeuppance", 96, Weaponskill, 2.5f, 3),
+        new(Torcleaver, "Torcleaver", 96, Weaponskill, 2.5f, 3),
+        new(Impalement, "Impalement", 96, Weaponskill, 2.5f, 0, 5, Circle),
+        new(Disesteem, "Disesteem", 100, Weaponskill, 2.5f, 10, 10, Line),
+    ];
+
+    public static readonly Sources Sources = new("Dark Knight", "7.58",
+    [
+        "Data of the game itself (patch 7.58), for levels, recast times, traits and strength at level 100",
+        "Consolegameswiki, for the strength below level 100",
+        "The Balance: leveling and basic guide (14 August 2026, patch 7.5)",
+    ],
+    [
+        "The basic guide of The Balance hits groups from 3 enemies on from level 94, its leveling page has more steps: 2 up to level 25, then 3, then 2 again from Stalwart Soul on. The numbers support the leveling page.",
+        "No source says how much mana the hits of Delirium bring back. The simulator uses 200 for each.",
+        "How strong each hit of the Living Shadow is depends on the level in a way that no source describes in full. Both sides get the same.",
+    ]);
+}

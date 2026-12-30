@@ -10,12 +10,18 @@ int[] Levels(Played job) => args.Length > 1
 
 if (args is ["log", ..])
 {
-    // log <job> <level> <own|old> <number of the fight>
+    // log <job> <level> <own|old> <number of the fight>, or the number of the pull and "hard"
     var job = Enum.Parse<Played>(args[1], true);
     var level = int.Parse(args[2]);
-    var (w, time) = Arena.Watch(job, level, Fight.All[args.Length > 4 ? int.Parse(args[4]) : 1], args[3] == "own" ? Arena.Own(job) : new OldPlayer(job));
-    foreach (var (at, skill) in w.Log)
-        Console.WriteLine($"{at,7:0.00} {(w.Fact(skill)!.Kind == TirelessCombat.Core.Jobs.SkillKind.Ability ? "    " : "")}{w.Fact(skill)!.Name}");
+    var number = args.Length > 4 ? int.Parse(args[4]) : 1;
+    var pull = args is [.., "hard"] ? Pull.All[number] : null;
+    var (w, time) = Arena.Watch(job, level, pull?.Fight ?? Fight.All[number], args[3] == "own" ? Arena.Own(job) : new OldPlayer(job), w =>
+    {
+        if (pull is not null)
+            (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing);
+    });
+    foreach (var ((at, skill), health) in w.Log.Zip(w.HealthLog))
+        Console.WriteLine($"{at,7:0.00} {(pull is null ? "" : health.ToString("0% "))}{(w.Fact(skill)!.Kind == TirelessCombat.Core.Jobs.SkillKind.Ability ? "    " : "")}{w.Fact(skill)!.Name}");
     Console.WriteLine($"{time:0.0} s, {w.Damage / time:0.0} potency in a second, idle {w.Idle:0.0} s");
     return;
 }

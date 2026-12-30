@@ -2,15 +2,21 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class VPRGauge
+public sealed class VPRGauge(System.Func<VPRGauge>? now)
 {
-    public byte RattlingCoilStacks { get; set; }
+    private readonly System.Func<VPRGauge>? now = now;
 
-    public byte SerpentOffering { get; set; }
+    public VPRGauge() : this(null)
+    {
+    }
 
-    public byte AnguineTribute { get; set; }
+    public byte RattlingCoilStacks { get => this.now is null ? field : this.now().RattlingCoilStacks; set; }
 
-    public DreadCombo DreadCombo { get; set; }
+    public byte SerpentOffering { get => this.now is null ? field : this.now().SerpentOffering; set; }
 
-    public SerpentCombo SerpentCombo { get; set; }
+    public byte AnguineTribute { get => this.now is null ? field : this.now().AnguineTribute; set; }
+
+    public DreadCombo DreadCombo { get => this.now is null ? field : this.now().DreadCombo; set; }
+
+    public SerpentCombo SerpentCombo { get => this.now is null ? field : this.now().SerpentCombo; set; }
 }

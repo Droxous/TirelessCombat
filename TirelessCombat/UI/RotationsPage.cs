@@ -2,7 +2,9 @@ using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using Genesis;
 using WrathCombo.Extensions;
+using System.Linq;
 using TirelessCombat.Control;
+using TirelessCombat.Core.Jobs;
 using WrathCombo.Services;
 
 namespace TirelessCombat.UI;
@@ -26,11 +28,11 @@ internal static class RotationsPage
             changed = true;
         }
 
-        Widgets.TextWrapped("Tireless Combat has its own rotations for Dragoon, Lancer, Paladin and Gladiator so far. All other jobs, and the detailed mode of every job, play those of Wrath Combo.", Theme.Colors.Muted);
+        Widgets.TextWrapped($"Tireless Combat has its own rotations for these jobs so far: {Jobs}. All others, and the detailed mode of every job, play those of Wrath Combo.", Theme.Colors.Muted);
 
         Widgets.Section("In a duty");
         changed |= Widgets.CheckRow("Keep the tank stance on", ref config.KeepsStance, "Unless another tank already has it. Only when it fights for you.");
-        changed |= Widgets.CheckRow("Protect allies", ref config.ProtectsAllies, "Paladin: Cover, Intervention, Divine Veil, and Clemency when there is no healer. Only when it fights for you.");
+        changed |= Widgets.CheckRow("Protect allies", ref config.ProtectsAllies, "Tanks use their shields and skills for others when somebody is in trouble. Only when it fights for you.");
         if (changed)
             Service.Configuration.Save();
 
@@ -44,6 +46,8 @@ internal static class RotationsPage
         foreach (var note in sources.Notes)
             Widgets.TextWrapped(note, Theme.Colors.Muted);
     }
+
+    private static readonly string Jobs = string.Join(", ", Rotations.All.Select(x => x.About.Job));
 
     private static void DrawState()
     {

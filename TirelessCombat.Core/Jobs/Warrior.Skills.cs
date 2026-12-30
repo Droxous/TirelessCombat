@@ -1,0 +1,111 @@
+using static TirelessCombat.Core.Jobs.SkillKind;
+using static TirelessCombat.Core.Jobs.SkillShape;
+
+namespace TirelessCombat.Core.Jobs;
+
+public sealed partial class Warrior
+{
+    public const uint
+        HeavySwing = 31,
+        Maim = 37,
+        Berserk = 38,
+        ThrillOfBattle = 40,
+        Overpower = 41,
+        StormsPath = 42,
+        Holmgang = 43,
+        Vengeance = 44,
+        StormsEye = 45,
+        Tomahawk = 46,
+        Defiance = 48,
+        InnerBeast = 49,
+        SteelCyclone = 51,
+        Infuriate = 52,
+        FellCleave = 3549,
+        Decimate = 3550,
+        RawIntuition = 3551,
+        Equilibrium = 3552,
+        Onslaught = 7386,
+        Upheaval = 7387,
+        ShakeItOff = 7388,
+        InnerRelease = 7389,
+        MythrilTempest = 16462,
+        ChaoticCyclone = 16463,
+        NascentFlash = 16464,
+        InnerChaos = 16465,
+        Bloodwhetting = 25751,
+        Orogeny = 25752,
+        PrimalRend = 25753,
+        Damnation = 36923,
+        PrimalWrath = 36924,
+        PrimalRuination = 36925;
+
+    public const uint
+        HasBerserk = 86,
+        HasThrillOfBattle = 87,
+        HasVengeance = 89,
+        HasDefiance = 91,
+        HasHolmgang = 409,
+        HasRawIntuition = 735,
+        HasInnerRelease = 1177,
+        HasShakeItOff = 1457,
+        HasNascentFlash = 1857,
+        HasNascentChaos = 1897,
+        HasPrimalRendReady = 2624,
+        HasSurgingTempest = 2677,
+        HasBloodwhetting = 2678,
+        HasStemTheFlow = 2679,
+        HasEquilibrium = 2681,
+        HasDamnation = 3832,
+        HasBurgeoningFury = 3833,
+        HasPrimalRuinationReady = 3834,
+        HasWrathful = 3901;
+
+    public static readonly SkillFact[] Facts =
+    [
+        .. Role.Tank,
+        new(HeavySwing, "Heavy Swing", 1, Weaponskill, 2.5f, 3),
+        new(Maim, "Maim", 4, Weaponskill, 2.5f, 3),
+        new(Berserk, "Berserk", 6, Ability, 60),
+        new(Overpower, "Overpower", 10, Weaponskill, 2.5f, 0, 5, Circle),
+        new(Defiance, "Defiance", 10, Ability, 2),
+        new(Tomahawk, "Tomahawk", 15, Weaponskill, 2.5f, 20),
+        new(StormsPath, "Storm's Path", 26, Weaponskill, 2.5f, 3),
+        new(ThrillOfBattle, "Thrill of Battle", 30, Ability, 90),
+        new(InnerBeast, "Inner Beast", 35, Weaponskill, 2.5f, 3),
+        new(Vengeance, "Vengeance", 38, Ability, 120),
+        new(MythrilTempest, "Mythril Tempest", 40, Weaponskill, 2.5f, 0, 5, Circle),
+        new(Holmgang, "Holmgang", 42, Ability, 240, 6),
+        new(SteelCyclone, "Steel Cyclone", 45, Weaponskill, 2.5f, 0, 5, Circle),
+        new(StormsEye, "Storm's Eye", 50, Weaponskill, 2.5f, 3),
+        new(Infuriate, "Infuriate", 50, Ability, 60, Charges: 2),
+        new(FellCleave, "Fell Cleave", 54, Weaponskill, 2.5f, 3),
+        new(RawIntuition, "Raw Intuition", 56, Ability, 25),
+        new(Equilibrium, "Equilibrium", 58, Ability, 60),
+        new(Decimate, "Decimate", 60, Weaponskill, 2.5f, 0, 5, Circle),
+        new(Onslaught, "Onslaught", 62, Ability, 30, 20, Charges: 2),
+        new(Upheaval, "Upheaval", 64, Ability, 30, 3),
+        new(ShakeItOff, "Shake It Off", 68, Ability, 90, 0, 30, Circle),
+        new(InnerRelease, "Inner Release", 70, Ability, 60),
+        new(ChaoticCyclone, "Chaotic Cyclone", 72, Weaponskill, 2.5f, 0, 5, Circle),
+        new(NascentFlash, "Nascent Flash", 76, Ability, 25, 30),
+        new(InnerChaos, "Inner Chaos", 80, Weaponskill, 2.5f, 3),
+        new(Bloodwhetting, "Bloodwhetting", 82, Ability, 25),
+        new(Orogeny, "Orogeny", 86, Ability, 30, 0, 5, Circle),
+        new(PrimalRend, "Primal Rend", 90, Weaponskill, 2.5f, 20, 5, Circle),
+        new(Damnation, "Damnation", 92, Ability, 120),
+        new(PrimalWrath, "Primal Wrath", 96, Ability, 1, 0, 5, Circle),
+        new(PrimalRuination, "Primal Ruination", 100, Weaponskill, 2.5f, 3, 5, Circle),
+    ];
+
+    public static readonly Sources Sources = new("Warrior and Marauder", "7.58",
+    [
+        "Data of the game itself (patch 7.58), for levels, recast times, traits and strength at level 100",
+        "Consolegameswiki, for the strength below level 100",
+        "The Balance: leveling and basic guide (patch 7.4)",
+        "Guild Order: Warrior guide (30 November 2026, patch 7.58)",
+    ],
+    [
+        "When to hit a group with the gauge: The Balance says Decimate from 3 enemies on for the levels 50 to 63, and Fell Cleave for up to 3 at level 100. Here it is counted from the strength of both, for each level.",
+        "The strength of Mythril Tempest at level 40 is taken to be that of level 100, no source names another one.",
+    ]);
+}

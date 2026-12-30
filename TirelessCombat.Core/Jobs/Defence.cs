@@ -55,9 +55,10 @@ public enum Guarding
 /// <param name="Strength">Part of a hit that it takes away.</param>
 /// <param name="Enemies">With fewer enemies around it isn't worth it.</param>
 /// <param name="IsFree">Ready again so soon that there is nothing to save.</param>
-/// <param name="Below">Only with less health than this, 0 to 1.</param>
+/// <param name="Below">Only with less health than this, 0 to 1. The small ones are always used in a big pull.</param>
+/// <param name="Loss">Only if the hits take at least this part of all health in a second, a big one is coming, or the pull is big.</param>
 /// <param name="If">What else it needs, for example a part of the gauge.</param>
-public sealed record Protection(uint Skill, uint Status, Guarding Kind, float Strength, float Length, bool IsOnEnemy = false, int Enemies = 1, bool IsFree = false, float Below = 2, Func<IBattle, bool>? If = null);
+public sealed record Protection(uint Skill, uint Status, Guarding Kind, float Strength, float Length, bool IsOnEnemy = false, int Enemies = 1, bool IsFree = false, float Below = 2, Func<IBattle, bool>? If = null, float Loss = 0);
 
 /// <summary>Spreads the defensive skills of a tank over a fight, instead of using all at once.</summary>
 public static class Defence
@@ -67,6 +68,9 @@ public static class Defence
 
     /// <summary>Part of all health in a second. More than a healer likes to see.</summary>
     private const float HardHits = 0.035f;
+
+    /// <summary>The last strong one of three or more is kept for the next pull as long as there is more health than this.</summary>
+    private const float SaveLast = 0.7f;
 
     /// <param name="all">The strongest first. Skills that turn into others are named as they are at the moment.</param>
     public static Choice Next(IBattle b, Threat threat, IReadOnlyList<Protection> all)
@@ -107,12 +111,15 @@ public static class Defence
             return new(heal.Skill, "Brings health back");
 
         var isHard = threat.Attackers >= BigPull || threat.Loss > HardHits || threat.Health < 0.5f;
-        if (isHard && strong <= 0.5f && Ready(b, all, Guarding.Strong, threat) is { } next)
-            return new(next.Skill, "One after the other, not all at once");
+        // Whoever is about to die has nothing to save.
+        var isDanger = threat.Health < 0.5f && threat.TimeLeft < 9;
+        var isWorth = threat.Health < SaveLast || all.Count(x => x.Kind == Guarding.Strong && b.Knows(x.Skill)) < 3 || all.Count(x => x.Kind == Guarding.Strong && IsReady(b, x, threat)) > 1;
+        if (isHard && (strong <= 0.5f && isWorth || isDanger) && Ready(b, all, Guarding.Strong, threat) is { } next)
+            return new(next.Skill, isDanger ? "Health is going down fast" : "One after the other, not all at once");
 
         // The small ones fill the time in which there is no strong one, and those that are always there are always used.
         var covered = all.Any(x => x.Kind == Guarding.Small && Left(b, x) > 0.5f);
-        if (!covered && all.FirstOrDefault(x => x.Kind == Guarding.Small && (x.IsFree || strong <= 0.5f && isHard) && IsReady(b, x, threat)) is { } filler)
+        if (all.FirstOrDefault(x => x.Kind == Guarding.Small && (x.IsFree || isDanger || !covered && strong <= 0.5f && isHard) && IsReady(b, x, threat)) is { } filler)
             return new(filler.Skill, "Takes something off every hit");
 
         return Choice.None;
@@ -132,7 +139,7 @@ public static class Defence
         all.FirstOrDefault(x => x.Kind == kind && IsReady(b, x, threat));
 
     private static bool IsReady(IBattle b, Protection x, Threat threat) =>
-        b.IsReady(x.Skill) && Left(b, x) <= 0.5f && threat.Health < x.Below && x.If?.Invoke(b) != false && Math.Max(threat.Attackers, x.IsOnEnemy ? b.Hits(x.Skill) : 0) >= x.Enemies && (!x.IsOnEnemy || b.Hits(x.Skill) > 0);
+        b.IsReady(x.Skill) && Left(b, x) <= 0.5f && (threat.Health < x.Below || x.Kind == Guarding.Small && threat.Attackers >= BigPull) && (threat.Loss >= x.Loss || threat.BigHitIn < 3 || threat.Attackers >= BigPull) && x.If?.Invoke(b) != false && Math.Max(threat.Attackers, x.IsOnEnemy ? b.Hits(x.Skill) : 0) >= x.Enemies && (!x.IsOnEnemy || b.Hits(x.Skill) > 0);
 
     private static float Left(IBattle b, Protection x) => x.IsOnEnemy ? b.OnTarget(x.Status) : b.Mine(x.Status);
 }

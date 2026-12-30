@@ -2,19 +2,25 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class SAMGauge
+public sealed class SAMGauge(System.Func<SAMGauge>? now)
 {
-    public Kaeshi Kaeshi { get; set; }
+    private readonly System.Func<SAMGauge>? now = now;
 
-    public byte Kenki { get; set; }
+    public SAMGauge() : this(null)
+    {
+    }
 
-    public byte MeditationStacks { get; set; }
+    public Kaeshi Kaeshi { get => this.now is null ? field : this.now().Kaeshi; set; }
 
-    public Sen Sen { get; set; }
+    public byte Kenki { get => this.now is null ? field : this.now().Kenki; set; }
 
-    public bool HasSetsu { get; set; }
+    public byte MeditationStacks { get => this.now is null ? field : this.now().MeditationStacks; set; }
 
-    public bool HasGetsu { get; set; }
+    public Sen Sen { get => this.now is null ? field : this.now().Sen; set; }
 
-    public bool HasKa { get; set; }
+    public bool HasSetsu { get => this.now is null ? field : this.now().HasSetsu; set; }
+
+    public bool HasGetsu { get => this.now is null ? field : this.now().HasGetsu; set; }
+
+    public bool HasKa { get => this.now is null ? field : this.now().HasKa; set; }
 }

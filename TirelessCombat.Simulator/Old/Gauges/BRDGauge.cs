@@ -2,17 +2,23 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class BRDGauge
+public sealed class BRDGauge(System.Func<BRDGauge>? now)
 {
-    public ushort SongTimer { get; set; }
+    private readonly System.Func<BRDGauge>? now = now;
 
-    public byte Repertoire { get; set; }
+    public BRDGauge() : this(null)
+    {
+    }
 
-    public byte SoulVoice { get; set; }
+    public ushort SongTimer { get => this.now is null ? field : this.now().SongTimer; set; }
 
-    public Song Song { get; set; }
+    public byte Repertoire { get => this.now is null ? field : this.now().Repertoire; set; }
 
-    public Song LastSong { get; set; }
+    public byte SoulVoice { get => this.now is null ? field : this.now().SoulVoice; set; }
 
-    public Song[] Coda { get; set; } = [];
+    public Song Song { get => this.now is null ? field : this.now().Song; set; }
+
+    public Song LastSong { get => this.now is null ? field : this.now().LastSong; set; }
+
+    public Song[] Coda { get => this.now is null ? field : this.now().Coda; set; } = [];
 }

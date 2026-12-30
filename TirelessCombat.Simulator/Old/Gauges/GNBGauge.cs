@@ -2,11 +2,17 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class GNBGauge
+public sealed class GNBGauge(System.Func<GNBGauge>? now)
 {
-    public byte Ammo { get; set; }
+    private readonly System.Func<GNBGauge>? now = now;
 
-    public short MaxTimerDuration { get; set; }
+    public GNBGauge() : this(null)
+    {
+    }
 
-    public byte AmmoComboStep { get; set; }
+    public byte Ammo { get => this.now is null ? field : this.now().Ammo; set; }
+
+    public short MaxTimerDuration { get => this.now is null ? field : this.now().MaxTimerDuration; set; }
+
+    public byte AmmoComboStep { get => this.now is null ? field : this.now().AmmoComboStep; set; }
 }

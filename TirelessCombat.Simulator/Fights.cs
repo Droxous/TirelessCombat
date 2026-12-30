@@ -7,7 +7,8 @@ namespace TirelessCombat.Simulator;
 /// <param name="Enemies">In each wave.</param>
 /// <param name="Seconds">That a wave takes.</param>
 /// <param name="Friends">What the others do, compared with the character. 0 is alone.</param>
-public sealed record Fight(string Name, int Enemies, double Seconds, int Waves = 1, double Friends = 0)
+/// <param name="Walks">Every 15 seconds the character has to walk for three of them, but stays close enough to hit.</param>
+public sealed record Fight(string Name, int Enemies, double Seconds, int Waves = 1, double Friends = 0, bool Walks = false)
 {
     public static readonly Fight[] All =
     [
@@ -18,6 +19,7 @@ public sealed record Fight(string Name, int Enemies, double Seconds, int Waves =
         new("Groups of 2", 2, 25, 4, 1.5),
         new("Groups of 3", 3, 25, 4, 1.5),
         new("Groups of 5", 5, 30, 4, 1.5),
+        new("Boss that makes you walk, 3 min", 1, 180, 1, 3, true),
     ];
 }
 
@@ -37,7 +39,7 @@ public readonly record struct Result(double Time, double Power, double Idle, dou
 public static class Arena
 {
     /// <summary>Every fight is played with this many kinds of luck, the same ones for both sides.</summary>
-    private const int Tries = 24;
+    public const int Tries = 24;
 
     /// <summary>How long the way to the next enemies takes.</summary>
     private const double Way = 8;
@@ -74,10 +76,11 @@ public static class Arena
     }
 
     /// <summary>One fight, to look at every single skill.</summary>
-    public static (World World, double Time) Watch(Played job, int level, Fight fight, SimPlayer player)
+    public static (World World, double Time) Watch(Played job, int level, Fight fight, SimPlayer player, Action<World>? prepare = null)
     {
         var w = new World(RulesOf(job), level);
-        return (w, Play(w, player, Waves(fight, Strength(job, level), 0), fight.Friends * Strength(job, level), fight.Enemies > 1, 3000));
+        prepare?.Invoke(w);
+        return (w, Play(w, player, Waves(fight, Strength(job, level), 0), fight.Friends * Strength(job, level), fight.Enemies > 1, 3000, fight.Walks));
     }
 
     /// <summary>The health of all enemies. To hit them all at once is worth less for each.</summary>
@@ -88,23 +91,32 @@ public static class Arena
         return [.. Enumerable.Range(0, fight.Waves).Select(_ => Enumerable.Range(0, fight.Enemies).Select(_ => each * (0.85 + 0.3 * random.NextDouble())).ToArray())];
     }
 
-    public static Result Run(Played job, int level, Fight fight, Func<SimPlayer> player, Action<World>? prepare = null)
+    public static Result Run(Played job, int level, Fight fight, Func<SimPlayer> player, Action<World>? prepare = null, int tries = Tries)
     {
         var strength = Strength(job, level);
-        var all = Enumerable.Range(0, Tries).AsParallel().AsOrdered().Select(luck =>
+        var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck =>
         {
             var w = new World(RulesOf(job), level, luck);
             prepare?.Invoke(w);
             var waves = Waves(fight, strength, luck);
-            var time = Play(w, player(), waves, fight.Friends * strength, fight.Enemies > 1, 3000);
+            var time = Play(w, player(), waves, fight.Friends * strength, fight.Enemies > 1, 3000, fight.Walks);
             return new Result(time, w.Damage / time, w.Idle, w.LowestHealth, w.Suffered, w.Deaths);
         }).ToArray();
         return new Result(all.Average(x => x.Time), all.Average(x => x.Power), all.Average(x => x.Idle), all.Min(x => x.Lowest), all.Average(x => x.Suffered), all.Sum(x => x.Deaths));
     }
 
     /// <summary>Plays until all are dead and gives back how long there was somebody to fight.</summary>
-    public static double Play(World w, SimPlayer player, double[][] waves, double friends, bool friendsHitAll, double limit)
+    public static double Play(World w, SimPlayer player, double[][] waves, double friends, bool friendsHitAll, double limit, bool walks = false)
     {
+        lock (player.Gate)
+            return PlayAlone(w, player, waves, friends, friendsHitAll, limit, walks);
+    }
+
+    private static double PlayAlone(World w, SimPlayer player, double[][] waves, double friends, bool friendsHitAll, double limit, bool walks = false)
+    {
+        // Whoever fights a tank hits it. Some of its skills count on that, for example a barrier that has to break.
+        if (w.EnemyHit <= 0 && w.Fact(Role.Rampart) is not null)
+            (w.EnemyHit, w.Healing) = waves[0].Length == 1 ? (0.15, 0.1) : (0.07, 0.15);
         player.Start(w);
         // Nobody is there yet.
         for (var t = 0.0; t < Before; t += World.Step)
@@ -127,6 +139,7 @@ public static class Arena
             {
                 if (w.Target is not { IsAlive: true })
                     w.Target = w.Alive.MinBy(x => x.Distance);
+                w.Walk(walks && (w.Now - w.FightStart) % 15 > 12);
                 player.Play(w);
                 w.Move(friends, friendsHitAll);
                 time += World.Step;

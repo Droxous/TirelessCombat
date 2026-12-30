@@ -2,23 +2,29 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class PCTGauge
+public sealed class PCTGauge(System.Func<PCTGauge>? now)
 {
-    public byte PalleteGauge { get; set; }
+    private readonly System.Func<PCTGauge>? now = now;
 
-    public byte Paint { get; set; }
+    public PCTGauge() : this(null)
+    {
+    }
 
-    public bool CreatureMotifDrawn { get; set; }
+    public byte PalleteGauge { get => this.now is null ? field : this.now().PalleteGauge; set; }
 
-    public bool WeaponMotifDrawn { get; set; }
+    public byte Paint { get => this.now is null ? field : this.now().Paint; set; }
 
-    public bool LandscapeMotifDrawn { get; set; }
+    public bool CreatureMotifDrawn { get => this.now is null ? field : this.now().CreatureMotifDrawn; set; }
 
-    public bool MooglePortraitReady { get; set; }
+    public bool WeaponMotifDrawn { get => this.now is null ? field : this.now().WeaponMotifDrawn; set; }
 
-    public bool MadeenPortraitReady { get; set; }
+    public bool LandscapeMotifDrawn { get => this.now is null ? field : this.now().LandscapeMotifDrawn; set; }
 
-    public CreatureFlags CreatureFlags { get; set; }
+    public bool MooglePortraitReady { get => this.now is null ? field : this.now().MooglePortraitReady; set; }
 
-    public CanvasFlags CanvasFlags { get; set; }
+    public bool MadeenPortraitReady { get => this.now is null ? field : this.now().MadeenPortraitReady; set; }
+
+    public CreatureFlags CreatureFlags { get => this.now is null ? field : this.now().CreatureFlags; set; }
+
+    public CanvasFlags CanvasFlags { get => this.now is null ? field : this.now().CanvasFlags; set; }
 }

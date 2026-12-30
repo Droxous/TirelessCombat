@@ -104,6 +104,12 @@ namespace WrathCombo.Combos.PvE
         }
     }
 
+    /// <summary>The clock of the computer, for the old code. It follows the simulated one.</summary>
+    internal static class Environment
+    {
+        public static long TickCount64 => (long)((Seam.World.Now + 1000) * 1000);
+    }
+
     internal static class Items
     {
         public enum PotionType

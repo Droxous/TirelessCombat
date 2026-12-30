@@ -1,3 +1,4 @@
+using System.Reflection;
 using TirelessCombat.Core;
 using TirelessCombat.Core.Jobs;
 using TirelessCombat.Simulator.Jobs;
@@ -10,16 +11,23 @@ namespace TirelessCombat.Simulator;
 public enum Played
 {
     Paladin,
+    Warrior,
+    DarkKnight,
+    Gunbreaker,
     Dragoon,
 }
 
 /// <summary>What the simulator needs to play a job on both sides.</summary>
 /// <param name="Old">The simple mode for one enemy, and the one for groups.</param>
-internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCombo Single, CustomCombo Group)> Old)
+/// <param name="Keeps">The old job remembers things between two looks, in one place for all. So it plays one fight at a time, and forgets them before the next.</param>
+internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCombo Single, CustomCombo Group)> Old, Type? Keeps = null)
 {
     public static readonly Dictionary<Played, Entry> All = new()
     {
         [Played.Paladin] = new(new Paladin(), () => new PaladinRules(), () => (new PLD.PLD_ST_SimpleMode(), new PLD.PLD_AoE_SimpleMode())),
+        [Played.Warrior] = new(new Warrior(), () => new WarriorRules(), () => (new WAR.WAR_ST_Simple(), new WAR.WAR_AoE_Simple())),
+        [Played.DarkKnight] = new(new DarkKnight(), () => new DarkKnightRules(), () => (new DRK.DRK_ST_Simple(), new DRK.DRK_AoE_Simple()), typeof(DRK)),
+        [Played.Gunbreaker] = new(new Gunbreaker(), () => new GunbreakerRules(), () => (new GNB.GNB_ST_Simple(), new GNB.GNB_AoE_Simple())),
         [Played.Dragoon] = new(new Dragoon(), () => new DragoonRules(), () => (new DRG.DRG_ST_SimpleMode(), new DRG.DRG_AoE_SimpleMode())),
     };
 }
@@ -27,6 +35,9 @@ internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCo
 /// <summary>Presses the buttons in the simulated world.</summary>
 public abstract class SimPlayer
 {
+    /// <summary>Only one of those that share it plays at a time.</summary>
+    public virtual object Gate { get; } = new();
+
     public abstract void Start(World w);
 
     public abstract void Play(World w);
@@ -90,12 +101,24 @@ public sealed class OldPlayer(Played job) : SimPlayer
     private readonly uint group = Entry.All[job].Own.Buttons(Aimed.Group)[0];
     private (CustomCombo Single, CustomCombo Group) modes;
 
+    public override object Gate { get; } = Entry.All[job].Keeps ?? new object();
+
     public override void Start(World w)
     {
         Seam.World = w;
         CustomComboFunctions.ForgetHandlers();
+        if (Entry.All[job].Keeps is { } keeps)
+            Forget(keeps);
         this.modes = Entry.All[job].Old();
         w.Changed = CustomComboFunctions.TellHandlers;
+    }
+
+    private static void Forget(Type type)
+    {
+        foreach (var x in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(x => x is { IsLiteral: false, IsInitOnly: false } && x.FieldType.IsValueType))
+            x.SetValue(null, null);
+        foreach (var x in type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Where(x => !x.ContainsGenericParameters && x.Name != "Config"))
+            Forget(x);
     }
 
     public override void Play(World w)

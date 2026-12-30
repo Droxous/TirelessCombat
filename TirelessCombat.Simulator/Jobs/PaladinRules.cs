@@ -2,12 +2,11 @@ using Dalamud.Game.ClientState.JobGauge.Types;
 using ECommons.ExcelServices;
 using TirelessCombat.Core.Jobs;
 using static TirelessCombat.Core.Jobs.Paladin;
-using static TirelessCombat.Core.Jobs.Role;
 
 namespace TirelessCombat.Simulator.Jobs;
 
 /// <summary>Gladiator and Paladin in patch 7.58, their attacks and what they need for defending.</summary>
-public sealed class PaladinRules() : JobRules(Paladin.Facts)
+public sealed class PaladinRules() : TankRules(Paladin.Facts)
 {
     public int Oath = 50;
 
@@ -84,12 +83,11 @@ public sealed class PaladinRules() : JobRules(Paladin.Facts)
 
     public override double Buffs(World w) => w.Has(HasFightOrFlight) ? 1.25 : 1;
 
-    public override double Defence(World w)
+    protected override double Guarded(World w)
     {
         if (w.Has(HasHallowedGround))
             return 0;
         var part = 1.0;
-        part *= w.Has(HasRampart) ? 0.8 : 1;
         part *= w.Has(HasSentinel) ? 0.7 : 1;
         part *= w.Has(HasGuardian) ? 0.6 : 1;
         part *= w.Has(HasBulwark) ? 0.8 : 1;
@@ -98,10 +96,6 @@ public sealed class PaladinRules() : JobRules(Paladin.Facts)
         part *= w.Left(HasHolySheltron) > 4 ? 0.85 * 0.85 : w.Has(HasHolySheltron) ? 0.85 : 1;
         return part;
     }
-
-    public override double Weakened(World w, Dummy enemy) => enemy.Effects.GetValueOrDefault(HasReprisal) > w.Now ? 0.9 : 1;
-
-    public override bool Slows(World w) => w.Has(HasArmsLength);
 
     public override void OnAuto(World w)
     {
@@ -220,12 +214,31 @@ public sealed class PaladinRules() : JobRules(Paladin.Facts)
             case Intervene:
                 w.Hit(skill, target, 150);
                 break;
-            case Sheltron or HolySheltron or Cover or Intervention:
+            case Cover or Intervention:
                 this.Oath -= 50;
-                TankSkills.Apply(w, skill);
+                break;
+            case Sheltron:
+                this.Oath -= 50;
+                w.Give(HasSheltron, level >= 74 ? 6 : 4);
+                break;
+            case HolySheltron:
+                this.Oath -= 50;
+                w.Give(HasHolySheltron, 8);
+                break;
+            case Sentinel:
+                w.Give(HasSentinel, 15);
+                break;
+            case Guardian:
+                w.Give(HasGuardian, 15);
+                break;
+            case Bulwark:
+                w.Give(HasBulwark, 10);
+                break;
+            case HallowedGround:
+                w.Give(HasHallowedGround, 10);
                 break;
             default:
-                TankSkills.Apply(w, skill);
+                ApplyRole(w, skill);
                 break;
         }
 
@@ -281,45 +294,6 @@ public sealed class PaladinRules() : JobRules(Paladin.Facts)
             this.bladeEnd = w.Now + 30;
             if (skill == BladeOfValor && level >= 100)
                 w.Give(HasHonorReady, 30);
-        }
-    }
-}
-
-/// <summary>Skills that all tanks have, and what those of the Paladin do for the defence.</summary>
-public static class TankSkills
-{
-    public static void Apply(World w, uint skill)
-    {
-        switch (skill)
-        {
-            case Rampart:
-                w.Give(HasRampart, 20);
-                break;
-            case ArmsLength:
-                w.Give(HasArmsLength, 15);
-                break;
-            case Reprisal:
-                foreach (var enemy in w.HitBy(skill, null))
-                    enemy.Effects[HasReprisal] = w.Now + (w.Level >= 98 ? 15 : 10);
-                break;
-            case Sentinel:
-                w.Give(HasSentinel, 15);
-                break;
-            case Guardian:
-                w.Give(HasGuardian, 15);
-                break;
-            case Bulwark:
-                w.Give(HasBulwark, 10);
-                break;
-            case HallowedGround:
-                w.Give(HasHallowedGround, 10);
-                break;
-            case Sheltron:
-                w.Give(HasSheltron, w.Level >= 74 ? 6 : 4);
-                break;
-            case HolySheltron:
-                w.Give(HasHolySheltron, 8);
-                break;
         }
     }
 }

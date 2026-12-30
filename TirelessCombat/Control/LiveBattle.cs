@@ -75,6 +75,11 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
         Gauge.Focus => GetJobGauge<DRGGauge>().FirstmindsFocusCount,
         Gauge.Dragon => GetJobGauge<DRGGauge>().LOTDTimer / 1000f,
         Gauge.Oath => GetJobGauge<PLDGauge>().OathGauge,
+        Gauge.Beast => GetJobGauge<WARGauge>().BeastGauge,
+        Gauge.Blood => GetJobGauge<DRKGauge>().Blood,
+        Gauge.Darkside => GetJobGauge<DRKGauge>().DarksideTimeRemaining / 1000f,
+        Gauge.DarkArts => GetJobGauge<DRKGauge>().HasDarkArts ? 1 : 0,
+        Gauge.Cartridges => GetJobGauge<GNBGauge>().Ammo,
         _ => 0,
     };
 

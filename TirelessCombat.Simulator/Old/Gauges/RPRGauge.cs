@@ -2,15 +2,21 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class RPRGauge
+public sealed class RPRGauge(System.Func<RPRGauge>? now)
 {
-    public byte Soul { get; set; }
+    private readonly System.Func<RPRGauge>? now = now;
 
-    public byte Shroud { get; set; }
+    public RPRGauge() : this(null)
+    {
+    }
 
-    public ushort EnshroudedTimeRemaining { get; set; }
+    public byte Soul { get => this.now is null ? field : this.now().Soul; set; }
 
-    public byte LemureShroud { get; set; }
+    public byte Shroud { get => this.now is null ? field : this.now().Shroud; set; }
 
-    public byte VoidShroud { get; set; }
+    public ushort EnshroudedTimeRemaining { get => this.now is null ? field : this.now().EnshroudedTimeRemaining; set; }
+
+    public byte LemureShroud { get => this.now is null ? field : this.now().LemureShroud; set; }
+
+    public byte VoidShroud { get => this.now is null ? field : this.now().VoidShroud; set; }
 }

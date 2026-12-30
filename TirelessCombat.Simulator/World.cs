@@ -60,6 +60,9 @@ public sealed class World
     public readonly Dictionary<uint, Dummy?> UsedOn = [];
     public readonly List<uint> Woven = [];
     public readonly List<(double At, uint Skill)> Log = [];
+
+    /// <summary>The health at each skill in <see cref="Log"/>.</summary>
+    public readonly List<double> HealthLog = [];
     private readonly Dictionary<uint, double> fullAt = [];
     private readonly Dictionary<uint, double> effects = [];
     private readonly Dictionary<uint, double> givenAt = [];
@@ -135,8 +138,21 @@ public sealed class World
 
     public bool IsMoving => this.IsWalking || this.Target is { } target && target.Distance > this.Rules.AutoRange;
 
-    /// <summary>On the way to the next enemies.</summary>
+    /// <summary>On the way to the next enemies, or away from danger.</summary>
     public bool IsWalking;
+
+    /// <summary>Whoever starts to walk loses the spell, unless it is almost done.</summary>
+    public void Walk(bool walks)
+    {
+        if (walks && !this.IsWalking && this.casting is not null && this.CastEnd - this.Now > 0.5)
+        {
+            this.casting = null;
+            this.CastEnd = this.Now;
+            this.TurnEnd = this.Now;
+        }
+
+        this.IsWalking = walks;
+    }
 
     public IEnumerable<(double At, uint Skill)> InThisFight => this.Log.Where(x => x.At >= this.FightStart);
 
@@ -285,6 +301,13 @@ public sealed class World
             this.Hurt(enemy, (enemy == target || target is null || !this.HitBy(skill, target).Contains(target) ? potency : potency * others) * this.Rules.Power(this) * factor);
     }
 
+    /// <summary>Somebody else hits for the character, for example a pet. The own buffs don't count.</summary>
+    public void Strike(Dummy enemy, double potency)
+    {
+        if (enemy.IsAlive)
+            this.Hurt(enemy, potency * (1 + JobRules.CriticalRate(this.Level) * (JobRules.CriticalStrength(this.Level) - 1)));
+    }
+
     public void Burn(uint effect, Dummy? target, double potency, double length)
     {
         if (target is not { IsAlive: true })
@@ -363,14 +386,39 @@ public sealed class World
         }
     }
 
+    /// <summary>Takes hits instead of the health, as a part of all health.</summary>
+    private double barrier;
+
+    private double barrierEnd;
+
+    public void Guard(double part, double length)
+    {
+        this.barrier = part;
+        this.barrierEnd = this.Now + length;
+    }
+
+    public void Heal(double part) => this.HealthShare = Math.Min(1, this.HealthShare + part);
+
     /// <summary>The character loses health.</summary>
     /// <param name="part">Of all health, before the own defence.</param>
     public void Take(double part)
     {
         part *= this.Rules.Defence(this);
+        if (this.barrier > 0 && this.barrierEnd > this.Now)
+        {
+            var held = Math.Min(this.barrier, part);
+            this.barrier -= held;
+            part -= held;
+            if (this.barrier <= 0)
+                this.Rules.OnBroken(this);
+        }
+
         this.Suffered += part;
         this.HealthShare -= part;
+        if (this.HealthShare <= 0.001 && this.Rules.CannotDie(this))
+            this.HealthShare = 0.001;
         this.LowestHealth = Math.Min(this.LowestHealth, this.HealthShare);
+        this.Rules.OnHurt(this);
         if (this.HealthShare > 0)
             return;
         this.Deaths++;
@@ -389,6 +437,7 @@ public sealed class World
         this.Used[skill] = this.Now;
         this.UsedOn[skill] = target;
         this.Log.Add((this.Now, skill));
+        this.HealthLog.Add(this.HealthShare);
         this.Mana -= this.ManaFor(skill);
         this.Rules.Apply(this, skill, target);
     }
@@ -431,7 +480,8 @@ public abstract class JobRules(SkillFact[] facts)
     /// <summary>How long a weaponskill or spell holds up the next one.</summary>
     public virtual double TurnOf(World w, uint skill) => (this.byId[skill].Recast is > 0 and <= 6 and var own ? own : 2.5) * this.Haste(w);
 
-    public virtual double RecastOf(World w, uint skill) => this.byId[skill].Recast;
+    /// <summary>Traits make some of them shorter.</summary>
+    public virtual double RecastOf(World w, uint skill) => skill == Role.Swiftcast && w.Level >= 94 ? 40 : this.byId[skill].Recast;
 
     public SkillFact? FactOf(uint skill) => this.byId.GetValueOrDefault(skill);
 
@@ -468,6 +518,20 @@ public abstract class JobRules(SkillFact[] facts)
 
     /// <summary>Which part of a hit gets through.</summary>
     public virtual double Defence(World w) => 1;
+
+    public virtual bool CannotDie(World w) => false;
+
+    /// <summary>The own barrier is used up.</summary>
+    public virtual void OnBroken(World w)
+    {
+    }
+
+    public virtual void OnHurt(World w)
+    {
+    }
+
+    /// <summary>How much more a hit does that is always critical and direct, compared with one of average luck.</summary>
+    public double Certain(World w) => CriticalStrength(w.Level) * 1.25 / (1 + (CriticalRate(w.Level) + this.CriticalBonus(w)) * (CriticalStrength(w.Level) - 1));
 
     public virtual double Weakened(World w, Dummy enemy) => 1;
 

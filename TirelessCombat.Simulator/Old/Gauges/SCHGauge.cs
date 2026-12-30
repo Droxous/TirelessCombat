@@ -2,13 +2,19 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class SCHGauge
+public sealed class SCHGauge(System.Func<SCHGauge>? now)
 {
-    public byte Aetherflow { get; set; }
+    private readonly System.Func<SCHGauge>? now = now;
 
-    public byte FairyGauge { get; set; }
+    public SCHGauge() : this(null)
+    {
+    }
 
-    public short SeraphTimer { get; set; }
+    public byte Aetherflow { get => this.now is null ? field : this.now().Aetherflow; set; }
 
-    public DismissedFairy DismissedFairy { get; set; }
+    public byte FairyGauge { get => this.now is null ? field : this.now().FairyGauge; set; }
+
+    public short SeraphTimer { get => this.now is null ? field : this.now().SeraphTimer; set; }
+
+    public DismissedFairy DismissedFairy { get => this.now is null ? field : this.now().DismissedFairy; set; }
 }

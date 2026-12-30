@@ -1060,7 +1060,9 @@ namespace WrathCombo.CustomComboNS.Functions
 
         public static bool IsBoss(IGameObject? target) => W.IsBoss;
 
-        public static T GetJobGauge<T>() where T : new() => W.Rules.Gauge(W) is T gauge ? gauge : new();
+        /// <summary>As in the game, it always shows what the gauge holds at the moment, even if somebody keeps it.</summary>
+        public static T GetJobGauge<T>() where T : class, new() =>
+            (T)Activator.CreateInstance(typeof(T), new Func<T>(() => W.Rules.Gauge(W) as T ?? new T()))!;
     }
 
     internal static class Traits

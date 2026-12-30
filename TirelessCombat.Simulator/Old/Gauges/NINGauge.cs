@@ -2,9 +2,15 @@ using Dalamud.Game.ClientState.JobGauge.Enums;
 
 namespace Dalamud.Game.ClientState.JobGauge.Types;
 
-public sealed class NINGauge
+public sealed class NINGauge(System.Func<NINGauge>? now)
 {
-    public byte Ninki { get; set; }
+    private readonly System.Func<NINGauge>? now = now;
 
-    public byte Kazematoi { get; set; }
+    public NINGauge() : this(null)
+    {
+    }
+
+    public byte Ninki { get => this.now is null ? field : this.now().Ninki; set; }
+
+    public byte Kazematoi { get => this.now is null ? field : this.now().Kazematoi; set; }
 }

@@ -30,6 +30,6 @@ public static class Role
         Magic =
         [
             new(LucidDreaming, "Lucid Dreaming", 14, Ability, 60),
-            new(Swiftcast, "Swiftcast", 18, Ability, 40),
+            new(Swiftcast, "Swiftcast", 18, Ability, 60),
         ];
 }
