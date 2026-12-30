@@ -5,6 +5,7 @@
   <Project Path="TirelessCombat/TirelessCombat.csproj" />
   <Project Path="TirelessCombat.Core/TirelessCombat.Core.csproj" />
   <Project Path="TirelessCombat.Core.Tests/TirelessCombat.Core.Tests.csproj" />
+  <Project Path="TirelessCombat.Practice/TirelessCombat.Practice.csproj" />
   <Project Path="TirelessCombat.Simulator/TirelessCombat.Simulator.csproj" />
   <Project Path="lib/ECommons/ECommons.csproj" />
 </Solution>

@@ -15,5 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TirelessCombat.Core\TirelessCombat.Core.csproj" />
     <ProjectReference Include="..\TirelessCombat.Simulator\TirelessCombat.Simulator.csproj" />
+    <!-- The same files once more, so they need another name. -->
+    <ProjectReference Include="..\TirelessCombat.Practice\TirelessCombat.Practice.csproj" Aliases="practice" />
   </ItemGroup>
 </Project>

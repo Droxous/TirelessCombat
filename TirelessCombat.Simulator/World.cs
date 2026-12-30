@@ -60,7 +60,7 @@ public sealed class World
     private const double Speed = 6;
 
     public readonly JobRules Rules;
-    public readonly int Level;
+    public int Level { get; private set; }
     public readonly List<Dummy> Enemies = [];
     public readonly List<Friend> Friends = [];
 
@@ -79,6 +79,7 @@ public sealed class World
     private readonly Dictionary<uint, double> givenAt = [];
     private readonly Dictionary<uint, int> stacks = [];
     private readonly HashSet<uint> learned;
+    private readonly HashSet<uint> missing = [];
 
     public double Now;
     public double TurnEnd;
@@ -206,6 +207,31 @@ public sealed class World
 
     public bool Knows(uint skill) => this.learned.Contains(skill);
 
+    /// <summary>The character has never got these skills.</summary>
+    public void Unlearn(IEnumerable<uint> skills)
+    {
+        foreach (var skill in skills)
+        {
+            this.learned.Remove(skill);
+            this.missing.Add(skill);
+        }
+    }
+
+    /// <summary>What the button is at the moment. If the character doesn't have that yet, it is what it was before that level.</summary>
+    public uint ButtonOf(uint skill)
+    {
+        var level = this.Level;
+        var now = this.Rules.Now(this, skill);
+        while (this.missing.Contains(now) && now != skill && this.Fact(now) is { Level: > 1 } fact && fact.Level <= this.Level)
+        {
+            this.Level = fact.Level - 1;
+            now = this.Rules.Now(this, skill);
+        }
+
+        this.Level = level;
+        return this.missing.Contains(now) ? skill : now;
+    }
+
     public SkillFact? Fact(uint skill) => this.Rules.FactOf(skill);
 
     public bool Has(uint effect) => this.Left(effect) > 0;
@@ -283,7 +309,7 @@ public sealed class World
     {
         if (skill == 0 || !this.Knows(skill) || this.Fact(skill) is not { } fact || this.Now < this.LockEnd || this.Now < this.CastEnd)
             return false;
-        if (this.Rules.Now(this, skill) != skill || !this.Rules.IsAllowed(this, skill) || this.Mana < this.ManaFor(skill))
+        if (this.ButtonOf(skill) != skill || !this.Rules.IsAllowed(this, skill) || this.Mana < this.ManaFor(skill))
             return false;
         if (!isForAlly && fact.Range > 0 && (target is not { IsAlive: true } || target.Distance > fact.Range))
             return false;

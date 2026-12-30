@@ -79,12 +79,13 @@ public sealed partial class Summoner : IRotation
             return new(CrimsonCyclone, "Dashes to the enemy");
 
         // The rest of the gem comes back to its turn after the walk.
-        var further = b.Mine(HasFurtherRuin);
-        if (further > 0 && !canCast)
+        // It has to last until the next turn.
+        var further = b.Mine(HasFurtherRuin) > b.TurnLeft && b.Mana >= b.ManaFor(Ruin4);
+        if (further && !canCast)
             return new(Ruin4, "Can be cast while walking");
         if (stacks <= 0 && b.Mine(HasGarudasFavor) <= 0 && Gem(b) is { IsNone: false } next)
             return next;
-        if (further > 0)
+        if (further)
             return new(Ruin4, "Strong and needs no time to cast");
         if (!canCast && b.IsReady(Role.Swiftcast))
             return new(Role.Swiftcast, "Makes the next spell instant");
@@ -108,7 +109,8 @@ public sealed partial class Summoner : IRotation
     /// <summary>Who is summoned next. The one that does most in its time comes first, the others may come too late.</summary>
     private static Choice Gem(IBattle b)
     {
-        var (ruby, topaz, emerald) = (b.Count(Gauge.Ruby) > 0, b.Count(Gauge.Topaz) > 0, b.Count(Gauge.Emerald) > 0);
+        bool Has(Gauge gem, uint summon) => b.Count(gem) > 0 && b.Knows(b.Now(summon));
+        var (ruby, topaz, emerald) = (Has(Gauge.Ruby, SummonRuby), Has(Gauge.Topaz, SummonTopaz), Has(Gauge.Emerald, SummonEmerald));
         // The spells of Ifrit take so long that a dying enemy doesn't feel them.
         if (topaz && (b.IsMoving || b.Knows(MountainBuster) || b.FightLeft < 8))
             return new(b.Now(SummonTopaz), "Summons the next helper");

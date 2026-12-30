@@ -55,9 +55,10 @@ internal static class RotationsPage
             return;
         Widgets.Section("Skills you could have");
         Widgets.TextWrapped("Your level is high enough for these, but they aren't unlocked yet. The rotation does without them.", Theme.Colors.Muted);
+        TryOut.Measure(missing);
         foreach (var skill in missing)
         {
-            Widgets.TextWrapped($"{skill.Name}, level {skill.Level}", Theme.Colors.Text);
+            Widgets.TextWrapped($"{skill.Name}, level {skill.Level}{TryOut.WorthOf(skill.Id)}", Theme.Colors.Text);
             if (skill.Quest.Length > 0)
                 Widgets.TextWrapped(skill.Place.Length > 0 ? $"Quest: {skill.Quest}, begins in {skill.Place}." : $"Quest: {skill.Quest}.", Theme.Colors.Muted);
         }

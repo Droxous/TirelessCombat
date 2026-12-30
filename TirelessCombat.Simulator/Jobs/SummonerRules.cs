@@ -190,7 +190,7 @@ public sealed class SummonerRules() : JobRules(Summoner.Facts)
     public override bool IsAllowed(World w, uint skill)
     {
         if (KindOf(skill) is var kind and not Kind.None)
-            return this.stacks > 0 && this.attunement == kind && (skill == this.Now(w, Gemshine) || skill == this.Now(w, PreciousBrilliance));
+            return this.stacks > 0 && this.attunement == kind && (skill == w.ButtonOf(Gemshine) || skill == w.ButtonOf(PreciousBrilliance));
         var isIn = this.IsInTrance(w);
         return skill switch
         {
@@ -199,7 +199,7 @@ public sealed class SummonerRules() : JobRules(Summoner.Facts)
             SummonTopaz or SummonTitan or SummonTitan2 => this.hasTopaz && !isIn,
             SummonEmerald or SummonGaruda or SummonGaruda2 => this.hasEmerald && !isIn,
             EnkindleBahamut or EnkindlePhoenix or EnkindleSolarBahamut => isIn,
-            Deathflare or Sunflare or Rekindle => isIn && this.Now(w, AstralFlow) == skill,
+            Deathflare or Sunflare or Rekindle => isIn && w.ButtonOf(AstralFlow) == skill,
             Fester or Necrotize or Painflare => this.flow > 0,
             Ruin4 => w.Has(HasFurtherRuin),
             CrimsonCyclone => w.Has(HasIfritsFavor),

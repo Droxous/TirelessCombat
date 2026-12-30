@@ -80,10 +80,13 @@ public sealed partial class BlackMage : IRotation
 
     private static uint Big(IBattle b, bool isGroup) => isGroup || !b.Knows(Xenoglossy) ? Foul : Xenoglossy;
 
+    /// <summary>They come with the level, but what spends them comes from a quest.</summary>
+    private static int Polyglots(IBattle b) => b.Knows(Foul) ? (int)b.Count(Gauge.Polyglot) : 0;
+
     /// <summary>It can wait, so some are kept for walking. But none may be lost.</summary>
     private static bool WantsPolyglot(IBattle b)
     {
-        var count = (int)b.Count(Gauge.Polyglot);
+        var count = Polyglots(b);
         if (count == 0)
             return false;
         // Foul alone has to be cast, so there is nothing to save it for.
@@ -121,7 +124,8 @@ public sealed partial class BlackMage : IRotation
         var hasStarter = b.Mine(HasFirestarter) > 0;
         if (hasStarter && b.Knows(Fire3) && (stacks < 3 || !b.Knows(Fire4)))
             return new(Fire3, "Costs nothing and needs no time");
-        if (isMarked && b.Mana >= 1600 && (stacks < 3 || b.Count(Gauge.Hearts) <= 0))
+        // Without Fire IV, Fire is the main spell, and Paradox takes its place on the button.
+        if (isMarked && b.Mana >= 1600 && (stacks < 3 || b.Count(Gauge.Hearts) <= 0 || !b.Knows(Fire4)))
             return new(Paradox, "Makes the next Fire III free");
 
         var fire = MainFire(b);
@@ -206,7 +210,7 @@ public sealed partial class BlackMage : IRotation
     {
         if (WantsThunder(b, thunder, 5, hits))
             return new(thunder, "Damage over time");
-        if (b.Count(Gauge.Polyglot) > 0)
+        if (Polyglots(b) > 0)
             return new(Foul, "Strong hit for a group");
         return b.Count(Gauge.Paradox) > 0 && hits <= 4 && Element(b) < 0 ? new(Paradox, "Costs nothing under Umbral Ice") : Choice.None;
     }
@@ -229,7 +233,7 @@ public sealed partial class BlackMage : IRotation
             return new(Fire3, why);
         if (WantsThunder(b, thunder, b.Knows(Scathe) ? 8 : 15, hits))
             return new(thunder, why);
-        if (b.Count(Gauge.Polyglot) > 0 && b.Knows(Xenoglossy))
+        if (Polyglots(b) > 0 && b.Knows(Xenoglossy))
             return new(Big(b, isGroup), why);
         if (b.IsReady(Triplecast))
             return new(Triplecast, "Makes the next spells instant");

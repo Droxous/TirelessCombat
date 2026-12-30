@@ -14,7 +14,7 @@ public sealed class SimBattle(World w) : IBattle
 
     public bool Knows(uint skill) => w.Knows(skill);
 
-    public uint Now(uint skill) => w.Rules.Now(w, skill);
+    public uint Now(uint skill) => w.ButtonOf(skill);
 
     public float Wait(uint skill) => (float)Math.Max(0, w.Wait(skill) - (w.Fact(skill)?.Kind == SkillKind.Ability ? 0 : w.TurnLeft));
 

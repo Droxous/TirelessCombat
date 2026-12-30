@@ -27,7 +27,8 @@ The choice of enemies, the automatic mode, the rotations of all 21 regular jobs 
 - **Emergency button**: `/tcombat save` uses everything that keeps you and your group alive, for eight seconds.
 - **Tank swaps**, **food**, **potions** and **limit break**, each only if you turn it on.
 - **Only weakens** an enemy that a quest needs alive, down to the health you choose.
-- **Says what is wrong**: one line in the overview when nothing happens, and a list of the skills you haven't unlocked, with their quests.
+- **Try it out**: plays fights in numbers inside the window. It shows from how many enemies on it is better to hit all at once, what each skill brings, and what the next levels change.
+- **Says what is wrong**: one line in the overview when nothing happens, and a list of the skills you haven't unlocked, with their quests and how much damage they would bring.
 - **You decide.** The overview shows which plugin has control and since when, with a button to take it back. `/tcombat stop` stops everything at once.
 
 ## Commands
@@ -41,6 +42,7 @@ The choice of enemies, the automatic mode, the rotations of all 21 regular jobs 
 | `/tcombat save` | emergency: everything that keeps you and the group alive |
 | `/tcombat swap` | changes places with the other tank |
 | `/tcombat report` | opens the reports of the last fights |
+| `/tcombat try` | opens the page for trying things out |
 | `/tcombat first`, `/tcombat ignore` | puts the selected enemy on the list: always first, or never |
 | `/tcombat drg` | opens the skills of a job, here Dragoon |
 

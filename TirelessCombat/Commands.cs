@@ -132,6 +132,7 @@ public partial class WrathCombo
             $"{Command} save → Emergency: everything that keeps you and the group alive.\n" +
             $"{Command} swap → Change places with the other tank.\n" +
             $"{Command} report → What the last fights were like.\n" +
+            $"{Command} try → Try out in numbers what something brings.\n" +
             $"{Command} drg → Open the skills of a job, here Dragoon.\n" +
             $"{Command} debug → Write a file for bug reports to your desktop.");
     }
@@ -187,6 +188,9 @@ public partial class WrathCombo
 
             case "swap":
                 Extras.WantSwap(); break;
+
+            case "try":
+                HandleOpenCommand(tab: OpenWindow.TryOut, forceOpen: true); break;
 
             case "report":
                 HandleOpenCommand(tab: OpenWindow.Reports, forceOpen: true); break;

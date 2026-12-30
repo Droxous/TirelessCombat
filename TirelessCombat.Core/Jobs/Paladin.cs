@@ -39,7 +39,7 @@ public sealed partial class Paladin : IRotation
         if ((b.Mine(HasConfiteorReady) > 0 || blade != Confiteor) && b.Mine(HasRequiescat) > 0 && b.Knows(Confiteor) && HasMana(b, Confiteor) && b.InReach(Confiteor))
             return new(blade, "Strongest skills of the burst");
 
-        if (b.Mine(HasGoringBladeReady) > 0 && inReach && b.HasTarget && hits <= 3)
+        if (b.Mine(HasGoringBladeReady) > 0 && b.Knows(GoringBlade) && inReach && b.HasTarget && hits <= 3)
             return new(GoringBlade, "Part of the burst");
 
         // Without Holy Circle it is only good for one. To hit all of them is worth more, because they live longer together.
@@ -111,7 +111,7 @@ public sealed partial class Paladin : IRotation
         var left = b.FightLeft;
         var inReach = b.InReach(FastBlade);
         var isBurst = b.Mine(HasFightOrFlight) > 0;
-        var untilBurst = b.Knows(FightOrFlight) ? b.Wait(FightOrFlight) : 0;
+        var untilBurst = b.Knows(FightOrFlight) ? b.Wait(FightOrFlight) : float.PositiveInfinity;
 
         if (b.IsReady(FightOrFlight) && inReach && left > 8 && IsReadyForBurst(b, aimed))
             return new(FightOrFlight, "Starts the burst");
