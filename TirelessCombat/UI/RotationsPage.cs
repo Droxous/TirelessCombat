@@ -77,7 +77,7 @@ internal static class RotationsPage
         }
 
         var group = OwnRotation.GroupNow;
-        Widgets.TextWrapped(group > 20 ? "Plays the rotation of Tireless Combat. There is no skill for groups yet." : $"Plays the rotation of Tireless Combat. Hits groups all at once from {group} enemies on, unless you set another number under Automatic.", Theme.Colors.Muted);
+        Widgets.TextWrapped(group > 20 ? "Plays the rotation of Tireless Combat. There is no other order of skills for groups at this level." : $"Plays the rotation of Tireless Combat. Hits groups all at once from {group} enemies on, unless you set another number under Automatic.", Theme.Colors.Muted);
         var changes = SkillCheck.Changes;
         if (changes.Length == 0)
         {

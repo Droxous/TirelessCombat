@@ -1,6 +1,6 @@
 # Rotations
 
-Tireless Combat has its own rotations for all 21 regular jobs and the classes before them. Blue Mage, Beastmaster and the detailed mode of every job still play those of Wrath Combo. Healers heal on their own when Tireless Combat fights for you. The heal button that you press yourself is still the one of Wrath Combo. Under "Rotations" in the window you can switch the simple mode back to Wrath Combo at any time.
+Tireless Combat has its own rotations for every job and the classes before them. The detailed mode of every job still plays the one of Wrath Combo, except for Blue Mage: there is only one mode, and its options don't change our rotation. Healers heal on their own when Tireless Combat fights for you. The heal button that you press yourself is still the one of Wrath Combo. Under "Rotations" in the window you can switch the simple mode back to Wrath Combo at any time.
 
 | Job | Levels | Checked with patch |
 |---|---|---|
@@ -25,12 +25,16 @@ Tireless Combat has its own rotations for all 21 regular jobs and the classes be
 | Arcanist, Summoner | 1 to 100 | 7.58 |
 | Red Mage | 1 to 100 | 7.58 |
 | Pictomancer | 1 to 100 | 7.58 |
+| Blue Mage | 1 to 80 | 7.58 |
+| Beastmaster | 1 to 50 | 7.58 |
 
 There is no opener of its own yet: the first burst follows the same rules as all others.
 
+The burst may wait a little for a better moment, for example when the boss is about to go away. That brings less than one might think: in fights of five minutes 0.1 to 0.4 % more damage on average, and 0.9 % less in the worst case. It isn't part of the tables.
+
 ## How they are compared
 
-`TirelessCombat.Simulator` plays both against enemies made of numbers. The opponent is the simple mode of Wrath Combo, in its own code, as it comes after installing. Both get the same enemies, the same friends and the same 24 kinds of luck.
+`TirelessCombat.Simulator` plays both against enemies made of numbers. The opponent is the simple mode of Wrath Combo, in its own code, as it comes after installing. Blue Mage has no simple mode there and all its options are off, so they are turned on, except for one that would only cast barriers. Both get the same enemies, the same friends and the same 24 kinds of luck.
 
 What the simulator does **not** know: bosses that jump away, food, equipment, skill speed, lag, the bursts of other players, and attacks from the wrong side. So small differences mean nothing. Below 0.3 % both are as good as the same.
 
@@ -67,13 +71,13 @@ The tables show the own damage in a second, compared with Wrath Combo, in percen
 | 60 | +7.7 | +3.4 | +0.6 | -0.2 | +16.4 | +4.3 | +1.3 | +0.6 |
 | 64 | +3.5 | +0.6 | 0.0 | 0.0 | +8.5 | +3.6 | +1.6 | 0.0 |
 | 70 | +6.1 | +0.7 | +0.3 | +0.1 | +5.0 | +1.5 | +2.4 | +0.1 |
-| 76 | +7.0 | +0.5 | +0.2 | +0.1 | +10.7 | +3.9 | +1.0 | +0.1 |
-| 80 | +7.5 | +0.5 | +0.2 | +0.1 | +9.9 | +3.3 | +0.9 | +0.1 |
+| 76 | +7.0 | +0.5 | +0.2 | +0.1 | +10.7 | +3.9 | +1.1 | +0.1 |
+| 80 | +7.5 | +0.5 | +0.2 | +0.1 | +9.9 | +3.3 | +0.8 | +0.1 |
 | 86 | +8.6 | +1.3 | +0.2 | +0.1 | +4.9 | +2.0 | +1.6 | +0.1 |
-| 90 | +7.5 | +1.4 | +0.2 | +0.1 | +1.5 | +2.8 | +1.8 | +0.1 |
-| 94 | +7.0 | +0.8 | +0.2 | +0.1 | -2.7 | +0.2 | +1.7 | +0.1 |
+| 90 | +7.5 | +1.4 | +0.2 | +0.1 | +1.5 | +2.8 | +1.7 | +0.1 |
+| 94 | +7.0 | +0.8 | +0.2 | +0.1 | -2.7 | +0.2 | +1.8 | +0.1 |
 | 96 | +8.1 | +0.9 | +0.2 | 0.0 | -1.9 | +1.0 | +2.4 | +0.1 |
-| 100 | +6.1 | -0.1 | +0.3 | +0.1 | -0.5 | +0.1 | +0.5 | +0.2 |
+| 100 | +6.1 | -0.1 | +0.3 | +0.1 | -0.5 | +0.1 | +0.4 | +0.2 |
 
 Better nearly everywhere against weak enemies and groups. For bosses it is about the same at every level. A part of the lead against 2 enemies comes from the number of enemies from which a group is hit all at once: Wrath Combo comes with 3 for every job and level, here it is 2 where that is better.
 
@@ -127,29 +131,29 @@ About the same as Wrath Combo at most levels, and better in short fights with on
 | 15 | 0.0 | 0.0 | 0.0 | 0.0 | +15.2 | +2.4 | +0.5 | 0.0 |
 | 18 | 0.0 | 0.0 | 0.0 | 0.0 | +15.2 | +2.4 | +0.5 | 0.0 |
 | 26 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| 30 | +7.2 | +5.6 | +1.4 | +0.8 | +3.6 | +2.8 | +2.7 | +1.4 |
-| 38 | +3.0 | +2.8 | +1.0 | +0.3 | +1.5 | +1.1 | -0.3 | +1.0 |
-| 45 | +12.6 | +4.3 | +2.1 | +0.7 | +8.1 | -1.1 | +0.8 | +2.1 |
-| 50 | +12.6 | +4.3 | +2.1 | +0.7 | +8.1 | -1.1 | +0.8 | +2.1 |
-| 53 | +10.6 | +4.3 | +1.9 | +0.5 | +8.9 | -1.2 | +2.1 | +1.9 |
-| 58 | +19.5 | +9.4 | +5.5 | +4.0 | +16.2 | +6.3 | +10.0 | +5.5 |
-| 60 | +15.6 | +4.0 | +1.9 | +0.6 | +8.4 | +3.2 | +7.6 | +1.9 |
-| 64 | +19.9 | +6.0 | +2.1 | +0.7 | +9.0 | +2.7 | +7.5 | +2.1 |
-| 70 | +21.0 | +6.0 | +3.0 | +1.2 | +11.4 | +4.9 | +9.2 | +3.0 |
-| 76 | +28.9 | +5.2 | +3.6 | +1.4 | +14.0 | +9.4 | +9.8 | +3.6 |
-| 80 | +26.5 | +9.7 | +4.9 | +3.5 | +13.2 | +12.6 | +12.0 | +4.9 |
-| 86 | +23.9 | +8.5 | +4.6 | +3.3 | +11.0 | +13.5 | +13.1 | +4.6 |
-| 90 | +35.9 | +19.1 | +4.5 | +3.3 | +12.8 | +9.9 | +10.9 | +4.5 |
-| 94 | +25.3 | +9.4 | +3.7 | +2.8 | +10.1 | +12.8 | +12.3 | +3.7 |
-| 96 | +26.1 | +10.3 | +3.6 | +2.7 | +9.3 | +12.3 | +12.1 | +3.6 |
-| 100 | +28.1 | +17.2 | +3.6 | +2.9 | +11.4 | +10.9 | +10.7 | +3.6 |
+| 30 | +5.0 | +5.6 | +1.4 | +0.6 | +4.5 | +1.6 | -0.7 | +1.4 |
+| 38 | +2.6 | +2.6 | +0.7 | +0.3 | +1.5 | +1.0 | -0.3 | +0.7 |
+| 45 | +7.2 | +3.0 | +1.4 | +0.5 | +8.6 | -0.4 | +1.0 | +1.4 |
+| 50 | +7.2 | +3.0 | +1.4 | +0.5 | +8.6 | -0.4 | +1.0 | +1.4 |
+| 53 | +6.3 | +2.7 | +1.3 | +0.3 | +8.8 | -0.7 | +2.4 | +1.3 |
+| 58 | +16.5 | +8.3 | +5.3 | +4.0 | +16.4 | +7.3 | +10.7 | +5.3 |
+| 60 | +11.7 | +4.2 | +1.0 | +0.2 | +7.9 | +3.2 | +7.9 | +1.0 |
+| 64 | +13.0 | +5.3 | +2.2 | +0.6 | +7.6 | +3.8 | +7.7 | +2.2 |
+| 70 | +19.6 | +6.4 | +3.3 | +1.0 | +10.3 | +5.4 | +9.5 | +3.3 |
+| 76 | +28.5 | +8.0 | +4.1 | +1.3 | +12.2 | +9.1 | +9.8 | +4.1 |
+| 80 | +23.2 | +12.4 | +4.1 | +2.4 | +12.8 | +12.1 | +11.0 | +4.1 |
+| 86 | +18.1 | +11.4 | +3.7 | +2.3 | +10.4 | +11.9 | +12.9 | +3.7 |
+| 90 | +31.4 | +20.6 | +3.6 | +2.3 | +12.6 | +8.0 | +10.3 | +3.6 |
+| 94 | +21.7 | +11.2 | +3.1 | +2.0 | +9.1 | +11.1 | +10.3 | +3.1 |
+| 96 | +24.0 | +11.3 | +3.2 | +1.9 | +9.3 | +11.2 | +11.0 | +3.2 |
+| 100 | +23.8 | +17.3 | +3.1 | +2.1 | +9.9 | +9.2 | +9.6 | +3.1 |
 
 Better against weak enemies and groups at most levels. For bosses it is a little better or the same. From level 74 on a part of this lead is paid for with safety, see the defence below.
 
 **Where it is worse:**
 
-- Groups of 3: level 45 (-1.1 %), 50 (-1.1 %), 53 (-1.2 %)
-- Groups of 5: level 38 (-0.3 %)
+- Groups of 3: level 45 (-0.4 %), 50 (-0.4 %), 53 (-0.7 %)
+- Groups of 5: level 30 (-0.7 %), 38 (-0.3 %)
 
 ## Gunbreaker
 
@@ -235,14 +239,14 @@ Better in nearly every kind of fight from level 26 to 54. From 58 on bosses are 
 | 45 | +0.7 | -0.7 | -0.1 | +0.3 | +43.3 | +7.5 | +1.7 | +1.5 |
 | 50 | +0.6 | -0.9 | 0.0 | +0.2 | +38.5 | +1.0 | +1.7 | +1.4 |
 | 53 | +0.6 | -0.9 | 0.0 | +0.2 | +38.5 | +1.0 | +1.7 | +6.5 |
-| 58 | -1.0 | -0.9 | -0.2 | +0.2 | +20.8 | -0.2 | +1.3 | +5.8 |
-| 60 | -1.0 | -0.9 | -0.2 | +0.2 | +20.8 | -0.2 | +1.3 | +5.8 |
+| 58 | -1.0 | -0.9 | -0.2 | +0.2 | +20.8 | -0.1 | +1.3 | +5.8 |
+| 60 | -1.0 | -0.9 | -0.2 | +0.2 | +20.8 | -0.1 | +1.3 | +5.8 |
 | 64 | -0.5 | -0.7 | -0.1 | +0.2 | +10.3 | +1.0 | +0.4 | +5.9 |
 | 70 | -0.5 | -0.7 | -0.1 | +0.2 | +10.3 | +1.0 | +0.4 | +5.9 |
 | 76 | +2.6 | -0.7 | -0.1 | +0.1 | +9.1 | +4.9 | +5.2 | +3.1 |
 | 80 | +2.6 | -0.7 | -0.1 | +0.1 | +9.1 | +4.9 | +5.2 | +3.1 |
-| 86 | +2.3 | -0.4 | -0.1 | +0.2 | +9.2 | +5.1 | +5.0 | +3.1 |
-| 90 | +2.3 | -0.4 | -0.1 | +0.2 | +9.2 | +5.1 | +5.0 | +3.1 |
+| 86 | +2.3 | -0.4 | -0.1 | +0.2 | +9.1 | +5.1 | +5.0 | +3.1 |
+| 90 | +2.3 | -0.4 | -0.1 | +0.2 | +9.1 | +5.1 | +5.0 | +3.1 |
 | 94 | +1.5 | -0.5 | +0.1 | 0.0 | +7.4 | +4.0 | +8.6 | +1.5 |
 | 96 | +1.5 | -0.5 | +0.1 | 0.0 | +7.4 | +4.0 | +8.6 | +1.5 |
 | 100 | +1.5 | -0.5 | +0.1 | 0.0 | +7.4 | +4.0 | +8.6 | +1.5 |
@@ -259,25 +263,25 @@ About the same against one enemy. The big lead against 2 enemies has one reason:
 | Level | Weak enemies, one by one | One enemy, 45 s | Boss, 3 min | Boss, 7 min | Groups of 2 | Groups of 3 | Groups of 5 | Boss that makes you walk, 3 min |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| 6 | +0.7 | +1.4 | +0.9 | +0.9 | +6.6 | +7.5 | +8.7 | +5.4 |
+| 6 | +0.7 | +1.4 | +0.9 | +0.4 | +6.6 | +7.5 | +8.7 | +4.8 |
 | 15 | +0.7 | +1.4 | +0.9 | +0.9 | +6.6 | +7.5 | +8.7 | +5.4 |
 | 18 | +0.7 | +1.4 | +0.9 | +0.9 | +6.6 | +7.5 | +8.7 | +5.4 |
 | 26 | -0.1 | -0.3 | +0.6 | +0.6 | +4.4 | +3.7 | +3.5 | +4.9 |
 | 30 | -0.1 | -0.3 | +0.6 | +0.6 | +4.4 | +3.7 | +3.5 | +4.9 |
 | 38 | -0.1 | -0.3 | +0.6 | +0.6 | +4.4 | +3.7 | +3.5 | +0.8 |
 | 45 | +5.8 | +10.6 | +2.5 | +1.3 | +7.9 | +4.4 | +5.0 | +2.4 |
-| 50 | +5.8 | +10.6 | +2.5 | +1.3 | +73.4 | +13.2 | +3.0 | +2.4 |
-| 53 | +5.8 | +10.6 | +2.5 | +1.3 | +73.4 | +13.2 | +3.0 | +2.4 |
-| 58 | +5.5 | +8.4 | +2.1 | +1.3 | +50.6 | +13.4 | +2.8 | +0.9 |
-| 60 | +5.5 | +8.4 | +2.1 | +1.3 | +50.6 | +13.4 | +2.8 | +0.9 |
-| 64 | +4.4 | +8.1 | +2.1 | +1.3 | +42.4 | +13.6 | +2.6 | +1.0 |
+| 50 | +5.8 | +10.6 | +2.5 | +1.3 | +73.4 | +13.2 | +3.1 | +2.4 |
+| 53 | +5.8 | +10.6 | +2.5 | +1.3 | +73.4 | +13.2 | +3.1 | +2.4 |
+| 58 | +5.5 | +8.4 | +2.1 | +1.3 | +50.5 | +13.4 | +2.8 | +0.9 |
+| 60 | +5.5 | +8.4 | +2.1 | +1.3 | +50.5 | +13.4 | +2.8 | +0.9 |
+| 64 | +4.4 | +8.1 | +2.1 | +1.3 | +42.3 | +13.6 | +2.6 | +1.0 |
 | 70 | +4.7 | +8.8 | +1.8 | +1.3 | +43.2 | +13.1 | +3.1 | +1.0 |
-| 76 | +3.2 | +5.4 | +1.7 | +1.2 | +33.4 | +5.4 | +2.8 | +0.8 |
-| 80 | +3.2 | +5.7 | +1.7 | +1.2 | +33.4 | +5.4 | +2.8 | +0.8 |
-| 86 | +3.2 | +5.4 | +1.6 | +1.1 | +29.5 | +4.8 | +2.7 | +0.6 |
-| 90 | +3.2 | +5.4 | +1.6 | +1.1 | +29.6 | +4.8 | +2.7 | +0.6 |
+| 76 | +3.2 | +5.4 | +1.7 | +1.2 | +33.5 | +5.4 | +2.8 | +0.8 |
+| 80 | +3.2 | +5.7 | +1.7 | +1.2 | +33.5 | +5.4 | +2.8 | +0.8 |
+| 86 | +3.2 | +5.4 | +1.6 | +1.1 | +29.5 | +4.9 | +2.7 | +0.6 |
+| 90 | +3.2 | +5.4 | +1.6 | +1.1 | +29.5 | +4.8 | +2.7 | +0.6 |
 | 94 | +0.3 | +5.7 | +1.1 | +1.0 | +23.2 | +4.0 | +2.4 | +0.2 |
-| 96 | +0.3 | +5.7 | +1.1 | +1.0 | +23.2 | +4.0 | +2.4 | +0.2 |
+| 96 | +0.3 | +5.7 | +1.1 | +1.0 | +23.3 | +4.0 | +2.4 | +0.2 |
 | 100 | +0.3 | +5.7 | +1.1 | +1.0 | +23.3 | +4.0 | +2.4 | +0.2 |
 
 Better in short fights and against groups, for bosses a little better or the same. Against 2 enemies Art of War already pays off, and Wrath Combo waits for 3.
@@ -291,10 +295,10 @@ Better in short fights and against groups, for bosses a little better or the sam
 | Level | Weak enemies, one by one | One enemy, 45 s | Boss, 3 min | Boss, 7 min | Groups of 2 | Groups of 3 | Groups of 5 | Boss that makes you walk, 3 min |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| 6 | 0.0 | -0.3 | +0.5 | +0.4 | +4.1 | +2.5 | +1.2 | +1.8 |
-| 15 | 0.0 | -0.3 | +0.5 | +0.5 | +4.1 | +2.5 | +1.2 | +1.8 |
-| 18 | 0.0 | -0.3 | +0.5 | +0.5 | +4.1 | +2.5 | +1.2 | +1.8 |
-| 26 | 0.0 | -0.3 | +0.5 | +0.5 | +4.1 | +2.5 | +1.2 | +1.8 |
+| 6 | 0.0 | -0.4 | +0.1 | +0.2 | +4.9 | +2.7 | 0.0 | -1.0 |
+| 15 | 0.0 | -0.3 | +0.5 | +0.9 | +4.1 | +2.5 | +1.2 | +1.8 |
+| 18 | 0.0 | -0.3 | +0.5 | +0.9 | +4.1 | +2.5 | +1.2 | +1.8 |
+| 26 | 0.0 | -0.3 | +0.5 | +0.9 | +4.1 | +2.5 | +1.2 | +1.8 |
 | 30 | 0.0 | -0.3 | +0.5 | +0.8 | +4.0 | +2.2 | +1.5 | +2.1 |
 | 38 | 0.0 | -0.3 | +0.5 | +0.8 | +4.0 | +2.2 | +1.5 | +2.1 |
 | 45 | 0.0 | -0.3 | +0.5 | +0.8 | +47.6 | +2.1 | +1.3 | +2.1 |
@@ -304,20 +308,21 @@ Better in short fights and against groups, for bosses a little better or the sam
 | 60 | -0.3 | -0.6 | +0.3 | +0.6 | +39.9 | +1.8 | +1.3 | +2.4 |
 | 64 | -0.6 | -0.8 | +0.6 | +0.8 | +24.3 | -0.1 | +4.3 | +2.5 |
 | 70 | +7.2 | -0.6 | 0.0 | +0.5 | +24.3 | +3.7 | +6.8 | +4.8 |
-| 76 | +6.6 | -0.5 | +0.2 | +0.6 | +13.7 | +2.9 | +2.7 | +4.8 |
-| 80 | +6.6 | -0.5 | +0.2 | +0.6 | +13.7 | +2.9 | +2.7 | +4.8 |
+| 76 | +6.6 | -0.5 | +0.2 | +0.6 | +13.7 | +2.8 | +2.7 | +4.8 |
+| 80 | +6.6 | -0.5 | +0.2 | +0.6 | +13.7 | +2.8 | +2.7 | +4.8 |
 | 86 | +6.3 | -0.6 | +0.2 | +0.6 | +13.7 | +2.7 | +3.0 | +4.9 |
 | 90 | +6.3 | -0.6 | +0.2 | +0.6 | +14.3 | +3.0 | +2.8 | +6.1 |
-| 94 | +2.2 | -0.9 | -0.1 | +0.4 | +11.4 | +1.9 | +2.6 | +5.4 |
-| 96 | +2.2 | -0.9 | -0.1 | +0.4 | +11.4 | +1.9 | +2.6 | +5.4 |
-| 100 | +2.2 | -0.9 | -0.1 | +0.4 | +11.4 | +1.9 | +2.6 | +5.4 |
+| 94 | +2.2 | -0.9 | -0.1 | +0.4 | +11.4 | +1.8 | +2.6 | +5.4 |
+| 96 | +2.2 | -0.9 | -0.1 | +0.4 | +11.4 | +1.8 | +2.6 | +5.4 |
+| 100 | +2.2 | -0.9 | -0.1 | +0.4 | +11.4 | +1.8 | +2.6 | +5.4 |
 
 About the same against one enemy, a little worse in short fights. The lead against 2 enemies comes from Gravity, for which Wrath Combo waits for 3. The simulator gives the damage cards to the character itself, on both sides.
 
 **Where it is worse:**
 
 - Weak enemies, one by one: level 50 (-0.3 %), 53 (-0.3 %), 58 (-0.3 %), 60 (-0.3 %), 64 (-0.6 %)
-- One enemy, 45 s: level 6 (-0.3 %), 15 (-0.3 %), 18 (-0.3 %), 26 (-0.3 %), 30 (-0.3 %), 38 (-0.3 %), 45 (-0.3 %), 50 (-0.3 %), 53 (-0.3 %), 58 (-0.6 %), 60 (-0.6 %), 64 (-0.8 %), 70 (-0.6 %), 76 (-0.5 %), 80 (-0.5 %), 86 (-0.6 %), 90 (-0.6 %), 94 (-0.9 %), 96 (-0.9 %), 100 (-0.9 %)
+- One enemy, 45 s: level 6 (-0.4 %), 15 (-0.3 %), 18 (-0.3 %), 26 (-0.3 %), 30 (-0.3 %), 38 (-0.3 %), 45 (-0.3 %), 50 (-0.3 %), 53 (-0.3 %), 58 (-0.6 %), 60 (-0.6 %), 64 (-0.8 %), 70 (-0.6 %), 76 (-0.5 %), 80 (-0.5 %), 86 (-0.6 %), 90 (-0.6 %), 94 (-0.9 %), 96 (-0.9 %), 100 (-0.9 %)
+- Boss that makes you walk, 3 min: level 6 (-1.0 %)
 
 ## Sage
 
@@ -621,41 +626,40 @@ For bosses the same, better against weak enemies and groups. The partner isn't p
 | Level | Weak enemies, one by one | One enemy, 45 s | Boss, 3 min | Boss, 7 min | Groups of 2 | Groups of 3 | Groups of 5 | Boss that makes you walk, 3 min |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| 6 | +4.0 | +1.1 | +1.5 | +1.2 | +5.7 | +3.8 | +1.7 | +1.4 |
-| 15 | +4.7 | +1.1 | +1.5 | +1.2 | +5.8 | +31.5 | +9.4 | +3.6 |
-| 18 | +4.7 | +1.1 | +1.5 | +1.2 | +5.8 | +6.9 | -1.2 | +6.0 |
-| 26 | +0.7 | +2.1 | +3.3 | +3.0 | +3.4 | +0.8 | -1.0 | +7.9 |
-| 30 | +0.7 | +5.1 | +4.0 | +3.2 | +6.3 | -0.4 | +0.8 | +7.0 |
-| 38 | +4.2 | +3.1 | +1.6 | +2.2 | +7.5 | +6.3 | +5.8 | +11.3 |
-| 45 | +9.8 | +20.7 | +16.2 | +14.7 | +20.2 | +2.1 | +3.2 | +16.6 |
-| 50 | +10.0 | +21.4 | +16.9 | +15.3 | +18.1 | +23.5 | +16.1 | +16.5 |
-| 53 | +15.2 | +21.9 | +18.8 | +16.8 | +13.9 | +25.0 | +17.7 | +19.3 |
-| 58 | +10.2 | +18.2 | +16.0 | +13.7 | +39.7 | +6.4 | +4.7 | +18.8 |
-| 60 | +7.4 | +8.7 | +1.9 | +1.1 | +8.3 | +6.6 | +3.1 | +15.0 |
-| 64 | +7.4 | +8.7 | +1.9 | +1.1 | +12.2 | +6.6 | +2.3 | +15.0 |
-| 70 | +9.4 | +9.9 | +3.6 | +1.6 | +16.8 | +6.4 | +6.6 | +2.9 |
-| 76 | +10.3 | +13.6 | +6.3 | +4.7 | +14.2 | +7.8 | +5.0 | +6.4 |
-| 80 | +6.5 | +15.0 | +6.3 | +3.5 | +16.9 | +7.0 | +4.3 | +8.1 |
-| 86 | +8.5 | +17.0 | +4.0 | +3.4 | +18.2 | +6.9 | +4.1 | +9.4 |
-| 90 | -1.0 | +15.8 | +5.5 | +3.8 | +15.4 | +7.6 | +6.1 | +8.7 |
-| 94 | -0.9 | +15.9 | +4.8 | +3.3 | +17.1 | +7.0 | +7.0 | +5.3 |
-| 96 | -1.2 | +15.9 | +4.8 | +3.3 | +17.1 | +6.8 | +6.9 | +5.3 |
-| 100 | +4.4 | +13.7 | +3.3 | +1.6 | +26.5 | +6.2 | +2.9 | +4.8 |
+| 6 | +3.5 | +0.5 | +1.3 | +0.8 | +4.3 | +2.5 | +3.0 | +1.5 |
+| 15 | +4.1 | +0.5 | +1.3 | +0.8 | +4.3 | +27.9 | +9.4 | +3.3 |
+| 18 | +4.1 | +0.5 | +1.3 | +0.8 | +4.3 | +5.1 | -0.5 | +4.5 |
+| 26 | -0.5 | +0.3 | +1.2 | +1.3 | +3.2 | +1.8 | -0.1 | +3.6 |
+| 30 | +0.1 | +2.4 | +0.8 | +0.8 | +7.0 | +1.3 | 0.0 | +7.1 |
+| 38 | +5.8 | +3.1 | +1.1 | +1.1 | +7.4 | +5.7 | +3.8 | +2.9 |
+| 45 | +12.5 | +21.7 | +16.1 | +14.1 | +16.4 | +2.1 | +2.0 | +14.6 |
+| 50 | +12.5 | +23.1 | +15.8 | +14.6 | +16.7 | +12.3 | +7.7 | +16.2 |
+| 53 | +16.7 | +25.3 | +19.6 | +16.2 | +16.2 | +12.8 | +6.6 | +19.0 |
+| 58 | +15.2 | +22.7 | +17.7 | +14.9 | +41.9 | +5.9 | +4.9 | +17.0 |
+| 60 | +9.3 | +9.7 | +5.3 | +2.6 | +8.7 | +7.4 | +3.7 | +11.8 |
+| 64 | +9.3 | +9.7 | +5.3 | +2.6 | +12.6 | +6.8 | +2.7 | +11.8 |
+| 70 | +8.5 | +9.6 | +3.4 | +1.9 | +16.7 | +7.2 | +7.9 | +2.2 |
+| 76 | +8.7 | +10.8 | +7.6 | +4.6 | +15.7 | +7.8 | +5.9 | +3.7 |
+| 80 | +6.7 | +13.4 | +6.7 | +3.4 | +19.6 | +8.1 | +4.8 | +7.4 |
+| 86 | +6.9 | +16.9 | +4.9 | +3.8 | +23.6 | +7.0 | +5.3 | +4.9 |
+| 90 | +3.2 | +15.3 | +5.1 | +3.0 | +17.5 | +7.5 | +6.3 | +7.3 |
+| 94 | +3.5 | +15.6 | +5.1 | +2.7 | +18.8 | +7.0 | +7.1 | +8.0 |
+| 96 | +3.2 | +15.3 | +5.1 | +2.7 | +18.8 | +7.1 | +7.0 | +8.0 |
+| 100 | +6.4 | +11.8 | +3.0 | +1.4 | +31.1 | +6.2 | +4.5 | +3.8 |
 
 Clearly better from level 45 to 59, also for bosses: Wrath Combo waits there for three turns after every Firestarter, and lets many free Fire III run out. From level 60 on bosses are 1 to 6 % better, and fights in which you have to walk are clearly better.
 
 **Where it is worse:**
 
-- Weak enemies, one by one: level 90 (-1.0 %), 94 (-0.9 %), 96 (-1.2 %)
-- Groups of 3: level 30 (-0.4 %)
-- Groups of 5: level 18 (-1.2 %), 26 (-1.0 %)
+- Weak enemies, one by one: level 26 (-0.5 %)
+- Groups of 5: level 18 (-0.5 %)
 
 ## Arcanist, Summoner
 
 | Level | Weak enemies, one by one | One enemy, 45 s | Boss, 3 min | Boss, 7 min | Groups of 2 | Groups of 3 | Groups of 5 | Boss that makes you walk, 3 min |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| 6 | 0.0 | 0.0 | +0.4 | +0.1 | +0.5 | +0.2 | 0.0 | -0.4 |
+| 6 | 0.0 | 0.0 | +0.4 | -0.1 | +0.5 | +0.2 | 0.0 | -0.4 |
 | 15 | +0.3 | +1.9 | +0.2 | 0.0 | +0.9 | +0.1 | -0.5 | -0.7 |
 | 18 | +0.3 | +1.9 | +0.2 | 0.0 | +0.9 | +0.1 | -0.5 | +2.2 |
 | 26 | +3.5 | +6.0 | +0.5 | +0.2 | +0.1 | 0.0 | -0.1 | +9.6 |
@@ -694,22 +698,22 @@ For bosses the same, better in short fights and when you have to walk.
 | 15 | +2.8 | +2.4 | +0.7 | +0.3 | +1.9 | +0.9 | +3.2 | +1.0 |
 | 18 | +4.9 | +3.9 | +0.9 | +0.8 | +1.7 | +0.7 | +1.5 | -0.7 |
 | 26 | +5.8 | +4.5 | +1.1 | +0.9 | +2.6 | +0.4 | +6.3 | -1.5 |
-| 30 | +5.6 | +5.6 | +1.2 | +0.6 | +3.0 | +0.5 | +5.9 | -0.1 |
-| 38 | +2.9 | +5.0 | +1.0 | +0.7 | +2.5 | +0.8 | +6.0 | -2.5 |
-| 45 | +2.3 | +3.5 | +1.3 | +0.3 | +0.8 | +1.5 | +6.4 | -1.5 |
-| 50 | +3.3 | +4.3 | +3.0 | +2.8 | +4.1 | +2.3 | +7.5 | +1.4 |
+| 30 | +5.6 | +5.6 | +1.2 | +0.6 | +3.0 | +0.4 | +5.9 | -0.1 |
+| 38 | +2.9 | +5.0 | +1.0 | +0.7 | +2.4 | +0.8 | +6.0 | -2.5 |
+| 45 | +2.3 | +3.5 | +1.3 | +0.3 | +0.9 | +1.5 | +6.4 | -1.5 |
+| 50 | +3.3 | +4.3 | +3.0 | +2.8 | +4.1 | +2.3 | +7.6 | +1.4 |
 | 53 | +3.3 | +4.3 | +3.0 | +2.8 | +4.1 | +2.8 | +1.4 | +1.4 |
-| 58 | +10.4 | +2.4 | +1.3 | +0.5 | +0.5 | +3.5 | +1.4 | +2.7 |
-| 60 | +7.0 | +5.4 | +1.5 | +0.8 | +1.0 | +3.2 | +1.6 | +5.6 |
-| 64 | +5.0 | +3.8 | +1.1 | +0.3 | +1.0 | +1.0 | +1.8 | +5.2 |
-| 70 | +7.3 | +3.4 | +1.2 | +0.8 | +5.1 | +5.9 | +3.0 | +3.5 |
-| 76 | +2.8 | +3.6 | +1.5 | +0.8 | +5.5 | +4.8 | +3.6 | +4.4 |
-| 80 | +1.9 | +4.0 | +1.4 | +0.8 | +6.0 | +5.8 | +0.7 | +5.8 |
-| 86 | +2.6 | +4.6 | +1.3 | +0.7 | +6.3 | +4.5 | +1.6 | +6.3 |
-| 90 | +2.1 | +4.3 | +2.0 | +0.6 | +5.1 | +5.1 | +1.9 | +2.5 |
-| 94 | +2.3 | +3.0 | +1.5 | +0.3 | +3.2 | +4.1 | +0.9 | +4.3 |
-| 96 | -0.1 | +2.9 | +1.4 | 0.0 | +2.4 | +7.2 | +3.7 | +1.2 |
-| 100 | +1.2 | +4.0 | +1.2 | +0.1 | +2.1 | +6.4 | +3.5 | +0.9 |
+| 58 | +10.4 | +2.4 | +1.3 | +0.5 | +0.5 | +3.4 | +1.4 | +2.7 |
+| 60 | +7.0 | +5.4 | +1.5 | +0.8 | +1.0 | +3.3 | +1.6 | +5.6 |
+| 64 | +5.0 | +3.8 | +1.1 | +0.3 | +1.0 | +1.2 | +1.8 | +5.2 |
+| 70 | +7.3 | +3.4 | +1.2 | +0.8 | +5.0 | +5.8 | +2.8 | +3.5 |
+| 76 | +2.8 | +3.6 | +1.5 | +0.8 | +5.5 | +5.1 | +3.6 | +4.4 |
+| 80 | +1.9 | +4.0 | +1.4 | +0.8 | +6.0 | +5.7 | +0.8 | +5.8 |
+| 86 | +2.6 | +4.6 | +1.3 | +0.7 | +6.3 | +4.7 | +1.7 | +6.3 |
+| 90 | +2.1 | +4.3 | +2.0 | +0.5 | +5.1 | +5.2 | +2.3 | +2.5 |
+| 94 | +2.3 | +3.0 | +1.5 | +0.3 | +3.2 | +4.0 | +1.0 | +4.3 |
+| 96 | +0.1 | +2.7 | +1.5 | +0.2 | +1.8 | +7.6 | +4.3 | +1.1 |
+| 100 | +0.9 | +3.2 | +1.2 | +0.2 | +1.7 | +6.5 | +4.0 | +0.9 |
 
 Up to level 9 Wrath Combo stands still most of the time, so the numbers there say nothing. From 15 on a little better in most fights, but worse when you have to walk before level 50.
 
@@ -734,13 +738,13 @@ Up to level 9 Wrath Combo stands still most of the time, so the numbers there sa
 | 58 | +14.9 | +3.5 | +0.2 | +0.1 | +0.3 | +1.5 | -1.2 | +1.0 |
 | 60 | +8.6 | +1.4 | +0.9 | +0.2 | +1.8 | +1.6 | +1.0 | +2.2 |
 | 64 | +8.6 | +1.4 | +0.9 | +0.2 | +1.7 | +1.4 | +1.3 | +2.2 |
-| 70 | +12.4 | +2.7 | -0.1 | +0.7 | +1.9 | +6.1 | +3.5 | +0.4 |
-| 76 | +18.7 | +1.5 | +0.2 | +0.6 | +2.0 | +4.4 | +2.9 | +0.6 |
+| 70 | +12.4 | +2.7 | -0.1 | +0.7 | +1.8 | +6.1 | +3.5 | +0.4 |
+| 76 | +18.7 | +1.5 | +0.2 | +0.6 | +1.8 | +4.4 | +2.9 | +0.6 |
 | 80 | +18.7 | +1.5 | +0.2 | +0.6 | +5.8 | +9.5 | +5.1 | +0.3 |
 | 86 | +33.6 | +5.6 | +3.2 | +1.8 | +13.4 | +10.1 | +15.7 | +4.9 |
 | 90 | +33.4 | +4.0 | +3.3 | +1.7 | +13.9 | +9.7 | +9.9 | +5.0 |
 | 94 | +23.1 | +3.2 | +2.8 | +1.8 | +12.0 | +10.1 | +13.4 | +7.1 |
-| 96 | +44.6 | +4.2 | +2.7 | +1.6 | +15.0 | +14.7 | +10.2 | +7.8 |
+| 96 | +44.6 | +4.2 | +2.7 | +1.6 | +15.0 | +14.7 | +10.1 | +7.8 |
 | 100 | +46.6 | +7.9 | +3.4 | +1.3 | +13.2 | +14.8 | +12.7 | +8.0 |
 
 For bosses about the same. Better against weak enemies, most of all from level 80 on, because it uses its paintings sooner. Wrath Combo often still has them when the last enemy dies. Groups of 5 from level 50 to 58 are up to 2.3 % worse.
@@ -748,6 +752,47 @@ For bosses about the same. Better against weak enemies, most of all from level 8
 **Where it is worse:**
 
 - Groups of 5: level 50 (-2.3 %), 53 (-2.3 %), 58 (-1.2 %)
+
+## Blue Mage
+
+| Level | Weak enemies, one by one | One enemy, 45 s | Boss, 3 min | Boss, 7 min | Groups of 2 | Groups of 3 | Groups of 5 | Boss that makes you walk, 3 min |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 10 | 0.0 | 0.0 | 0.0 | 0.0 | +48.5 | over +100 | over +100 | 0.0 |
+| 20 | +9.4 | +4.8 | +1.8 | +1.3 | +43.4 | +80.8 | over +100 | +13.4 |
+| 30 | +7.8 | +11.0 | +8.3 | +8.7 | +50.3 | +88.5 | over +100 | +11.7 |
+| 40 | +7.8 | +11.0 | +8.3 | +8.7 | +50.3 | +88.5 | over +100 | +11.7 |
+| 50 | +14.0 | +8.0 | +16.4 | +17.0 | +44.9 | +14.9 | +2.7 | +11.1 |
+| 60 | +20.1 | +10.6 | +20.7 | +30.4 | +43.0 | +26.6 | +9.5 | +21.1 |
+| 70 | +20.3 | +21.0 | +20.5 | +33.4 | +21.5 | +25.8 | +24.6 | +37.6 |
+| 80 | +37.2 | +44.3 | +22.9 | +58.4 | +38.2 | +73.9 | +94.6 | +28.1 |
+
+Better against everything from level 20 on. The leads are big because Wrath Combo runs out of mana in long fights, hits only one enemy at a time below level 50 unless you have two certain spells, and leaves out the strong last hit of Phantom Flurry. The level only tells which spells can have been learned by then. Nobody has the same set as the simulator, so your own numbers will be different. It never uses spells that kill or cripple you, and leaves instant death to you.
+
+## Beastmaster
+
+| Level | Weak enemies, one by one | One enemy, 45 s | Boss, 3 min | Boss, 7 min | Groups of 2 | Groups of 3 | Groups of 5 | Boss that makes you walk, 3 min |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 4 | +3.2 | +3.4 | +3.5 | +3.8 | +4.1 | +3.5 | +3.5 | +3.5 |
+| 6 | +3.2 | +3.4 | +6.5 | +5.0 | +4.1 | +3.5 | +11.0 | +6.5 |
+| 8 | -0.9 | +6.8 | +9.6 | +9.0 | +7.9 | +5.1 | +11.6 | +9.6 |
+| 10 | +19.8 | +17.6 | +15.9 | +14.9 | +24.5 | +23.7 | +35.3 | +15.9 |
+| 14 | +11.9 | +14.9 | +9.9 | +8.9 | +14.6 | +20.4 | +22.6 | +9.9 |
+| 18 | +7.6 | +22.1 | +10.4 | +8.9 | +16.4 | +22.0 | +27.5 | +10.4 |
+| 20 | +24.0 | +32.2 | +16.8 | +15.2 | +31.7 | +39.3 | +61.4 | +16.8 |
+| 24 | +28.5 | +33.3 | +18.0 | +16.5 | +33.9 | +44.3 | +67.1 | +18.0 |
+| 28 | +25.3 | +35.8 | +23.3 | +23.0 | +35.9 | +47.8 | +69.8 | +23.3 |
+| 34 | +25.8 | +44.8 | +24.2 | +23.5 | +44.8 | +45.4 | +71.1 | +23.8 |
+| 40 | +25.0 | +43.5 | +20.9 | +19.8 | +34.7 | +34.0 | +54.5 | +16.9 |
+| 45 | +55.8 | +56.3 | +28.3 | +22.2 | +45.0 | +54.6 | +75.0 | +28.0 |
+| 50 | +55.8 | +56.3 | +21.6 | +15.0 | +28.5 | +51.1 | +59.3 | +21.2 |
+
+**The leads look better than they are.** Wrath Combo has an option to change beasts, and it is off after installing. With it, the lead against bosses is 7 to 8 % at level 10, 2 to 3 % at 20, 9 to 10 % at 28, and 3 to 6 % at 50, and groups of 5 are the same at level 20 and 50. The game doesn't tell how hard beasts hit and how fast they gain TP, so this comparison rests on guesses. With other guesses a few of the small leads turn into losses of up to 2 %.
+
+**Where it is worse:**
+
+- Weak enemies, one by one: level 8 (-0.9 %)
 
 ## Defence of the tanks
 
@@ -780,7 +825,7 @@ Skills for allies aren't part of this comparison.
 | 74 | 1 | 1.50 | 1.30 | 17% | 36% | 0 | 0 |
 | 74 | 2 | 5.16 | 4.73 | 14% | 31% | 0 | 0 |
 | 74 | 3 | 6.49 | 5.87 | 26% | 39% | 0 | 0 |
-| 74 | 5 | 9.08 | 9.55 | 30% | 29% | 0 | 0 |
+| 74 | 5 | 9.09 | 9.56 | 30% | 29% | 0 | 0 |
 | 92 | 1 | 1.48 | 1.20 | 17% | 44% | 0 | 0 |
 | 92 | 2 | 4.91 | 4.35 | 17% | 37% | 0 | 0 |
 | 92 | 3 | 6.21 | 5.53 | 41% | 47% | 0 | 0 |
@@ -835,32 +880,32 @@ Skills for allies aren't part of this comparison.
 | 15 | 2 | 5.84 | 5.74 | dead | dead | 21 | 24 |
 | 15 | 3 | 7.33 | 7.30 | dead | dead | 2 | 2 |
 | 15 | 5 | 11.98 | 11.97 | dead | dead | 38 | 38 |
-| 30 | 1 | 1.83 | 1.59 | 19% | 34% | 0 | 0 |
-| 30 | 2 | 5.77 | 5.27 | 40% | 56% | 0 | 0 |
-| 30 | 3 | 7.62 | 7.51 | dead | dead | 5 | 4 |
-| 30 | 5 | 12.70 | 12.40 | dead | dead | 42 | 36 |
-| 45 | 1 | 1.63 | 1.34 | 25% | 55% | 0 | 0 |
-| 45 | 2 | 5.71 | 5.17 | 34% | 16% | 0 | 0 |
-| 45 | 3 | 6.98 | 6.74 | 32% | 47% | 0 | 0 |
-| 45 | 5 | 11.24 | 11.29 | 20% | 10% | 0 | 0 |
-| 53 | 1 | 1.61 | 1.32 | 25% | 55% | 0 | 0 |
-| 53 | 2 | 5.69 | 5.27 | 35% | 25% | 0 | 0 |
-| 53 | 3 | 6.90 | 6.69 | 25% | 45% | 0 | 0 |
-| 53 | 5 | 11.12 | 11.20 | 22% | 17% | 0 | 0 |
-| 74 | 1 | 0.86 | 1.12 | 77% | 67% | 0 | 0 |
-| 74 | 2 | 3.49 | 3.84 | 74% | 61% | 0 | 0 |
-| 74 | 3 | 5.10 | 4.94 | 68% | 67% | 0 | 0 |
-| 74 | 5 | 8.38 | 8.70 | 68% | 47% | 0 | 0 |
-| 92 | 1 | 0.61 | 0.81 | 77% | 73% | 0 | 0 |
-| 92 | 2 | 3.30 | 3.61 | 74% | 62% | 0 | 0 |
-| 92 | 3 | 4.79 | 4.38 | 65% | 61% | 0 | 0 |
-| 92 | 5 | 7.31 | 7.87 | 68% | 55% | 0 | 0 |
-| 100 | 1 | 0.65 | 0.86 | 77% | 67% | 0 | 0 |
-| 100 | 2 | 3.32 | 3.46 | 74% | 71% | 0 | 0 |
-| 100 | 3 | 5.08 | 4.46 | 65% | 68% | 0 | 0 |
-| 100 | 5 | 7.56 | 8.15 | 66% | 57% | 0 | 0 |
+| 30 | 1 | 1.81 | 1.57 | 19% | 34% | 0 | 0 |
+| 30 | 2 | 5.80 | 5.28 | 40% | 52% | 0 | 0 |
+| 30 | 3 | 7.65 | 7.59 | dead | dead | 3 | 3 |
+| 30 | 5 | 12.59 | 12.62 | dead | dead | 38 | 35 |
+| 45 | 1 | 1.63 | 1.36 | 25% | 55% | 0 | 0 |
+| 45 | 2 | 5.78 | 5.19 | 36% | 11% | 0 | 0 |
+| 45 | 3 | 6.98 | 6.76 | 29% | 39% | 0 | 0 |
+| 45 | 5 | 11.24 | 11.25 | 22% | 7% | 0 | 0 |
+| 53 | 1 | 1.61 | 1.34 | 25% | 55% | 0 | 0 |
+| 53 | 2 | 5.74 | 5.27 | 35% | 24% | 0 | 0 |
+| 53 | 3 | 6.90 | 6.71 | 27% | 40% | 0 | 0 |
+| 53 | 5 | 11.17 | 11.18 | 17% | 18% | 0 | 0 |
+| 74 | 1 | 0.88 | 1.17 | 77% | 59% | 0 | 0 |
+| 74 | 2 | 3.55 | 4.02 | 67% | 57% | 0 | 0 |
+| 74 | 3 | 5.29 | 5.01 | 61% | 64% | 0 | 0 |
+| 74 | 5 | 8.44 | 9.01 | 60% | 46% | 0 | 0 |
+| 92 | 1 | 0.58 | 0.76 | 77% | 75% | 0 | 0 |
+| 92 | 2 | 3.45 | 3.71 | 65% | 57% | 0 | 0 |
+| 92 | 3 | 4.78 | 4.58 | 65% | 61% | 0 | 0 |
+| 92 | 5 | 7.24 | 8.21 | 70% | 58% | 0 | 0 |
+| 100 | 1 | 0.65 | 0.81 | 77% | 67% | 0 | 0 |
+| 100 | 2 | 3.42 | 3.64 | 65% | 67% | 0 | 0 |
+| 100 | 3 | 5.04 | 4.80 | 62% | 62% | 0 | 0 |
+| 100 | 5 | 7.54 | 8.46 | 67% | 61% | 0 | 0 |
 
-**Where it is worse:** from level 74 on it loses more health in most pulls, up to a third more against a single enemy. The Blackest Night costs mana that would otherwise be damage, so here it is only used when it is needed. Nobody died from that in the simulator. Against 5 enemies at level 45 it is closer than with Wrath Combo: in 200 runs it died twice, Wrath Combo never did.
+**Where it is worse:** from level 74 on it loses more health in most pulls, up to a third more against a single enemy. The Blackest Night costs mana that would otherwise be damage, so here it is only used when it is needed. Nobody died from that in the simulator. Against 5 enemies at level 45 it is closer than with Wrath Combo: in 200 runs it died twice, Wrath Combo never did. Against 2 enemies at level 45 and 53 its lowest health is 11 and 24 % instead of 36 and 35 %.
 
 ### Gunbreaker
 
@@ -897,11 +942,30 @@ Skills for allies aren't part of this comparison.
 
 **Where it is worse:** against 3 enemies at level 45 and 53, and against 5 from level 53 on it loses a little more health, up to 15 %. Up to level 74 the lowest health in these pulls is lower as well.
 
+### Blue Mage
+
+| Level | Enemies | Old: lost | Ours: lost | Old: lowest | Ours: lowest | Old: deaths | Ours: deaths |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 60 | 1 | 3.56 | 2.08 | 92% | 71% | 0 | 0 |
+| 60 | 2 | 4.25 | 3.63 | 92% | 92% | 0 | 0 |
+| 60 | 3 | 5.02 | 4.83 | 92% | 92% | 0 | 0 |
+| 60 | 5 | 8.65 | 8.41 | 94% | 94% | 0 | 0 |
+| 70 | 1 | 1.92 | 2.07 | 92% | 69% | 0 | 0 |
+| 70 | 2 | 3.77 | 3.86 | 92% | 92% | 0 | 0 |
+| 70 | 3 | 5.22 | 5.16 | 92% | 92% | 0 | 0 |
+| 70 | 5 | 9.17 | 8.90 | 94% | 94% | 0 | 0 |
+| 80 | 1 | 2.60 | 2.57 | 92% | 69% | 0 | 0 |
+| 80 | 2 | 4.10 | 3.98 | 92% | 92% | 0 | 0 |
+| 80 | 3 | 6.05 | 5.37 | 92% | 92% | 0 | 0 |
+| 80 | 5 | 11.04 | 9.27 | 94% | 94% | 0 | 0 |
+
+With the abilities of a tank. **Where it is worse:** against one or two enemies at level 70 it loses a little more health. Its lowest health against one enemy is about 70 % instead of 92 %.
+
 ## Healing
 
-Whether everybody survives, and what is left for attacks. "Old" is Wrath Combo as it comes. "Old, prepared" is Wrath Combo with its two settings for hits that are announced. They are off after installing there, and on in Tireless Combat up to 0.3.0.0. The numbers are deaths in 16 runs, the lowest health of anybody on average, and the own damage compared with both, in percent.
+Whether everybody survives, and what is left for attacks. "Old" is Wrath Combo as it comes. "Old, prepared" is Wrath Combo with its two settings for hits that are announced. They are off after installing there, and on in Tireless Combat up to 0.3.0.0. Until 0.4.0.0 the simulator gave everybody too much mana, so the numbers on this page were too good, for both sides. The numbers are deaths in 16 runs, the lowest health of anybody on average, and the own damage compared with both, in percent.
 
-How hard the hits are is made up, the same for all, and the tank doesn't defend itself. So these fights are harder than most in the game, above all "Boss that hits hard". What counts is the comparison, not the number of deaths. From level 50 on there is also a boss for eight, with only one healer.
+How hard the hits are is made up, the same for all, and the tank doesn't defend itself. So these fights are harder than most in the game, above all "Boss that hits hard". What counts is the comparison, not the number of deaths. From level 50 on there is also a boss for eight, with only one healer. Blue Mage is only shown from level 60 on, where it can have the abilities of a healer.
 
 Ours looks at how fast health goes, at hits that are coming, and at heals that are already on their way. It heals between the attacks as long as that is enough, and gives up attacks when it isn't. That costs damage in the hard fights.
 
@@ -909,149 +973,173 @@ Ours looks at how fast health goes, at hits that are coming, and at heals that a
 
 | Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 30 | Pulls of 3 | 0 | 0 | 0 | 42% | 42% | 49% | -1.1 | -1.1 |
-| 30 | Pulls of 6 | 100 | 100 | 0 | 0% | 0% | 28% | -26.0 | -26.0 |
-| 30 | Boss of a dungeon | 0 | 0 | 0 | 11% | 11% | 18% | -6.0 | -6.0 |
-| 30 | Boss that hits hard | 86 | 86 | 78 | 0% | 0% | 0% | -32.1 | -32.1 |
-| 45 | Pulls of 3 | 0 | 0 | 0 | 38% | 38% | 52% | +3.1 | +3.1 |
-| 45 | Pulls of 6 | 104 | 104 | 0 | 0% | 0% | 11% | -44.0 | -44.0 |
-| 45 | Boss of a dungeon | 0 | 0 | 0 | 15% | 15% | 16% | -4.6 | -4.6 |
-| 45 | Boss that hits hard | 98 | 98 | 75 | 0% | 0% | 0% | -30.6 | -30.6 |
-| 53 | Pulls of 3 | 0 | 0 | 0 | 37% | 43% | 55% | -0.6 | -0.1 |
-| 53 | Pulls of 6 | 16 | 8 | 0 | 0% | 5% | 34% | +5.8 | -6.1 |
-| 53 | Boss of a dungeon | 0 | 0 | 0 | 14% | 15% | 21% | -1.6 | -4.0 |
-| 53 | Boss that hits hard | 65 | 56 | 39 | 0% | 0% | 0% | -21.9 | -20.7 |
-| 53 | Boss for eight | 9 | 5 | 0 | 2% | 5% | 6% | -9.1 | -8.6 |
-| 74 | Pulls of 3 | 0 | 0 | 0 | 41% | 44% | 51% | +3.0 | +10.3 |
-| 74 | Pulls of 6 | 0 | 0 | 0 | 20% | 22% | 36% | +4.2 | +1.1 |
-| 74 | Boss of a dungeon | 1 | 0 | 0 | 15% | 20% | 28% | +1.1 | +4.4 |
-| 74 | Boss that hits hard | 43 | 46 | 22 | 0% | 0% | 0% | -14.3 | -16.6 |
-| 74 | Boss for eight | 4 | 2 | 1 | 4% | 6% | 8% | -1.6 | -0.2 |
-| 92 | Pulls of 3 | 0 | 0 | 0 | 44% | 46% | 55% | -1.5 | -0.9 |
-| 92 | Pulls of 6 | 0 | 0 | 0 | 21% | 24% | 37% | +3.6 | -0.8 |
-| 92 | Boss of a dungeon | 1 | 0 | 0 | 18% | 25% | 33% | -2.2 | -4.7 |
-| 92 | Boss that hits hard | 43 | 20 | 18 | 0% | 1% | 1% | -13.1 | -11.4 |
-| 92 | Boss for eight | 4 | 2 | 0 | 3% | 10% | 15% | -4.8 | -7.0 |
-| 100 | Pulls of 3 | 0 | 0 | 0 | 44% | 48% | 52% | +1.1 | -0.4 |
-| 100 | Pulls of 6 | 0 | 0 | 0 | 20% | 22% | 39% | +7.3 | +0.2 |
-| 100 | Boss of a dungeon | 0 | 0 | 0 | 19% | 27% | 32% | +0.6 | -1.6 |
-| 100 | Boss that hits hard | 45 | 19 | 21 | 0% | 1% | 1% | -10.5 | -11.3 |
-| 100 | Boss for eight | 7 | 2 | 0 | 4% | 10% | 15% | -4.5 | -6.4 |
+| 30 | Pulls of 3 | 7 | 7 | 0 | 9% | 9% | 46% | +4.4 | +4.4 |
+| 30 | Pulls of 6 | 260 | 260 | 112 | 0% | 0% | 0% | -38.0 | -38.0 |
+| 30 | Boss of a dungeon | 25 | 25 | 0 | 0% | 0% | 13% | +3.6 | +3.6 |
+| 30 | Boss that hits hard | 200 | 200 | 150 | 0% | 0% | 0% | -6.4 | -6.4 |
+| 45 | Pulls of 3 | 8 | 8 | 0 | 12% | 12% | 39% | -2.1 | -2.1 |
+| 45 | Pulls of 6 | 212 | 212 | 148 | 0% | 0% | 0% | -44.5 | -44.5 |
+| 45 | Boss of a dungeon | 28 | 28 | 1 | 0% | 0% | 12% | +9.7 | +9.7 |
+| 45 | Boss that hits hard | 196 | 196 | 157 | 0% | 0% | 0% | -16.3 | -16.3 |
+| 53 | Pulls of 3 | 0 | 0 | 0 | 37% | 43% | 54% | -0.7 | -1.4 |
+| 53 | Pulls of 6 | 92 | 86 | 10 | 0% | 0% | 4% | -30.8 | -34.0 |
+| 53 | Boss of a dungeon | 0 | 0 | 0 | 12% | 15% | 22% | +4.8 | -1.1 |
+| 53 | Boss that hits hard | 103 | 94 | 82 | 0% | 0% | 0% | -11.2 | -8.7 |
+| 53 | Boss for eight | 28 | 28 | 16 | 0% | 0% | 1% | -4.6 | -1.9 |
+| 74 | Pulls of 3 | 0 | 0 | 0 | 41% | 44% | 52% | +3.9 | +11.5 |
+| 74 | Pulls of 6 | 29 | 22 | 0 | 0% | 0% | 28% | -4.4 | -4.5 |
+| 74 | Boss of a dungeon | 1 | 0 | 0 | 16% | 20% | 30% | +5.9 | +7.1 |
+| 74 | Boss that hits hard | 66 | 63 | 50 | 0% | 0% | 0% | -17.9 | -17.7 |
+| 74 | Boss for eight | 17 | 6 | 7 | 1% | 4% | 3% | -5.3 | -4.9 |
+| 92 | Pulls of 3 | 0 | 0 | 0 | 44% | 46% | 55% | -1.1 | -0.5 |
+| 92 | Pulls of 6 | 3 | 0 | 0 | 12% | 21% | 35% | +3.7 | -2.1 |
+| 92 | Boss of a dungeon | 1 | 0 | 0 | 18% | 24% | 34% | -2.3 | -4.6 |
+| 92 | Boss that hits hard | 53 | 36 | 21 | 0% | 0% | 0% | -11.1 | -10.5 |
+| 92 | Boss for eight | 5 | 3 | 0 | 3% | 10% | 16% | -3.3 | -8.4 |
+| 100 | Pulls of 3 | 0 | 0 | 0 | 44% | 48% | 56% | +0.6 | -0.8 |
+| 100 | Pulls of 6 | 14 | 2 | 0 | 3% | 16% | 34% | -0.7 | -6.7 |
+| 100 | Boss of a dungeon | 0 | 0 | 0 | 19% | 27% | 34% | +0.3 | -1.7 |
+| 100 | Boss that hits hard | 52 | 35 | 20 | 0% | 0% | 1% | -10.8 | -7.9 |
+| 100 | Boss for eight | 7 | 1 | 1 | 5% | 10% | 13% | -1.4 | -3.6 |
 
-Far fewer deaths at every level, also than Wrath Combo with its preparation. The price is 7 to 8 % less damage in these fights, most of it in the fights with the hardest hits.
+Far fewer deaths at every level, also than Wrath Combo with its preparation. The price is 6 to 7 % less damage in these fights, most of it in the fights with the hardest hits.
 
-**More deaths than the better of the two old ones:** Boss that hits hard at 100 (21 instead of 19).
+**More deaths than the better of the two old ones:** Boss for eight at 74 (7 instead of 6).
 
 ### Scholar
 
 | Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 30 | Pulls of 3 | 0 | 0 | 0 | 51% | 51% | 52% | +12.2 | +12.2 |
-| 30 | Pulls of 6 | 0 | 0 | 0 | 37% | 37% | 42% | +8.3 | +8.3 |
-| 30 | Boss of a dungeon | 0 | 0 | 0 | 21% | 27% | 31% | +11.5 | +10.0 |
-| 30 | Boss that hits hard | 63 | 34 | 31 | 0% | 0% | 0% | 0.0 | +36.9 |
-| 45 | Pulls of 3 | 0 | 0 | 0 | 49% | 55% | 60% | +1.6 | +3.6 |
-| 45 | Pulls of 6 | 0 | 0 | 0 | 37% | 40% | 44% | -3.0 | -1.1 |
-| 45 | Boss of a dungeon | 0 | 0 | 0 | 26% | 37% | 41% | -4.5 | -1.1 |
-| 45 | Boss that hits hard | 38 | 13 | 11 | 0% | 1% | 3% | -15.6 | -5.7 |
-| 53 | Pulls of 3 | 0 | 0 | 0 | 49% | 55% | 55% | +7.9 | +12.8 |
-| 53 | Pulls of 6 | 0 | 0 | 0 | 36% | 40% | 39% | +6.9 | +2.1 |
-| 53 | Boss of a dungeon | 0 | 0 | 0 | 20% | 36% | 38% | -0.7 | -2.1 |
-| 53 | Boss that hits hard | 67 | 35 | 17 | 0% | 0% | 1% | -11.9 | +11.6 |
-| 53 | Boss for eight | 9 | 0 | 0 | 3% | 17% | 20% | +17.3 | -0.4 |
-| 74 | Pulls of 3 | 0 | 0 | 0 | 46% | 48% | 53% | +11.4 | +14.3 |
-| 74 | Pulls of 6 | 0 | 0 | 0 | 31% | 33% | 34% | -4.7 | +6.1 |
-| 74 | Boss of a dungeon | 0 | 0 | 0 | 19% | 28% | 34% | -4.1 | +1.2 |
-| 74 | Boss that hits hard | 49 | 41 | 35 | 0% | 0% | 0% | -24.9 | -14.8 |
-| 74 | Boss for eight | 11 | 0 | 0 | 2% | 13% | 16% | -8.5 | -3.7 |
-| 92 | Pulls of 3 | 0 | 0 | 0 | 49% | 52% | 59% | +7.9 | +15.0 |
-| 92 | Pulls of 6 | 0 | 0 | 0 | 35% | 39% | 41% | +0.3 | +8.0 |
-| 92 | Boss of a dungeon | 0 | 0 | 0 | 22% | 28% | 39% | +0.1 | +1.9 |
-| 92 | Boss that hits hard | 41 | 19 | 14 | 0% | 2% | 3% | -27.4 | -18.9 |
-| 92 | Boss for eight | 2 | 0 | 0 | 5% | 12% | 20% | -5.0 | -2.6 |
-| 100 | Pulls of 3 | 0 | 0 | 0 | 48% | 51% | 57% | +10.1 | +13.4 |
-| 100 | Pulls of 6 | 0 | 0 | 0 | 37% | 36% | 39% | -6.8 | -3.4 |
-| 100 | Boss of a dungeon | 0 | 0 | 0 | 22% | 28% | 39% | -1.1 | +1.7 |
-| 100 | Boss that hits hard | 41 | 22 | 21 | 0% | 1% | 1% | -28.0 | -20.2 |
-| 100 | Boss for eight | 5 | 0 | 0 | 4% | 12% | 19% | -7.5 | -8.0 |
+| 30 | Pulls of 6 | 0 | 0 | 0 | 19% | 19% | 32% | +51.7 | +51.7 |
+| 30 | Boss of a dungeon | 0 | 0 | 0 | 21% | 25% | 27% | +12.2 | +12.7 |
+| 30 | Boss that hits hard | 98 | 87 | 72 | 0% | 0% | 0% | -6.2 | +23.8 |
+| 45 | Pulls of 3 | 0 | 0 | 0 | 49% | 55% | 60% | +1.4 | +3.4 |
+| 45 | Pulls of 6 | 0 | 0 | 0 | 33% | 30% | 43% | +12.4 | +13.0 |
+| 45 | Boss of a dungeon | 0 | 0 | 0 | 25% | 37% | 39% | -3.8 | -0.5 |
+| 45 | Boss that hits hard | 48 | 36 | 35 | 0% | 0% | 0% | -12.5 | +3.9 |
+| 53 | Pulls of 3 | 0 | 0 | 0 | 49% | 55% | 55% | +8.0 | +12.7 |
+| 53 | Pulls of 6 | 13 | 8 | 0 | 1% | 6% | 20% | +49.8 | +35.8 |
+| 53 | Boss of a dungeon | 0 | 0 | 0 | 20% | 36% | 36% | -0.2 | -1.9 |
+| 53 | Boss that hits hard | 87 | 75 | 47 | 0% | 0% | 0% | -11.6 | +11.3 |
+| 53 | Boss for eight | 19 | 7 | 3 | 1% | 6% | 5% | +56.5 | +18.3 |
+| 74 | Pulls of 3 | 0 | 0 | 0 | 46% | 48% | 55% | +5.3 | +9.6 |
+| 74 | Pulls of 6 | 40 | 36 | 22 | 0% | 0% | 2% | -7.7 | -1.2 |
+| 74 | Boss of a dungeon | 0 | 0 | 0 | 19% | 26% | 28% | -7.3 | +3.7 |
+| 74 | Boss that hits hard | 76 | 89 | 91 | 0% | 0% | 0% | -25.8 | -14.4 |
+| 74 | Boss for eight | 22 | 18 | 16 | 1% | 1% | 0% | -23.7 | -8.0 |
+| 92 | Pulls of 3 | 0 | 0 | 0 | 49% | 53% | 59% | +9.1 | +16.0 |
+| 92 | Pulls of 6 | 2 | 3 | 1 | 15% | 13% | 16% | -4.3 | +1.3 |
+| 92 | Boss of a dungeon | 0 | 0 | 0 | 21% | 29% | 36% | +1.2 | +3.7 |
+| 92 | Boss that hits hard | 56 | 50 | 51 | 0% | 0% | 0% | -22.9 | -15.6 |
+| 92 | Boss for eight | 9 | 2 | 5 | 3% | 11% | 5% | -13.8 | -11.5 |
+| 100 | Pulls of 3 | 0 | 0 | 0 | 48% | 51% | 56% | +10.7 | +13.6 |
+| 100 | Pulls of 6 | 9 | 7 | 9 | 8% | 4% | 5% | -5.6 | -2.0 |
+| 100 | Boss of a dungeon | 0 | 0 | 0 | 23% | 27% | 34% | -2.2 | +0.7 |
+| 100 | Boss that hits hard | 47 | 39 | 46 | 0% | 0% | 0% | -28.8 | -18.6 |
+| 100 | Boss for eight | 7 | 2 | 7 | 3% | 9% | 6% | -17.0 | -12.7 |
 
-Fewer deaths than both old ones, with about the same damage. In pulls of 6 somebody gets lower than with Wrath Combo at some levels, but nobody died.
+Fewer deaths than both old ones when all fights are added up, with about the same damage. From level 92 on bosses are the weak side: there it is no safer than Wrath Combo with its preparation, and does less damage.
+
+**More deaths than the better of the two old ones:** Boss that hits hard at 74 (91 instead of 76), Boss that hits hard at 92 (51 instead of 50), Boss for eight at 92 (5 instead of 2), Pulls of 6 at 100 (9 instead of 7), Boss that hits hard at 100 (46 instead of 39), Boss for eight at 100 (7 instead of 2).
+
+**Lower health:** Boss for eight at 92 (5% instead of 11%).
 
 ### Astrologian
 
 | Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 30 | Pulls of 3 | 0 | 0 | 0 | 45% | 45% | 55% | -0.8 | -0.8 |
-| 30 | Pulls of 6 | 0 | 0 | 0 | 30% | 30% | 43% | -9.9 | -9.9 |
-| 30 | Boss of a dungeon | 0 | 0 | 0 | 15% | 15% | 26% | -2.5 | -2.8 |
-| 30 | Boss that hits hard | 41 | 43 | 25 | 0% | 0% | 1% | -17.2 | -17.0 |
-| 45 | Pulls of 3 | 0 | 0 | 0 | 43% | 49% | 59% | +6.0 | +12.8 |
-| 45 | Pulls of 6 | 0 | 0 | 0 | 27% | 28% | 40% | -0.7 | +0.7 |
-| 45 | Boss of a dungeon | 0 | 0 | 0 | 15% | 20% | 22% | -1.3 | +2.0 |
-| 45 | Boss that hits hard | 59 | 41 | 36 | 0% | 0% | 0% | -12.1 | -4.5 |
-| 53 | Pulls of 3 | 0 | 0 | 0 | 41% | 45% | 59% | +0.6 | +6.0 |
-| 53 | Pulls of 6 | 0 | 0 | 0 | 22% | 26% | 37% | +1.8 | -0.3 |
-| 53 | Boss of a dungeon | 0 | 0 | 0 | 12% | 19% | 22% | +1.1 | +1.4 |
-| 53 | Boss that hits hard | 64 | 48 | 53 | 0% | 0% | 0% | -11.2 | +0.1 |
-| 53 | Boss for eight | 9 | 3 | 5 | 2% | 4% | 4% | -7.1 | -4.2 |
-| 74 | Pulls of 3 | 0 | 0 | 0 | 44% | 46% | 60% | +6.3 | +8.9 |
-| 74 | Pulls of 6 | 0 | 0 | 0 | 23% | 26% | 40% | +3.9 | +5.0 |
-| 74 | Boss of a dungeon | 0 | 0 | 0 | 18% | 21% | 31% | +0.6 | +1.2 |
-| 74 | Boss that hits hard | 54 | 32 | 30 | 0% | 0% | 0% | -10.6 | -4.2 |
-| 74 | Boss for eight | 5 | 2 | 2 | 3% | 11% | 10% | -5.0 | -2.1 |
-| 92 | Pulls of 3 | 0 | 0 | 0 | 46% | 49% | 58% | +2.7 | +9.3 |
-| 92 | Pulls of 6 | 0 | 0 | 0 | 29% | 31% | 48% | +2.5 | +3.7 |
-| 92 | Boss of a dungeon | 0 | 0 | 0 | 17% | 24% | 30% | +1.6 | +2.6 |
-| 92 | Boss that hits hard | 43 | 23 | 22 | 0% | 0% | 0% | -5.6 | -3.5 |
-| 92 | Boss for eight | 1 | 1 | 0 | 7% | 14% | 16% | -1.1 | -1.6 |
-| 100 | Pulls of 3 | 0 | 0 | 0 | 44% | 48% | 59% | +5.5 | +10.8 |
-| 100 | Pulls of 6 | 0 | 0 | 0 | 26% | 32% | 46% | +4.6 | +3.3 |
-| 100 | Boss of a dungeon | 0 | 0 | 0 | 18% | 23% | 29% | +1.4 | +2.0 |
-| 100 | Boss that hits hard | 40 | 26 | 15 | 0% | 0% | 1% | -6.6 | -5.2 |
-| 100 | Boss for eight | 2 | 0 | 0 | 6% | 15% | 15% | +0.2 | +2.2 |
+| 30 | Pulls of 3 | 0 | 0 | 0 | 45% | 45% | 54% | -0.5 | -0.5 |
+| 30 | Pulls of 6 | 31 | 31 | 6 | 0% | 0% | 9% | -18.4 | -18.4 |
+| 30 | Boss of a dungeon | 0 | 0 | 0 | 15% | 15% | 24% | -2.1 | -2.5 |
+| 30 | Boss that hits hard | 57 | 60 | 45 | 0% | 0% | 0% | -19.3 | -19.3 |
+| 45 | Pulls of 3 | 0 | 0 | 0 | 43% | 49% | 59% | +6.3 | +12.8 |
+| 45 | Pulls of 6 | 1 | 6 | 0 | 19% | 10% | 39% | +0.7 | +3.9 |
+| 45 | Boss of a dungeon | 0 | 0 | 0 | 15% | 20% | 22% | -1.0 | +1.8 |
+| 45 | Boss that hits hard | 62 | 53 | 37 | 0% | 0% | 0% | -9.4 | +0.1 |
+| 53 | Pulls of 3 | 0 | 0 | 0 | 41% | 45% | 59% | +0.4 | +6.4 |
+| 53 | Pulls of 6 | 15 | 22 | 0 | 2% | 0% | 21% | -3.7 | -6.8 |
+| 53 | Boss of a dungeon | 0 | 0 | 0 | 12% | 20% | 23% | +1.2 | +1.7 |
+| 53 | Boss that hits hard | 74 | 66 | 52 | 0% | 0% | 0% | -14.0 | -1.1 |
+| 53 | Boss for eight | 10 | 13 | 4 | 2% | 2% | 4% | +3.4 | +6.6 |
+| 74 | Pulls of 3 | 0 | 0 | 0 | 44% | 46% | 60% | +6.5 | +8.9 |
+| 74 | Pulls of 6 | 0 | 0 | 0 | 22% | 24% | 35% | +1.3 | +6.1 |
+| 74 | Boss of a dungeon | 0 | 0 | 0 | 19% | 21% | 31% | +1.0 | +1.2 |
+| 74 | Boss that hits hard | 54 | 36 | 35 | 0% | 0% | 0% | -9.2 | +0.2 |
+| 74 | Boss for eight | 3 | 2 | 2 | 4% | 11% | 10% | -1.1 | +0.5 |
+| 92 | Pulls of 3 | 0 | 0 | 0 | 46% | 48% | 58% | +3.1 | +9.5 |
+| 92 | Pulls of 6 | 0 | 0 | 0 | 27% | 32% | 48% | +1.8 | +3.2 |
+| 92 | Boss of a dungeon | 0 | 0 | 0 | 18% | 24% | 31% | +1.8 | +2.4 |
+| 92 | Boss that hits hard | 36 | 24 | 21 | 0% | 0% | 0% | -5.0 | -4.0 |
+| 92 | Boss for eight | 1 | 1 | 0 | 6% | 14% | 16% | -0.9 | -1.4 |
+| 100 | Pulls of 3 | 0 | 0 | 0 | 43% | 48% | 59% | +5.0 | +11.1 |
+| 100 | Pulls of 6 | 0 | 0 | 0 | 26% | 32% | 47% | +6.0 | +3.8 |
+| 100 | Boss of a dungeon | 0 | 0 | 0 | 19% | 23% | 31% | +1.3 | +1.6 |
+| 100 | Boss that hits hard | 42 | 22 | 13 | 0% | 0% | 1% | -6.4 | -5.4 |
+| 100 | Boss for eight | 1 | 0 | 0 | 6% | 15% | 16% | +0.5 | +1.9 |
 
 Fewer deaths than both old ones, with about the same damage.
-
-**More deaths than the better of the two old ones:** Boss that hits hard at 53 (53 instead of 48), Boss for eight at 53 (5 instead of 3).
 
 ### Sage
 
 | Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 30 | Pulls of 3 | 0 | 0 | 0 | 52% | 58% | 61% | +15.0 | +14.7 |
-| 30 | Pulls of 6 | 0 | 0 | 0 | 38% | 43% | 29% | -0.1 | +3.6 |
-| 30 | Boss of a dungeon | 0 | 0 | 0 | 36% | 42% | 46% | -0.6 | +2.0 |
-| 30 | Boss that hits hard | 24 | 3 | 5 | 0% | 4% | 6% | -11.8 | +1.9 |
-| 45 | Pulls of 3 | 0 | 0 | 0 | 53% | 56% | 63% | +15.1 | +19.3 |
-| 45 | Pulls of 6 | 0 | 0 | 0 | 32% | 34% | 45% | +8.4 | +24.2 |
-| 45 | Boss of a dungeon | 0 | 0 | 0 | 30% | 39% | 43% | -0.6 | +5.2 |
-| 45 | Boss that hits hard | 41 | 23 | 17 | 0% | 0% | 1% | -24.4 | +11.0 |
-| 53 | Pulls of 3 | 0 | 0 | 0 | 47% | 50% | 53% | -0.8 | +6.1 |
-| 53 | Pulls of 6 | 0 | 0 | 0 | 22% | 21% | 33% | +10.8 | +40.8 |
-| 53 | Boss of a dungeon | 0 | 0 | 0 | 24% | 32% | 39% | -4.1 | -0.1 |
-| 53 | Boss that hits hard | 59 | 37 | 33 | 0% | 0% | 0% | -35.7 | -6.1 |
-| 53 | Boss for eight | 2 | 0 | 0 | 10% | 17% | 21% | -11.2 | -4.2 |
-| 74 | Pulls of 3 | 0 | 0 | 0 | 46% | 49% | 53% | +1.1 | +6.3 |
-| 74 | Pulls of 6 | 0 | 1 | 0 | 19% | 9% | 27% | +4.5 | +21.9 |
-| 74 | Boss of a dungeon | 0 | 0 | 0 | 22% | 30% | 39% | +0.4 | +2.6 |
-| 74 | Boss that hits hard | 58 | 39 | 45 | 0% | 0% | 0% | -34.9 | -15.3 |
-| 74 | Boss for eight | 2 | 1 | 0 | 8% | 14% | 18% | -8.0 | -1.3 |
-| 92 | Pulls of 3 | 0 | 0 | 0 | 50% | 54% | 61% | +11.8 | +7.8 |
-| 92 | Pulls of 6 | 0 | 0 | 0 | 28% | 30% | 39% | -6.4 | -5.1 |
-| 92 | Boss of a dungeon | 0 | 0 | 0 | 30% | 38% | 42% | +9.8 | +6.9 |
-| 92 | Boss that hits hard | 35 | 17 | 20 | 0% | 1% | 0% | +2.5 | +19.8 |
-| 92 | Boss for eight | 0 | 0 | 0 | 13% | 20% | 29% | +13.9 | +7.6 |
-| 100 | Pulls of 3 | 0 | 0 | 0 | 53% | 52% | 57% | +10.7 | +7.6 |
-| 100 | Pulls of 6 | 0 | 0 | 0 | 30% | 33% | 36% | -7.8 | -7.9 |
-| 100 | Boss of a dungeon | 0 | 0 | 0 | 26% | 37% | 44% | +12.0 | +7.1 |
-| 100 | Boss that hits hard | 39 | 19 | 17 | 0% | 0% | 1% | +2.7 | +16.6 |
-| 100 | Boss for eight | 0 | 0 | 0 | 13% | 19% | 26% | +15.1 | +5.9 |
+| 30 | Pulls of 3 | 0 | 0 | 0 | 52% | 58% | 61% | +15.1 | +14.9 |
+| 30 | Pulls of 6 | 142 | 134 | 111 | 0% | 0% | 0% | +2.6 | +5.9 |
+| 30 | Boss of a dungeon | 0 | 0 | 0 | 32% | 33% | 36% | -0.5 | +6.1 |
+| 30 | Boss that hits hard | 85 | 78 | 86 | 0% | 0% | 0% | -14.6 | +22.4 |
+| 45 | Pulls of 3 | 0 | 0 | 0 | 53% | 56% | 63% | +14.8 | +18.9 |
+| 45 | Pulls of 6 | 91 | 99 | 35 | 0% | 0% | 0% | -29.7 | -12.6 |
+| 45 | Boss of a dungeon | 0 | 0 | 0 | 31% | 38% | 38% | +0.7 | +7.6 |
+| 45 | Boss that hits hard | 98 | 116 | 66 | 0% | 0% | 0% | -11.3 | +39.1 |
+| 53 | Pulls of 3 | 0 | 0 | 0 | 47% | 49% | 53% | -2.1 | +4.7 |
+| 53 | Pulls of 6 | 82 | 97 | 70 | 0% | 0% | 0% | -51.4 | -44.3 |
+| 53 | Boss of a dungeon | 0 | 0 | 0 | 25% | 32% | 36% | -2.6 | +2.0 |
+| 53 | Boss that hits hard | 96 | 82 | 90 | 0% | 0% | 0% | -31.2 | +8.4 |
+| 53 | Boss for eight | 14 | 13 | 8 | 2% | 3% | 6% | -11.0 | +2.8 |
+| 74 | Pulls of 3 | 0 | 0 | 0 | 45% | 49% | 53% | +0.8 | +6.0 |
+| 74 | Pulls of 6 | 32 | 52 | 35 | 0% | 0% | 0% | -40.2 | -38.9 |
+| 74 | Boss of a dungeon | 2 | 0 | 0 | 19% | 27% | 39% | +3.2 | +4.7 |
+| 74 | Boss that hits hard | 106 | 77 | 97 | 0% | 0% | 0% | -21.7 | +6.6 |
+| 74 | Boss for eight | 29 | 16 | 15 | 0% | 2% | 1% | -8.7 | +0.3 |
+| 92 | Pulls of 3 | 0 | 0 | 0 | 51% | 54% | 59% | +11.4 | +7.0 |
+| 92 | Pulls of 6 | 0 | 0 | 0 | 25% | 30% | 31% | -11.6 | -9.6 |
+| 92 | Boss of a dungeon | 0 | 0 | 0 | 27% | 38% | 39% | +14.2 | +9.7 |
+| 92 | Boss that hits hard | 69 | 40 | 44 | 0% | 0% | 0% | -4.2 | +25.6 |
+| 92 | Boss for eight | 20 | 4 | 1 | 0% | 11% | 22% | +18.8 | +12.3 |
+| 100 | Pulls of 3 | 0 | 0 | 0 | 52% | 52% | 57% | +11.6 | +8.4 |
+| 100 | Pulls of 6 | 0 | 0 | 1 | 26% | 29% | 17% | -24.1 | -24.1 |
+| 100 | Boss of a dungeon | 0 | 0 | 0 | 29% | 36% | 40% | +13.1 | +7.9 |
+| 100 | Boss that hits hard | 62 | 38 | 42 | 0% | 0% | 0% | +16.6 | +32.8 |
+| 100 | Boss for eight | 20 | 10 | 1 | 1% | 7% | 23% | +30.0 | +16.7 |
 
-Far fewer deaths than Wrath Combo as it comes. Compared with its preparation it is about as safe, and does more damage.
+Fewer deaths than both old ones when all fights are added up. Against bosses that hit hard it is a little less safe than Wrath Combo with its preparation at most levels, and does more damage. In pulls of 6 from level 74 on it is the other way round: it does clearly less damage.
 
-**More deaths than the better of the two old ones:** Boss that hits hard at 30 (5 instead of 3), Boss that hits hard at 74 (45 instead of 39), Boss that hits hard at 92 (20 instead of 17).
+**More deaths than the better of the two old ones:** Boss that hits hard at 30 (86 instead of 78), Boss that hits hard at 53 (90 instead of 82), Pulls of 6 at 74 (35 instead of 32), Boss that hits hard at 74 (97 instead of 77), Boss that hits hard at 92 (44 instead of 40), Pulls of 6 at 100 (1 instead of 0), Boss that hits hard at 100 (42 instead of 38).
 
-**Lower health:** Pulls of 6 at 30 (29% instead of 43%).
+**Lower health:** Pulls of 6 at 100 (17% instead of 29%).
+
+### Blue Mage
+
+| Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 60 | Pulls of 3 | 0 | 0 | 0 | 42% | 42% | 47% | +3.4 | +3.4 |
+| 60 | Pulls of 6 | 3 | 3 | 1 | 8% | 8% | 16% | +3.7 | +3.7 |
+| 60 | Boss of a dungeon | 0 | 0 | 0 | 9% | 9% | 20% | +12.1 | +12.1 |
+| 60 | Boss that hits hard | 95 | 95 | 45 | 0% | 0% | 0% | +1.8 | +1.8 |
+| 60 | Boss for eight | 58 | 58 | 12 | 0% | 0% | 2% | +19.4 | +19.4 |
+| 70 | Pulls of 3 | 0 | 0 | 0 | 40% | 40% | 44% | +31.3 | +31.3 |
+| 70 | Pulls of 6 | 67 | 67 | 0 | 0% | 0% | 14% | over +100 | over +100 |
+| 70 | Boss of a dungeon | 0 | 0 | 0 | 7% | 7% | 19% | +41.9 | +41.9 |
+| 70 | Boss that hits hard | 106 | 106 | 51 | 0% | 0% | 0% | +14.4 | +14.4 |
+| 70 | Boss for eight | 32 | 32 | 8 | 0% | 0% | 2% | +38.1 | +38.1 |
+| 80 | Pulls of 3 | 0 | 0 | 0 | 40% | 40% | 44% | over +100 | over +100 |
+| 80 | Pulls of 6 | 114 | 114 | 14 | 0% | 0% | 1% | over +100 | over +100 |
+| 80 | Boss of a dungeon | 1 | 1 | 0 | 7% | 7% | 16% | +59.1 | +59.1 |
+| 80 | Boss that hits hard | 110 | 110 | 61 | 0% | 0% | 0% | +39.0 | +39.0 |
+| 80 | Boss for eight | 37 | 37 | 8 | 0% | 0% | 2% | +67.2 | +67.2 |
+
+With the abilities of a healer. Wrath Combo has no preparation for this job, so both old columns are the same.
 
 ## Sources
 
@@ -1338,3 +1426,38 @@ Where they disagree, or say nothing:
 - The Balance uses the group spells from 4 enemies on. With the strength of patch 7.58 they do more already for 3.
 - The Balance names Holy in White a small loss for one enemy. For two or more it is stronger than the other spells.
 - The leveling guide writes Fire, Water, Aero in one place. The game only allows Fire, Aero, Water.
+
+**Blue Mage**
+
+- Data of the game itself (patch 7.58), for recast times, traits, effects and the strength of every spell
+- Consolegameswiki: Blue Mage, Blue Magic Spellbook, and the pages of the single spells (read on 30 December 2026). It has the level of the enemies that teach them, what goes together and how often a channel hits
+
+Where they disagree, or say nothing:
+
+- No guide for the current patch was found, the newest is for patch 6.45. So nearly all decisions come from the simulator, not from players who have tested them.
+- Every spell can be missing. There is no fixed order, but a comparison of what each one does in the time it needs.
+- Final Sting, Self-destruct, Transfusion, Wild Rage and Diamondback are never used by themselves: they kill, cripple or stop the character.
+- Missile, Launcher, Tail Screw, Doom, Level 5 Death, Level 5 Petrify, Ultravibration, Dimensional Shift and 1000 Needles are left to the player. They take a part of all health or a fixed number, fail often, or do nothing to stronger enemies.
+- Sleep and the like are left to the player too. The trick with the Ram's Voice and the Dragon's Voice, and the one with Perpetual Ray and Sharpened Knife, aren't used: nobody tells which enemies can be frozen or stunned.
+- Phantom Flurry: the game says 5 seconds, the wiki 6 hits in 6 seconds. The last hit is pressed 0.6 seconds before the end, so that both would work.
+- Song of Torment, Aetherial Spark and Nightbloom leave the same effect, so only one of them burns at a time. The wiki says so.
+- Nobody tells whether the character stands in front of the enemy. For Goblin Punch it is taken for granted that it does when somebody attacks it.
+- The wiki tells to use everything strong under Moon Flute, but not when it is worth it. Here it has to bring more than the 15 seconds in which nothing works cost, and it is never used by a tank or a healer or by somebody who is attacked.
+
+**Beastmaster**
+
+- Data of the game itself: skills, traits, effects and all 50 beasts (patch 7.58)
+- Consolegameswiki: Beastmaster, Trick, Tempered Release, Parting Blow, First Battlehorn, Wild Heart II, Master's Bestiary (pages about patch 7.56)
+- Eorzean Tavern: Beastmaster (page about patch 7.56)
+- Boss Mod, its module for Beastmaster (BSD-3, 27 December 2026), for how a combo goes on after Sunstrider and Moonstalker
+
+Where they disagree, or say nothing:
+
+- The official job guide has no strengths for this job. They come from the texts in the game.
+- The game's data names 2 seconds for the horns. The pages say 90 seconds in a fight, from the moment the beast leaves.
+- The official text of a horn says that it resets Tempered Release and Borrow. The traits for it only come at level 30 and 34, and these are used.
+- Eorzean Tavern says that auto-attacks fill both gauges. The traits name them only for the gauge of the beast, and combos for the own one. That is used.
+- No source tells how strong a combo is in potency, only 1.2, 1.5 and 2 times, and up to 3 times for five in a row. It is taken as so many times the skill that completes it, on top of its own damage.
+- No source tells how much TP a beast gets for each hit and how strong its hits are. The simulator uses 10 TP and 90 potency every 3 seconds.
+- No source tells how strong Smash Axe and Shield Charge are below level 38, and how long a beast needs to leave. The simulator uses 120 and 200 potency, and 1.5 seconds.
+- Whether a normal axe or Trick goes on with a combo after Sunstrider or Moonstalker isn't written anywhere. The simulator lets it, with 1.2 times.

@@ -42,6 +42,8 @@ internal static class TryOutPage
                     chosen = x.About.Job;
             }
         });
+        if (rotation is BlueMage)
+            Widgets.TextWrapped("It plays with spells that are usual at this level, not with your own set.", Theme.Colors.Muted);
         var max = TryOut.MaxLevelOf(rotation);
         level = Math.Clamp(level, 1, max);
         Widgets.NumberRow("Level", ref level, 1, max);
