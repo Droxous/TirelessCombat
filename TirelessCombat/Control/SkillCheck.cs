@@ -29,8 +29,9 @@ internal static class SkillCheck
         if (!ActionWatching.ActionSheet.TryGetValue(id, out var skill) || skill.ClassJobLevel == 0)
             return null;
         return new SkillFact(id, skill.Name.ExtractText(), skill.ClassJobLevel, KindOf(skill), skill.Recast100ms / 10f,
-            // -1 is the reach of the weapon: 3 yalms for all jobs that stand next to the enemy.
-            skill.Range < 0 ? 3 : skill.Range, skill.EffectRange, skill.CastType switch { 2 or 5 or 7 => SkillShape.Circle, 4 or 12 => SkillShape.Line, 3 or 13 => SkillShape.Cone, _ => SkillShape.One }, skill.Cast100ms / 10f);
+            // -1 is the reach of the weapon: 25 yalms for a bow, a gun and throwing weapons, 3 for all others.
+            skill.Range < 0 ? skill.ClassJobCategory.Value is { BRD: true } or { MCH: true } or { DNC: true } ? 25 : 3 : skill.Range, skill.EffectRange,
+            skill.CastType switch { 2 or 5 or 7 => SkillShape.Circle, 3 or 13 => SkillShape.Cone, 4 or 12 => SkillShape.Line, _ => SkillShape.One }, skill.Cast100ms / 10f);
     }
 
     private static SkillKind KindOf(GameSkill skill) => skill.ActionCategory.RowId switch

@@ -11,10 +11,13 @@ using TirelessCombat.Core;
 using TirelessCombat.Core.Jobs;
 using WrathCombo.AutoRotation;
 using WrathCombo.Combos.PvE;
+using WrathCombo.Core;
+using WrathCombo.CustomComboNS;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
 using WrathCombo.Native;
 using WrathCombo.Services;
+using WrathCombo.Window.Functions;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 
 namespace TirelessCombat.Control;
@@ -49,6 +52,20 @@ internal static unsafe class OwnRotation
         [Preset.SCH_ST_Simple_DPS] = (Job.SCH, Aimed.Single), [Preset.SCH_AoE_Simple_DPS] = (Job.SCH, Aimed.Group),
         [Preset.AST_ST_Simple_DPS] = (Job.AST, Aimed.Single), [Preset.AST_AOE_Simple_DPS] = (Job.AST, Aimed.Group),
         [Preset.SGE_ST_Simple_DPS] = (Job.SGE, Aimed.Single), [Preset.SGE_AoE_Simple_DPS] = (Job.SGE, Aimed.Group),
+    };
+
+    /// <summary>What Wrath Combo heals with, as it comes. Our healers take over from these.</summary>
+    private static readonly Preset[] HealModes =
+    [
+        Preset.WHM_SimpleSTHeals, Preset.WHM_Simple_AoEHeals, Preset.SCH_Simple_ST_Heal, Preset.SCH_Simple_AoE_Heal,
+        Preset.AST_Simple_ST_Heals, Preset.AST_Simple_AoE_Heals, Preset.SGE_ST_Simple_Heal, Preset.SGE_AoE_Simple_Heal,
+    ];
+
+    /// <summary>A card can't be used by its own name, only through the button it lies on.</summary>
+    private static readonly Dictionary<uint, uint> ButtonOf = new()
+    {
+        [Astrologian.TheArrow] = Astrologian.PlayII, [Astrologian.TheBole] = Astrologian.PlayII, [Astrologian.TheSpire] = Astrologian.PlayIII, [Astrologian.TheEwer] = Astrologian.PlayIII,
+        [Astrologian.LadyOfCrowns] = Astrologian.MinorArcana,
     };
 
     private static readonly Dictionary<IRotation, LiveBattle> Battles = Rotations.All.ToDictionary(x => x, x => new LiveBattle(x.Buttons(Aimed.Single)[0]));
@@ -93,21 +110,78 @@ internal static unsafe class OwnRotation
             return special;
 
         var b = Battle;
+        var buttons = CustomActionHelper.CustomActionEnabled(mode.Aimed == Aimed.Single ? CustomActionType.SingleTargetDPS : CustomActionType.AoEDPS)
+            ? [mode.Aimed == Aimed.Single ? All.SingleTargetDPS : All.AoEDPS]
+            : rotation.Buttons(mode.Aimed);
+        if (rotation.IsBusy(b))
+            return Aim(rotation.Next(b, mode.Aimed), buttons);
+        // A dancer shares half of it with a partner.
+        if (rotation is Dancer && DNC.CurrentPartnerNonOptimal && ActionReady(DNC.ClosedPosition) && (!InCombat() || b.Fits() && b.Mine(DNC.Buffs.ClosedPosition) <= 0))
+            return Aim(new(DNC.ClosedPosition, "Your dance partner hits harder too"), buttons);
         if (InCombat() && ForRole(rotation, b) is { IsNone: false } role)
             return Say(role);
         if (InCombat() && DefendsItself(preset) && rotation.Defend(b, Fight.Threat) is { IsNone: false } guard)
             return Say(guard);
 
         var choice = rotation.Next(b, mode.Aimed);
-        if (choice.IsNone)
-            return null;
+        // The mana of a healer belongs to whoever is hurt.
+        if (Heals && b.ManaFor(choice.Skill) > 0 && Healing.KeepsMana(b, Fight.Ward))
+            return All.Cease;
         // If nobody has walked to the right side in time.
         var side = rotation.SideOf(choice.Skill);
         if (side != 0 && choice.Spreads == 0 && b.Fits() && RoleActions.Melee.CanTrueNorth() && !(side == 2 ? OnTargetsRear() : OnTargetsFlank()))
             return Say(new(RoleActions.Melee.TrueNorth, "You don't stand on the right side"));
         if (choice.Spreads != 0)
             Other = b.Spread(choice.Skill, choice.Spreads, 0);
-        return Say(choice);
+        return Aim(choice, buttons);
+    }
+
+    /// <summary>Some skills don't go to the enemy.</summary>
+    private static uint Aim(Choice choice, uint[] buttons)
+    {
+        switch (choice.Skill)
+        {
+            // Anything else would be worse than to wait for a moment.
+            case 0:
+                return All.Cease;
+            case Astrologian.TheBalance or Astrologian.TheSpear:
+                Other = AST.CardResolver() as IBattleChara;
+                return Say(choice).Retarget(buttons, AST.CardResolver);
+            case DNC.ClosedPosition:
+                Other = DNC.DancePartnerResolver() as IBattleChara;
+                return Say(choice).Retarget(buttons, DNC.DancePartnerResolver);
+            case Astrologian.EarthlyStar:
+                return Say(choice).Retarget(buttons, SimpleTarget.Self);
+            default:
+                return Say(choice);
+        }
+    }
+
+    /// <summary>Our own rotation decides who is healed. Only where the simple modes for it are on, and not if the player wants to choose.</summary>
+    public static bool Heals => IsPlaying && Current is IHealer && AutoRotationController.cfg.HealerRotationMode != HealerRotationMode.Manual
+        && Presets.GetJobAutorots.Keys.Any(HealModes.Contains);
+
+    /// <summary>Nobody has time for anything else.</summary>
+    public static bool IsNeeded => Heals && InCombat() && Fight.Ward.Patients.Any(x => x.Health < 0.45f);
+
+    /// <summary>The next heal, or what else helps the group.</summary>
+    public static (uint Skill, ulong Target)? Heal()
+    {
+        if (!Heals || !InCombat())
+            return null;
+        var help = Healing.Next(Battle, Fight.Ward, (IHealer)Current!);
+        if (help.Choice.IsNone)
+            return null;
+        var skill = ButtonOf.GetValueOrDefault(help.Choice.Skill, help.Choice.Skill);
+        if (!ActionReady(skill))
+            return null;
+        var me = Player.Object!;
+        var target = help.Id == 0 ? me : ((ulong?)help.Id).GetObject() as IBattleChara ?? me;
+        // What makes the next heal stronger is for the character itself, and a few heals want an enemy.
+        if (!ActionManager.CanUseActionOnTarget(OriginalHook(skill), target.GameObject()))
+            target = ActionManager.CanUseActionOnTarget(OriginalHook(skill), me.GameObject()) || Fight.Target is not { } enemy ? me : enemy;
+        Reasons[OriginalHook(skill)] = help.Choice.Why;
+        return Say(skill, help.Choice.Why, target.GameObjectId);
     }
 
     /// <summary>What all jobs of a kind can do besides fighting.</summary>
@@ -175,7 +249,7 @@ internal static unsafe class OwnRotation
             && EzThrottler.Throttle("Stance", 4000))
             return Say(stance, "Enemies should attack you", Player.Object!.GameObjectId);
 
-        if (!config.ProtectsAllies || !IsPlaying || !InCombat())
+        if (!config.ProtectsAllies || !IsPlaying || !InCombat() || Current!.IsBusy(Battle))
             return null;
         var help = Current!.Protect(Battle, Fight.Threat, Fight.Allies, Fight.HasHealer, (skill, id) =>
             ((ulong?)id).GetObject() is IBattleChara ally && InActionRange(skill, ally) && IsInLineOfSight(ally) && ActionManager.CanUseActionOnTarget(skill, ally.GameObject()));

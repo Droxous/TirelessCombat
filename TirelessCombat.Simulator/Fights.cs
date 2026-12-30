@@ -52,6 +52,8 @@ public static class Arena
 
     private static readonly Dictionary<(Played, int), double> Strengths = [];
 
+    public static IRotation RotationOf(Played job) => Entry.All[job].Own;
+
     public static JobRules RulesOf(Played job) => Entry.All[job].Rules();
 
     public static SimPlayer Own(Played job) => new OwnPlayer(Entry.All[job].Own);

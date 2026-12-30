@@ -18,6 +18,7 @@ public enum Played
     WhiteMage,
     Sage,
     Scholar,
+    Astrologian,
     Reaper,
     Viper,
     RedMage,
@@ -27,6 +28,9 @@ public enum Played
     Monk,
     Samurai,
     Ninja,
+    Bard,
+    Machinist,
+    Dancer,
 }
 
 /// <summary>What the simulator needs to play a job on both sides.</summary>
@@ -45,6 +49,7 @@ internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCo
         [Played.WhiteMage] = new(new WhiteMage(), () => new WhiteMageRules(), () => (new WHM.WHM_ST_Simple_DPS(), new WHM.WHM_AoE_Simple_DPS()), Heals: () => (new WHM.WHM_SimpleST_Heals(), new WHM.WHM_Simple_AoEHeals())),
         [Played.Sage] = new(new Sage(), () => new SageRules(), () => (new SGE.SGE_ST_Simple_DPS(), new SGE.SGE_AoE_Simple_DPS()), Heals: () => (new SGE.SGE_ST_Simple_Heal(), new SGE.SGE_AoE_Simple_Heal())),
         [Played.Scholar] = new(new Scholar(), () => new ScholarRules(), () => (new SCH.SCH_ST_Simple_DPS(), new SCH.SCH_AoE_Simple_DPS()), Heals: () => (new SCH.SCH_Simple_ST_Heal(), new SCH.SCH_Simple_AoE_Heal())),
+        [Played.Astrologian] = new(new Astrologian(), () => new AstrologianRules(), () => (new AST.AST_ST_Simple_DPS(), new AST.AST_AOE_Simple_DPS()), Heals: () => (new AST.AST_Simple_ST_Heals(), new AST.AST_Simple_AoE_Heals())),
         [Played.Reaper] = new(new Reaper(), () => new ReaperRules(), () => (new RPR.RPR_ST_SimpleMode(), new RPR.RPR_AoE_SimpleMode())),
         [Played.Viper] = new(new Viper(), () => new ViperRules(), () => (new VPR.VPR_ST_SimpleMode(), new VPR.VPR_AoE_SimpleMode())),
         [Played.RedMage] = new(new RedMage(), () => new RedMageRules(), () => (new RDM.RDM_ST_SimpleMode(), new RDM.RDM_AoE_SimpleMode())),
@@ -54,6 +59,9 @@ internal sealed record Entry(IRotation Own, Func<JobRules> Rules, Func<(CustomCo
         [Played.Monk] = new(new Monk(), () => new MonkRules(), () => (new MNK.MNK_ST_SimpleMode(), new MNK.MNK_AoE_SimpleMode())),
         [Played.Samurai] = new(new Samurai(), () => new SamuraiRules(), () => (new SAM.SAM_ST_SimpleMode(), new SAM.SAM_AoE_SimpleMode())),
         [Played.Ninja] = new(new Ninja(), () => new NinjaRules(), () => (new NIN.NIN_ST_SimpleMode(), new NIN.NIN_AoE_SimpleMode())),
+        [Played.Bard] = new(new Bard(), () => new BardRules(), () => (new BRD.BRD_ST_SimpleMode(), new BRD.BRD_AoE_SimpleMode())),
+        [Played.Machinist] = new(new Machinist(), () => new MachinistRules(), () => (new MCH.MCH_ST_SimpleMode(), new MCH.MCH_AoE_SimpleMode()), typeof(MCH)),
+        [Played.Dancer] = new(new Dancer(), () => new DancerRules(), () => (new DNC.DNC_ST_SimpleMode(), new DNC.DNC_AoE_SimpleMode()), typeof(DNC)),
     };
 }
 

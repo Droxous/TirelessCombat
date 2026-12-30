@@ -65,7 +65,15 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
 
     public uint Combo => ComboTimer > 0 ? ComboAction : 0;
 
-    public float Mine(uint status) => LocalPlayer.Status(status).RemainingTimeOrZero();
+    public float Mine(uint status) => LeftOf(LocalPlayer.Status(status));
+
+    /// <summary>Some effects stay until they are taken away, and the game shows 0 for them.</summary>
+    public static float LeftOf(Dalamud.Game.ClientState.Statuses.IStatus? status) => status switch
+    {
+        null => 0,
+        { RemainingTime: 0 } => 9999,
+        _ => status.RemainingTimeOrZero(),
+    };
 
     public int Stacks(uint status) => LocalPlayer.Status(status).Stacks;
 
@@ -88,6 +96,10 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
         Gauge.Addersgall => GetJobGauge<SGEGauge>().Addersgall,
         Gauge.NextAddersgall => Math.Max(0, 20 - GetJobGauge<SGEGauge>().AddersgallTimer / 1000f),
         Gauge.Addersting => GetJobGauge<SGEGauge>().Addersting,
+        Gauge.DamageCard => GetJobGauge<ASTGauge>().DrawnCards[0] switch { CardType.Balance => 1, CardType.Spear => 2, _ => 0 },
+        Gauge.GuardCard => GetJobGauge<ASTGauge>().DrawnCards[1] switch { CardType.Arrow => 1, CardType.Bole => 2, _ => 0 },
+        Gauge.HealCard => GetJobGauge<ASTGauge>().DrawnCards[2] switch { CardType.Spire => 1, CardType.Ewer => 2, _ => 0 },
+        Gauge.CrownCard => GetJobGauge<ASTGauge>().DrawnCrownCard switch { CardType.Lord => 1, CardType.Lady => 2, _ => 0 },
         Gauge.Flow => GetJobGauge<SCHGauge>().Aetherflow,
         Gauge.Faerie => HasPetPresent() ? 1 : 0,
         Gauge.FaeriePower => GetJobGauge<SCHGauge>().FairyGauge,
@@ -139,6 +151,18 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
         Gauge.Ka => GetJobGauge<SAMGauge>().HasKa ? 1 : 0,
         Gauge.Ninki => GetJobGauge<NINGauge>().Ninki,
         Gauge.Kazematoi => GetJobGauge<NINGauge>().Kazematoi,
+        Gauge.Song => (int)GetJobGauge<BRDGauge>().Song,
+        Gauge.SongLeft => GetJobGauge<BRDGauge>().SongTimer / 1000f,
+        Gauge.Repertoire => GetJobGauge<BRDGauge>().Repertoire,
+        Gauge.SoulVoice => GetJobGauge<BRDGauge>().SoulVoice,
+        Gauge.Coda => GetJobGauge<BRDGauge>().Coda.Count(x => x != Dalamud.Game.ClientState.JobGauge.Enums.Song.None),
+        Gauge.Heat => GetJobGauge<MCHGauge>().Heat,
+        Gauge.Battery => GetJobGauge<MCHGauge>().Battery,
+        Gauge.Robot => GetJobGauge<MCHGauge>().IsRobotActive ? Math.Max(0.1f, GetJobGauge<MCHGauge>().SummonTimeRemaining / 1000f) : 0,
+        Gauge.Feathers => GetJobGauge<DNCGauge>().Feathers,
+        Gauge.Esprit => GetJobGauge<DNCGauge>().Esprit,
+        Gauge.DanceSteps => GetJobGauge<DNCGauge>().CompletedSteps,
+        Gauge.NextStep => GetJobGauge<DNCGauge>().IsDancing ? GetJobGauge<DNCGauge>().NextStep : 0,
         _ => 0,
     };
 

@@ -14,6 +14,7 @@ using TirelessCombat.Core.Jobs;
 using WrathCombo.AutoRotation;
 using WrathCombo.Combos.PvE;
 using WrathCombo.CustomComboNS.Functions;
+using WrathCombo.Data;
 using WrathCombo.Extensions;
 using WrathCombo.Services;
 using WrathCombo.Services.IPC;
@@ -44,6 +45,10 @@ internal static unsafe class Fight
     private static bool othersWalk;
     private static uint powerKey;
     private static readonly HealthWatch MyHealth = new();
+    private static readonly Dictionary<ulong, HealthWatch> TheirHealth = [];
+
+    /// <summary>They come from the faerie, not from the character.</summary>
+    private static readonly uint[] FromPets = [Scholar.HasWhisperingDawn, Scholar.HasFeyIllumination, Scholar.HasFeyUnion, Scholar.HasSeraphicVeil];
 
     /// <summary>How long everybody will live.</summary>
     public static LifeWatch Lives { get; } = new();
@@ -55,6 +60,33 @@ internal static unsafe class Fight
     public static IReadOnlyList<Ally> Allies { get; private set; } = [];
 
     public static bool HasHealer { get; private set; }
+
+    public static bool HasDead { get; private set; }
+
+    /// <summary>Everybody whom the character can heal from where it stands.</summary>
+    public static Ward Ward
+    {
+        get
+        {
+            var me = Player.Object!;
+            var strength = Healing.UsualStrength(Player.Level);
+            return new Ward([.. Allies.Select(x => ((ulong?)x.Id).GetObject()).OfType<IBattleChara>().Prepend(me)
+                .Where(x => x.GameObjectId == me.GameObjectId || !x.IsDead && x.IsTargetable && IsInRange(x, 30) && IsInLineOfSight(x))
+                .Where(x => x.MaxHp > 0 && !StatusCache.HasStatusInCacheList(StatusCache.DoNotHealStatuses, x)).Select(x =>
+                {
+                    var isMe = x.GameObjectId == me.GameObjectId;
+                    var isTank = x.GetRole() == CombatRole.Tank;
+                    return new Patient(x.GameObjectId, (float)x.CurrentHp / x.MaxHp, isMe ? MyHealth.Loss : TheirHealth.GetValueOrDefault(x.GameObjectId)?.Loss ?? 0, x.ShieldPercentage / 100f,
+                        isTank ? strength * Healing.TankShare : strength, isTank, isMe, isMe || IsInRange(x, 18), status => LiveBattle.LeftOf(x.Status(status, FromPets.Contains(status))));
+                })])
+            {
+                HitForAllIn = Threat.HitForAllIn,
+                BigHitIn = Threat.BigHitIn,
+                BigHitAt = TryGetTankBusterTarget(out var target) ? target.GameObjectId : 0,
+                HasDead = HasDead,
+            };
+        }
+    }
 
     public static bool OtherTankHasStance { get; private set; }
 
@@ -191,6 +223,7 @@ internal static unsafe class Fight
         enemies = found;
         InDuty = inDuty;
         HasHealer = party.Any(x => !x.IsDead && x.GetRole() == CombatRole.Healer);
+        HasDead = party.Any(x => x.IsDead);
         OtherTankHasStance = party.Any(x => !x.IsDead && Stances.Any(stance => x.HasStatus(stance, true)));
         Allies = AlliesOf(party, found, me);
         AlliesNeedHelp = inDuty && party.Length == 0 && found.Values.Any(x => x is { IsFighting: true, Aim: Aim.Friend });
@@ -236,6 +269,15 @@ internal static unsafe class Fight
         var at = Environment.TickCount64 / 1000.0;
         var me = Player.Object!;
         MyHealth.Look(at, me.MaxHp == 0 ? 1 : (double)me.CurrentHp / me.MaxHp);
+        foreach (var ally in Allies)
+        {
+            if (!TheirHealth.TryGetValue(ally.Id, out var watch))
+                TheirHealth[ally.Id] = watch = new HealthWatch();
+            watch.Look(at, ally.Health);
+        }
+
+        foreach (var gone in TheirHealth.Keys.Where(x => Allies.All(y => y.Id != x)).ToArray())
+            TheirHealth.Remove(gone);
         var hasBoss = Guard.Boss == Partnership.Agreed;
         var bigHit = hasBoss ? BossCalls.BigHitIn : float.PositiveInfinity;
         var hitForAll = hasBoss ? BossCalls.HitForAllIn : float.PositiveInfinity;

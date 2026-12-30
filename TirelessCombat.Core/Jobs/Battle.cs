@@ -61,6 +61,18 @@ public enum Gauge
     /// <summary>Scholar: Faerie Gauge, 0 to 100.</summary>
     FaeriePower,
 
+    /// <summary>Astrologian: the card that makes somebody hit harder. 1 the Balance, 2 the Spear.</summary>
+    DamageCard,
+
+    /// <summary>Astrologian: 1 the Arrow, 2 the Bole.</summary>
+    GuardCard,
+
+    /// <summary>Astrologian: 1 the Spire, 2 the Ewer.</summary>
+    HealCard,
+
+    /// <summary>Astrologian: 1 the Lord, 2 the Lady of Crowns.</summary>
+    CrownCard,
+
     /// <summary>Scholar: seconds until Seraph leaves.</summary>
     Seraph,
     /// <summary>Reaper: Soul Gauge, 0 to 100.</summary>
@@ -201,6 +213,41 @@ public enum Gauge
 
     /// <summary>Ninja: how many of the next Aeolian Edges are stronger, 0 to 5.</summary>
     Kazematoi,
+    /// <summary>Bard: the song, 0 for none, 1 Mage's Ballad, 2 Army's Paeon, 3 the Wanderer's Minuet.</summary>
+    Song,
+
+    /// <summary>Bard: seconds of the song that are left.</summary>
+    SongLeft,
+
+    /// <summary>Bard: stacks of Repertoire, up to 3 or 4.</summary>
+    Repertoire,
+
+    /// <summary>Bard: Soul Voice, 0 to 100.</summary>
+    SoulVoice,
+
+    /// <summary>Bard: different songs since the last Radiant Finale, 0 to 3.</summary>
+    Coda,
+
+    /// <summary>Machinist: heat, 0 to 100.</summary>
+    Heat,
+
+    /// <summary>Machinist: battery, 0 to 100.</summary>
+    Battery,
+
+    /// <summary>Machinist: seconds that the turret or the Queen stays, 0 if there is none.</summary>
+    Robot,
+
+    /// <summary>Dancer: feathers, 0 to 4.</summary>
+    Feathers,
+
+    /// <summary>Dancer: Esprit, 0 to 100.</summary>
+    Esprit,
+
+    /// <summary>Dancer: steps of the dance that are done.</summary>
+    DanceSteps,
+
+    /// <summary>Dancer: the skill that is the next step of the dance, 0 if there is none.</summary>
+    NextStep,
 }
 
 /// <summary>
@@ -318,6 +365,9 @@ public interface IRotation
     /// <summary>From where on the enemy a skill does more: 1 for the flank, 2 for the rear, 0 for anywhere.</summary>
     int SideOf(uint skill) => 0;
 
+    /// <summary>Any skill besides its own next one would spoil what it is doing, for example hand signs or a dance.</summary>
+    bool IsBusy(IBattle battle) => false;
+
     /// <summary>What a tank does for itself.</summary>
     Choice Defend(IBattle battle, Threat threat) => Choice.None;
 
@@ -340,6 +390,7 @@ public static class Rotations
         new Dragoon(),
         new WhiteMage(),
         new Scholar(),
+        new Astrologian(),
         new Sage(),
         new Reaper(),
         new Viper(),
@@ -350,6 +401,9 @@ public static class Rotations
         new Monk(),
         new Samurai(),
         new Ninja(),
+        new Bard(),
+        new Machinist(),
+        new Dancer(),
     ];
 
     /// <param name="job">The number of a job or class.</param>

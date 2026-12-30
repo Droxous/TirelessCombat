@@ -146,6 +146,8 @@ internal class AutoRotationTab : ConfigWindow
         ImGui.Spacing();
         if (Look.Fold(AutoRotationUI.Header_HealingSettings))
         {
+            if (TirelessCombat.Control.OwnRotation.Heals)
+                Genesis.Widgets.TextWrapped("The rotation of Tireless Combat decides on its own who needs a heal, from health, how fast it goes, and hits that are coming. It doesn't use the limits below. They count for Wrath Combo's modes.", Genesis.Theme.Colors.Muted);
             Look.Heading(AutoRotationUI.Label_HealingTargetingMode);
             P.UIHelper.ShowIPCControlledIndicatorIfNeeded("HealerRotationMode");
             changed |= P.UIHelper.ShowIPCControlledComboIfNeeded(

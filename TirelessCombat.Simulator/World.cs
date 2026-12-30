@@ -319,7 +319,7 @@ public sealed class World
         return true;
     }
 
-    private void StartRecast(uint skill)
+    internal void StartRecast(uint skill)
     {
         var group = this.Rules.CooldownOf(skill);
         this.fullAt[group] = Math.Max(this.Now, this.fullAt.GetValueOrDefault(group)) + this.RecastOf(skill);

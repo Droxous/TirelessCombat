@@ -70,7 +70,7 @@ public static class Defence
     private const float HardHits = 0.035f;
 
     /// <summary>The last strong one of three or more is kept for the next pull as long as there is more health than this.</summary>
-    private const float SaveLast = 0.7f;
+    private const float SaveLast = 0.55f;
 
     /// <param name="all">The strongest first. Skills that turn into others are named as they are at the moment.</param>
     public static Choice Next(IBattle b, Threat threat, IReadOnlyList<Protection> all)
@@ -119,7 +119,7 @@ public static class Defence
 
         // The small ones fill the time in which there is no strong one, and those that are always there are always used.
         var covered = all.Any(x => x.Kind == Guarding.Small && Left(b, x) > 0.5f);
-        if (all.FirstOrDefault(x => x.Kind == Guarding.Small && (x.IsFree || isDanger || !covered && strong <= 0.5f && isHard) && IsReady(b, x, threat)) is { } filler)
+        if (all.FirstOrDefault(x => x.Kind == Guarding.Small && (x.IsFree || isDanger || !covered && (strong <= 0.5f || threat.Attackers >= BigPull && threat.Health < 0.6f) && isHard) && IsReady(b, x, threat)) is { } filler)
             return new(filler.Skill, "Takes something off every hit");
 
         return Choice.None;

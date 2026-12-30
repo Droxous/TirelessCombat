@@ -36,9 +36,9 @@ public static class Clinic
 
     public static IEnumerable<Played> Healers => Entry.All.Where(x => x.Value.Own is IHealer).Select(x => x.Key);
 
-    public static Care Run(Played job, int level, Trouble trouble, bool isOwn)
+    public static Care Run(Played job, int level, Trouble trouble, bool isOwn, int tries = Tries)
     {
-        var all = Enumerable.Range(0, Tries).AsParallel().AsOrdered().Select(luck => Play(job, level, trouble, isOwn, luck).Care).ToArray();
+        var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck => Play(job, level, trouble, isOwn, luck).Care).ToArray();
         return new(all.Average(x => x.Power), all.Sum(x => x.Deaths), all.Average(x => x.Lowest), all.Average(x => x.Mana));
     }
 

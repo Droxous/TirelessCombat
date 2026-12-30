@@ -878,6 +878,9 @@ namespace WrathCombo.CustomComboNS.Functions
 
         public static bool ActionReady(uint skill, bool recast = false, bool cast = false)
         {
+            // One that isn't learned yet is never ready, even where the skill it comes from is.
+            if (!W.Knows(skill))
+                return false;
             skill = OriginalHook(skill);
             return W.Knows(skill) && (W.Fact(skill)!.Kind == SkillKind.Ability ? W.Charges(skill) > 0 : W.Wait(skill) <= W.TurnLeft + BaseActionQueue) &&
                 W.Rules.IsAllowed(W, skill) && W.Mana >= W.ManaFor(skill);

@@ -1,0 +1,111 @@
+using static TirelessCombat.Core.Jobs.SkillKind;
+using static TirelessCombat.Core.Jobs.SkillShape;
+
+namespace TirelessCombat.Core.Jobs;
+
+public sealed partial class Machinist
+{
+    public const uint
+        RookAutoturret = 2864,
+        SplitShot = 2866,
+        SlugShot = 2868,
+        SpreadShot = 2870,
+        HotShot = 2872,
+        CleanShot = 2873,
+        GaussRound = 2874,
+        Reassemble = 2876,
+        Wildfire = 2878,
+        Dismantle = 2887,
+        Ricochet = 2890,
+        HeatBlast = 7410,
+        HeatedSplitShot = 7411,
+        HeatedSlugShot = 7412,
+        HeatedCleanShot = 7413,
+        BarrelStabilizer = 7414,
+        RookOverdrive = 7415,
+        Flamethrower = 7418,
+        AutoCrossbow = 16497,
+        Drill = 16498,
+        Bioblaster = 16499,
+        AirAnchor = 16500,
+        AutomatonQueen = 16501,
+        QueenOverdrive = 16502,
+        Detonator = 16766,
+        Tactician = 16889,
+        Hypercharge = 17209,
+        Scattergun = 25786,
+        ChainSaw = 25788,
+        BlazingShot = 36978,
+        DoubleCheck = 36979,
+        Checkmate = 36980,
+        Excavator = 36981,
+        FullMetalField = 36982;
+
+    public const uint
+        HasReassembled = 851,
+        HasDismantled = 860,
+        HasWildfireOn = 861,
+        HasFlamethrower = 1205,
+        HasBioblaster = 1866,
+        HasWildfire = 1946,
+        HasTactician = 1951,
+        HasOverheated = 2688,
+        HasHypercharged = 3864,
+        HasExcavatorReady = 3865,
+        HasFullMetalMachinist = 3866;
+
+    public static readonly SkillFact[] Facts =
+    [
+        new(SplitShot, "Split Shot", 1, Weaponskill, 2.5f, 25),
+        new(SlugShot, "Slug Shot", 2, Weaponskill, 2.5f, 25),
+        new(HotShot, "Hot Shot", 4, Weaponskill, 40, 25),
+        new(Reassemble, "Reassemble", 10, Ability, 55),
+        new(GaussRound, "Gauss Round", 15, Ability, 30, 25, Charges: 2),
+        new(SpreadShot, "Spread Shot", 18, Weaponskill, 2.5f, 12, 12, Cone),
+        new(CleanShot, "Clean Shot", 26, Weaponskill, 2.5f, 25),
+        new(Hypercharge, "Hypercharge", 30, Ability, 10),
+        new(HeatBlast, "Heat Blast", 35, Weaponskill, 2.5f, 25),
+        new(RookAutoturret, "Rook Autoturret", 40, Ability, 6),
+        new(RookOverdrive, "Rook Overdrive", 40, Ability, 15, 25),
+        new(Wildfire, "Wildfire", 45, Ability, 120, 25),
+        new(Detonator, "Detonator", 45, Ability, 1, 25),
+        new(Ricochet, "Ricochet", 50, Ability, 30, 25, 5, Circle, Charges: 2),
+        new(AutoCrossbow, "Auto Crossbow", 52, Weaponskill, 2.5f, 12, 12, Cone),
+        new(HeatedSplitShot, "Heated Split Shot", 54, Weaponskill, 2.5f, 25),
+        new(Tactician, "Tactician", 56, Ability, 120, 0, 30, Circle),
+        new(Drill, "Drill", 58, Weaponskill, 20, 25),
+        new(HeatedSlugShot, "Heated Slug Shot", 60, Weaponskill, 2.5f, 25),
+        new(Dismantle, "Dismantle", 62, Ability, 120, 25),
+        new(HeatedCleanShot, "Heated Clean Shot", 64, Weaponskill, 2.5f, 25),
+        new(BarrelStabilizer, "Barrel Stabilizer", 66, Ability, 120),
+        new(BlazingShot, "Blazing Shot", 68, Weaponskill, 2.5f, 25),
+        new(Flamethrower, "Flamethrower", 70, Ability, 60, 0, 12),
+        new(Bioblaster, "Bioblaster", 72, Weaponskill, 20, 12, 12, Cone),
+        new(AirAnchor, "Air Anchor", 76, Weaponskill, 40, 25),
+        new(AutomatonQueen, "Automaton Queen", 80, Ability, 6),
+        new(QueenOverdrive, "Queen Overdrive", 80, Ability, 15, 30),
+        new(Scattergun, "Scattergun", 82, Weaponskill, 2.5f, 12, 12, Cone),
+        new(ChainSaw, "Chain Saw", 90, Weaponskill, 60, 25, 25, Line),
+        new(DoubleCheck, "Double Check", 92, Ability, 30, 25, 5, Circle, Charges: 3),
+        new(Checkmate, "Checkmate", 92, Ability, 30, 25, 5, Circle, Charges: 3),
+        new(Excavator, "Excavator", 96, Weaponskill, 2.5f, 25, 5, Circle),
+        new(FullMetalField, "Full Metal Field", 100, Weaponskill, 2.5f, 25, 5, Circle),
+    ];
+
+    public static readonly Sources Sources = new("Machinist", "7.58",
+    [
+        "The Balance: leveling guide (12 April 2025, patch 7.2), basic guide and questions (5 August 2025, patch 7.3)",
+        "Guild Order: Machinist guide (30 November 2026, patch 7.58)",
+        "Consolegameswiki, for the strength below level 100",
+        "Data of the game itself, through XIVAPI (patch 7.58)",
+    ],
+    [
+        "Auto Crossbow: The Balance says from six enemies on in one place, from four and from three on in others. By the numbers it is four up to level 91 and six from level 92 on, because the shot for one enemy brings back Double Check and Checkmate.",
+        "Flamethrower: from two, three or four enemies on, depending on the page. It is used from three on, while standing still and while no tool is ready.",
+        "The leveling page takes Hot Shot with 300 and other strengths of older patches. The strengths of patch 7.58 are used.",
+        "The game's data gives Heat Blast, Blazing Shot and Auto Crossbow 2.5 s. Their text and all guides say 1.5 s, which is used.",
+        "No source names the strength of Blazing Shot from level 68 to 93. The simulator uses 220.",
+        "When the turret and the Queen hit is an assumption: four shots in 8 s and the last one after 9 s, or a dash after 5.5 s, four punches, and the two last hits after 13.5 and 15.5 s. Pets do about 92 % of what their texts say (Consolegameswiki).",
+        "The Balance saves battery for the bursts of the group. Here this is done only in the 25 s before Wildfire.",
+    ]);
+}

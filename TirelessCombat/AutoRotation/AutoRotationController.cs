@@ -250,7 +250,8 @@ internal unsafe class AutoRotationController
         bool isHealer = Player.Object?.Role is CombatRole.Healer ||
                         (Player.Job is Job.BLU && BLU.HasHealerMimicry);
 
-        if (cfg.HealerSettings.HandleRaidwides)
+        var healsAlone = OwnRotation.Heals;
+        if (cfg.HealerSettings.HandleRaidwides && !healsAlone)
         {
             if (isHealer && GroupDamageIncoming(out var multi))
             {
@@ -269,7 +270,7 @@ internal unsafe class AutoRotationController
             }
         }
 
-        if (cfg.HealerSettings.HandleTankbusters)
+        if (cfg.HealerSettings.HandleTankbusters && !healsAlone)
         {
             if (isHealer && TryGetTankBusterTarget(out var tbtarget))
             {
@@ -289,6 +290,8 @@ internal unsafe class AutoRotationController
                            && _autoActions.Any(x => x.Key.Attributes().AutoAction?.IsHeal == true && x.Key.Attributes().AutoAction?.IsAoE != true))
                           || aoeheal)
                          && isHealer;
+        if (healsAlone)
+            needsHeal = OwnRotation.IsNeeded;
 
         if (needsHeal && TimeToHeal is null)
             TimeToHeal = DateTime.Now;
@@ -330,6 +333,9 @@ internal unsafe class AutoRotationController
         if (OwnRotation.Support() is var (support, friend) && Press(support, friend))
             return;
 
+        if (healsAlone && Player.Object?.IsCasting() is not true && Heal())
+            return;
+
         // SGE Kardia logic
         if (Player.Job is Job.SGE && cfg.HealerSettings.ManageKardia)
             UpdateKardiaTarget();
@@ -341,7 +347,24 @@ internal unsafe class AutoRotationController
             LockedST = false;
         }
 
-        ProcessAutoActions(ref _, canHeal, false);
+        ProcessAutoActions(ref _, canHeal && !healsAlone, false);
+    }
+
+    /// <summary>Whom our own rotation wants to heal. False if there is time for an attack.</summary>
+    private static bool Heal()
+    {
+        if (OwnRotation.Heal() is not var (skill, patient))
+            return false;
+        var isAbility = OriginalHook(skill).ActionAttackType() is ActionAttackType.Ability;
+        if (!OnlySuggests && (isAbility ? AnimationLock : RemainingGCD) > cfg.QueueWindow)
+            return false;
+        if (!OnlySuggests && TimeMoving.TotalMilliseconds > 0 && ActionManager.GetAdjustedCastTime(ActionType.Action, OriginalHook(skill)) > 0 && !(cfg.OrbwalkerIntegration && OrbwalkerIPC.CanOrbwalk))
+            return false;
+        var target = patient.GetObject();
+        WouldLikeToGroundTarget = ActionSheet.TryGetValue(OriginalHook(skill), out var sheet) && sheet.TargetArea;
+        var isDone = Press(skill.Retarget(target), patient);
+        WouldLikeToGroundTarget = false;
+        return isDone;
     }
 
     public static IEnumerable<uint> TankbusterActions =
@@ -926,6 +949,13 @@ internal unsafe class AutoRotationController
                 OverrideTarget = target ?? OverrideTarget;
                 uint outAct = OriginalHook(InvokeCombo(preset, attributes, ref gameAct, OverrideTarget));
                 if (outAct is All.Cease) return true;
+                if (OwnRotation.Other is { } other)
+                {
+                    target = other;
+                    OverrideTarget = other;
+                    targetId = other.GameObjectId;
+                }
+
                 if (!ActionReady(outAct))
                     return false;
 
@@ -942,7 +972,7 @@ internal unsafe class AutoRotationController
                 if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking && !OnlySuggests)
                     return false;
 
-                if (cfg.DPSSettings.DPSAlwaysHardTarget && !OnlySuggests)
+                if (cfg.DPSSettings.DPSAlwaysHardTarget && !OnlySuggests && OwnRotation.Other is null)
                     Fight.Select(OverrideTarget);
 
                 var canUseSelf = s && sheet.CanTargetSelf;
@@ -999,6 +1029,8 @@ internal unsafe class AutoRotationController
 
             OverrideTarget = target ?? OverrideTarget;
             var outAct = OriginalHook(InvokeCombo(preset, attributes, ref gameAct, target));
+            if (outAct is All.Cease)
+                return true;
             if (attributes.AutoAction!.IsHeal is false && OwnRotation.Other is { } other)
             {
                 target = other;

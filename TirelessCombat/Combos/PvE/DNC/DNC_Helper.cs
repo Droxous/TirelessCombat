@@ -215,7 +215,7 @@ internal partial class DNC
         }
     }
 
-    private static bool CurrentPartnerNonOptimal =>
+    internal static bool CurrentPartnerNonOptimal =>
         DesiredDancePartner is not null &&
         (
             // Have no partner and one is theoretically available

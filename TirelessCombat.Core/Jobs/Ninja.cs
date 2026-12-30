@@ -24,11 +24,13 @@ public sealed partial class Ninja : IRotation
     /// <summary>From level 94 on the hits for one enemy are so strong that three aren't enough.</summary>
     public int GroupFrom(IBattle b) => b.Knows(DeathBlossom) ? b.Level >= 94 ? 4 : 3 : int.MaxValue;
 
+    /// <summary>Any other skill would spoil the hand signs.</summary>
+    public bool IsBusy(IBattle b) => SignsOf(b) != 0 || b.Mine(HasTenChiJin) > 0;
+
     public Choice Next(IBattle b, Aimed aimed)
     {
         var turn = NextTurn(b, aimed);
-        // Any other skill would spoil the hand signs.
-        if (SignsOf(b) != 0 || b.Mine(HasTenChiJin) > 0)
+        if (this.IsBusy(b))
             return turn;
         var ability = Between(b);
         return ability.IsNone ? turn : ability;
@@ -277,7 +279,7 @@ public sealed partial class Ninja : IRotation
     public Choice Defend(IBattle b, Threat threat)
     {
         // It would spoil the hand signs.
-        if (SignsOf(b) != 0 || b.Mine(HasTenChiJin) > 0 || !b.Fits() || !b.IsReady(ShadeShift))
+        if (this.IsBusy(b) || !b.Fits() || !b.IsReady(ShadeShift))
             return Choice.None;
         if (threat.HitForAllIn < 5 || threat.BigHitIn < 5 || threat.Health < 0.5f && threat.Loss > 0)
             return new(ShadeShift, "Takes something off the next hits");
