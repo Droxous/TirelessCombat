@@ -1,4 +1,6 @@
+using TirelessCombat.Control;
 using TirelessCombat.Core;
+using TirelessCombat.Core.Jobs;
 using WrathCombo.Extensions;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 
@@ -24,6 +26,12 @@ internal partial class SAM
         if (TryReportOpenerPositionalHint(Opener(), TryReportSAMActionPositional))
             return;
 
+        if (OwnRotation.IsPlaying)
+        {
+            ReportOwnHints();
+            return;
+        }
+
         if (LocalPlayer.HasStatus(Buffs.MeikyoShisui))
         {
             ReportSAMMeikyoHints(useGekko, useKasha);
@@ -48,6 +56,25 @@ internal partial class SAM
                 ReportSAMFinisherPath(useGekko, useKasha, 3);
                 break;
         }
+    }
+
+    /// <summary>The own rotation goes other ways after Hakaze.</summary>
+    private static void ReportOwnHints()
+    {
+        var next = OwnRotation.Current!.NextTurn(OwnRotation.Battle, Aimed.Single).Skill;
+        // Until the last hit of the combo.
+        var (hit, turns) = next switch
+        {
+            Gekko or Kasha => (next, 1),
+            Jinpu => (Gekko, 2),
+            Shifu => (Kasha, 2),
+            Hakaze or Gyofu => (Samurai.WayOf(OwnRotation.Battle) switch { Jinpu => Gekko, Shifu => Kasha, _ => 0u }, 3),
+            _ => (0u, 0),
+        };
+        if (hit == 0 || !ActionLearned(hit))
+            ClearUpcomingPositional();
+        else
+            ReportUpcomingPositional(hit == Gekko ? PositionalDirection.Rear : PositionalDirection.Flank, hit, turns);
     }
 
     private static void ReportSAMMeikyoHints(bool useGekko, bool useKasha)

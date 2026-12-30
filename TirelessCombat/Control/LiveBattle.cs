@@ -1,3 +1,4 @@
+using Dalamud.Game.ClientState.JobGauge.Enums;
 using Dalamud.Game.ClientState.JobGauge.Types;
 using Dalamud.Game.ClientState.Objects.Types;
 using ECommons.DalamudServices;
@@ -7,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TirelessCombat.Core.Jobs;
 using WrathCombo.AutoRotation;
+using WrathCombo.Combos.PvE;
 using WrathCombo.Data;
 using WrathCombo.Extensions;
 using WrathCombo.Services;
@@ -80,6 +82,63 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
         Gauge.Darkside => GetJobGauge<DRKGauge>().DarksideTimeRemaining / 1000f,
         Gauge.DarkArts => GetJobGauge<DRKGauge>().HasDarkArts ? 1 : 0,
         Gauge.Cartridges => GetJobGauge<GNBGauge>().Ammo,
+        Gauge.Lilies => GetJobGauge<WHMGauge>().Lily,
+        Gauge.BloodLilies => GetJobGauge<WHMGauge>().BloodLily,
+        Gauge.NextLily => Math.Max(0, 20 - GetJobGauge<WHMGauge>().LilyTimer / 1000f),
+        Gauge.Addersgall => GetJobGauge<SGEGauge>().Addersgall,
+        Gauge.NextAddersgall => Math.Max(0, 20 - GetJobGauge<SGEGauge>().AddersgallTimer / 1000f),
+        Gauge.Addersting => GetJobGauge<SGEGauge>().Addersting,
+        Gauge.Flow => GetJobGauge<SCHGauge>().Aetherflow,
+        Gauge.Faerie => HasPetPresent() ? 1 : 0,
+        Gauge.FaeriePower => GetJobGauge<SCHGauge>().FairyGauge,
+        Gauge.Seraph => GetJobGauge<SCHGauge>().SeraphTimer / 1000f,
+        Gauge.Soul => GetJobGauge<RPRGauge>().Soul,
+        Gauge.Shroud => GetJobGauge<RPRGauge>().Shroud,
+        Gauge.Lemure => GetJobGauge<RPRGauge>().LemureShroud,
+        Gauge.Void => GetJobGauge<RPRGauge>().VoidShroud,
+        Gauge.Coils => GetJobGauge<VPRGauge>().RattlingCoilStacks,
+        Gauge.Offerings => GetJobGauge<VPRGauge>().SerpentOffering,
+        Gauge.Tribute => GetJobGauge<VPRGauge>().AnguineTribute,
+        Gauge.DoubleBlade => (int)GetJobGauge<VPRGauge>().DreadCombo,
+        Gauge.WhiteMana => GetJobGauge<RDMGauge>().WhiteMana,
+        Gauge.BlackMana => GetJobGauge<RDMGauge>().BlackMana,
+        Gauge.ManaStacks => GetJobGauge<RDMGauge>().ManaStacks,
+        Gauge.Element => GetJobGauge<BLMGauge>() is { InUmbralIce: true } x ? -x.UmbralIceStacks : GetJobGauge<BLMGauge>().AstralFireStacks,
+        Gauge.Hearts => GetJobGauge<BLMGauge>().UmbralHearts,
+        Gauge.Souls => GetJobGauge<BLMGauge>().AstralSoulStacks,
+        Gauge.Polyglot => GetJobGauge<BLMGauge>().PolyglotStacks,
+        Gauge.NextPolyglot => GetJobGauge<BLMGauge>().EnochianTimer / 1000f,
+        Gauge.Paradox => GetJobGauge<BLMGauge>().IsParadoxActive ? 1 : 0,
+        Gauge.Helper => SMN.NeedToSummon ? 0 : 1,
+        Gauge.Trance => GetJobGauge<SMNGauge>() is { AttunementTimerRemaining: 0 } x ? x.SummonTimerRemaining / 1000f : 0,
+        Gauge.Aetherflow => GetJobGauge<SMNGauge>().AetherflowStacks,
+        Gauge.Attunement => GetJobGauge<SMNGauge>().AttunementCount,
+        Gauge.Ruby => GetJobGauge<SMNGauge>().IsIfritReady ? 1 : 0,
+        Gauge.Topaz => GetJobGauge<SMNGauge>().IsTitanReady ? 1 : 0,
+        Gauge.Emerald => GetJobGauge<SMNGauge>().IsGarudaReady ? 1 : 0,
+        Gauge.Palette => GetJobGauge<PCTGauge>().PalleteGauge,
+        Gauge.Paint => GetJobGauge<PCTGauge>().Paint,
+        Gauge.Creature => GetJobGauge<PCTGauge>().CreatureMotifDrawn ? 1 : 0,
+        Gauge.Weapon => GetJobGauge<PCTGauge>().WeaponMotifDrawn ? 1 : 0,
+        Gauge.Landscape => GetJobGauge<PCTGauge>().LandscapeMotifDrawn ? 1 : 0,
+        Gauge.Portrait => GetJobGauge<PCTGauge>() is { MooglePortraitReady: true } or { MadeenPortraitReady: true } ? 1 : 0,
+        Gauge.Chakra => GetJobGauge<MNKGauge>().Chakra,
+        Gauge.LunarNadi => GetJobGauge<MNKGauge>().Nadi.HasFlag(Nadi.Lunar) ? 1 : 0,
+        Gauge.SolarNadi => GetJobGauge<MNKGauge>().Nadi.HasFlag(Nadi.Solar) ? 1 : 0,
+        Gauge.OpoOpoFury => GetJobGauge<MNKGauge>().OpoOpoFury,
+        Gauge.RaptorFury => GetJobGauge<MNKGauge>().RaptorFury,
+        Gauge.CoeurlFury => GetJobGauge<MNKGauge>().CoeurlFury,
+        Gauge.OpoOpoChakra => GetJobGauge<MNKGauge>().BeastChakra.Count(x => x == BeastChakra.OpoOpo),
+        Gauge.RaptorChakra => GetJobGauge<MNKGauge>().BeastChakra.Count(x => x == BeastChakra.Raptor),
+        Gauge.CoeurlChakra => GetJobGauge<MNKGauge>().BeastChakra.Count(x => x == BeastChakra.Coeurl),
+        Gauge.Blitz => GetJobGauge<MNKGauge>().BlitzTimeRemaining / 1000f,
+        Gauge.Kenki => GetJobGauge<SAMGauge>().Kenki,
+        Gauge.Meditation => GetJobGauge<SAMGauge>().MeditationStacks,
+        Gauge.Setsu => GetJobGauge<SAMGauge>().HasSetsu ? 1 : 0,
+        Gauge.Getsu => GetJobGauge<SAMGauge>().HasGetsu ? 1 : 0,
+        Gauge.Ka => GetJobGauge<SAMGauge>().HasKa ? 1 : 0,
+        Gauge.Ninki => GetJobGauge<NINGauge>().Ninki,
+        Gauge.Kazematoi => GetJobGauge<NINGauge>().Kazematoi,
         _ => 0,
     };
 

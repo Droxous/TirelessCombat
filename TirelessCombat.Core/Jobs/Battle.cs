@@ -33,6 +33,174 @@ public enum Gauge
 
     /// <summary>Gunbreaker: cartridges, 0 to 6.</summary>
     Cartridges,
+
+    /// <summary>White Mage: lilies, 0 to 3.</summary>
+    Lilies,
+
+    /// <summary>White Mage: how far the blood lily is, 0 to 3.</summary>
+    BloodLilies,
+
+    /// <summary>White Mage: seconds until the next lily.</summary>
+    NextLily,
+
+    /// <summary>Sage: Addersgall, 0 to 3.</summary>
+    Addersgall,
+
+    /// <summary>Sage: seconds until the next Addersgall.</summary>
+    NextAddersgall,
+
+    /// <summary>Sage: Addersting, 0 to 3.</summary>
+    Addersting,
+
+    /// <summary>Scholar: Aetherflow, 0 to 3.</summary>
+    Flow,
+
+    /// <summary>Scholar: 1 if the faerie or Seraph is there.</summary>
+    Faerie,
+
+    /// <summary>Scholar: Faerie Gauge, 0 to 100.</summary>
+    FaeriePower,
+
+    /// <summary>Scholar: seconds until Seraph leaves.</summary>
+    Seraph,
+    /// <summary>Reaper: Soul Gauge, 0 to 100.</summary>
+    Soul,
+
+    /// <summary>Reaper: Shroud Gauge, 0 to 100.</summary>
+    Shroud,
+
+    /// <summary>Reaper: Lemure Shroud, 0 to 5. What is left of the avatar.</summary>
+    Lemure,
+
+    /// <summary>Reaper: Void Shroud, 0 to 5.</summary>
+    Void,
+
+    /// <summary>Viper: Rattling Coils, 0 to 3.</summary>
+    Coils,
+
+    /// <summary>Viper: Serpent Offerings, 0 to 100.</summary>
+    Offerings,
+
+    /// <summary>Viper: Anguine Tribute, 0 to 5. How many hits are left after Reawaken.</summary>
+    Tribute,
+
+    /// <summary>Viper: the last hit with the double blade. 1 Vicewinder, 2 and 3 the coils of Hunter and Swiftskin, 4 Vicepit, 5 and 6 their dens. 0 if there is nothing to go on with.</summary>
+    DoubleBlade,
+
+    /// <summary>Red Mage: white mana, 0 to 100.</summary>
+    WhiteMana,
+
+    /// <summary>Red Mage: black mana, 0 to 100.</summary>
+    BlackMana,
+
+    /// <summary>Red Mage: Mana Stacks, 0 to 3. Hits with the enchanted blade.</summary>
+    ManaStacks,
+    /// <summary>Black Mage: stacks of Astral Fire, 1 to 3, or of Umbral Ice, -1 to -3. 0 if there is neither.</summary>
+    Element,
+
+    /// <summary>Black Mage: Umbral Hearts, 0 to 3.</summary>
+    Hearts,
+
+    /// <summary>Black Mage: Astral Soul, 0 to 6.</summary>
+    Souls,
+
+    /// <summary>Black Mage: Polyglot, 0 to 3.</summary>
+    Polyglot,
+
+    /// <summary>Black Mage: seconds until the next Polyglot.</summary>
+    NextPolyglot,
+
+    /// <summary>Black Mage: 1 if Paradox can be used.</summary>
+    Paradox,
+
+    /// <summary>Summoner: 1 if Carbuncle or somebody in its place is there.</summary>
+    Helper,
+
+    /// <summary>Summoner: seconds that Aethercharge, Bahamut or Phoenix are left.</summary>
+    Trance,
+
+    /// <summary>Summoner: Aetherflow, 0 to 2.</summary>
+    Aetherflow,
+
+    /// <summary>Summoner: how many spells of the last gem are left, 0 to 4.</summary>
+    Attunement,
+
+    /// <summary>Summoner: 1 if Ruby or Ifrit can be summoned.</summary>
+    Ruby,
+
+    /// <summary>Summoner: 1 if Topaz or Titan can be summoned.</summary>
+    Topaz,
+
+    /// <summary>Summoner: 1 if Emerald or Garuda can be summoned.</summary>
+    Emerald,
+
+    /// <summary>Pictomancer: the palette, 0 to 100.</summary>
+    Palette,
+
+    /// <summary>Pictomancer: drops of paint, 0 to 5.</summary>
+    Paint,
+
+    /// <summary>Pictomancer: 1 if a creature is painted.</summary>
+    Creature,
+
+    /// <summary>Pictomancer: 1 if a weapon is painted.</summary>
+    Weapon,
+
+    /// <summary>Pictomancer: 1 if a landscape is painted.</summary>
+    Landscape,
+
+    /// <summary>Pictomancer: 1 if the portrait of Moogle or Madeen is ready.</summary>
+    Portrait,
+    /// <summary>Monk: chakra, 0 to 5, up to 10 under Brotherhood.</summary>
+    Chakra,
+
+    /// <summary>Monk: 1 if the Lunar Nadi is open.</summary>
+    LunarNadi,
+
+    /// <summary>Monk: 1 if the Solar Nadi is open.</summary>
+    SolarNadi,
+
+    /// <summary>Monk: how many of the next opo-opo hits are stronger.</summary>
+    OpoOpoFury,
+
+    /// <summary>Monk: how many of the next raptor hits are stronger.</summary>
+    RaptorFury,
+
+    /// <summary>Monk: how many of the next coeurl hits are stronger.</summary>
+    CoeurlFury,
+
+    /// <summary>Monk: Opo-opo Chakra from Perfect Balance, 0 to 3.</summary>
+    OpoOpoChakra,
+
+    /// <summary>Monk: Raptor Chakra from Perfect Balance, 0 to 3.</summary>
+    RaptorChakra,
+
+    /// <summary>Monk: Coeurl Chakra from Perfect Balance, 0 to 3.</summary>
+    CoeurlChakra,
+
+    /// <summary>Monk: seconds until the chakra from Perfect Balance are gone.</summary>
+    Blitz,
+
+    /// <summary>Samurai: Kenki, 0 to 100.</summary>
+    Kenki,
+
+    /// <summary>Samurai: stacks of Meditation, 0 to 3.</summary>
+    Meditation,
+
+    /// <summary>Samurai: 1 if Setsu is there.</summary>
+    Setsu,
+
+    /// <summary>Samurai: 1 if Getsu is there.</summary>
+    Getsu,
+
+    /// <summary>Samurai: 1 if Ka is there.</summary>
+    Ka,
+
+    /// <summary>Ninja: Ninki, 0 to 100.</summary>
+    Ninki,
+
+    /// <summary>Ninja: how many of the next Aeolian Edges are stronger, 0 to 5.</summary>
+    Kazematoi,
 }
 
 /// <summary>
@@ -170,6 +338,18 @@ public static class Rotations
         new DarkKnight(),
         new Gunbreaker(),
         new Dragoon(),
+        new WhiteMage(),
+        new Scholar(),
+        new Sage(),
+        new Reaper(),
+        new Viper(),
+        new RedMage(),
+        new BlackMage(),
+        new Summoner(),
+        new Pictomancer(),
+        new Monk(),
+        new Samurai(),
+        new Ninja(),
     ];
 
     /// <param name="job">The number of a job or class.</param>

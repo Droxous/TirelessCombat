@@ -30,7 +30,7 @@ internal static class SkillCheck
             return null;
         return new SkillFact(id, skill.Name.ExtractText(), skill.ClassJobLevel, KindOf(skill), skill.Recast100ms / 10f,
             // -1 is the reach of the weapon: 3 yalms for all jobs that stand next to the enemy.
-            skill.Range < 0 ? 3 : skill.Range, skill.EffectRange, skill.CastType switch { 2 => SkillShape.Circle, 4 => SkillShape.Line, _ => SkillShape.One }, skill.Cast100ms / 10f);
+            skill.Range < 0 ? 3 : skill.Range, skill.EffectRange, skill.CastType switch { 2 or 5 or 7 => SkillShape.Circle, 4 or 12 => SkillShape.Line, 3 or 13 => SkillShape.Cone, _ => SkillShape.One }, skill.Cast100ms / 10f);
     }
 
     private static SkillKind KindOf(GameSkill skill) => skill.ActionCategory.RowId switch

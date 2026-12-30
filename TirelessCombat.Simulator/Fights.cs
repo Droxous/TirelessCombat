@@ -10,6 +10,9 @@ namespace TirelessCombat.Simulator;
 /// <param name="Walks">Every 15 seconds the character has to walk for three of them, but stays close enough to hit.</param>
 public sealed record Fight(string Name, int Enemies, double Seconds, int Waves = 1, double Friends = 0, bool Walks = false)
 {
+    /// <summary>Wrath Combo plays some jobs differently against a boss.</summary>
+    public bool IsBoss => this.Enemies == 1 && this.Seconds >= 120;
+
     public static readonly Fight[] All =
     [
         new("Weak enemies, one by one", 1, 12, 5),
@@ -67,7 +70,7 @@ public static class Arena
                 return known;
         }
 
-        var w = new World(RulesOf(job), level);
+        var w = new World(RulesOf(job), level) { IsBoss = true };
         Play(w, new OldPlayer(job), [[1e9]], 0, false, 120);
         var strength = w.Damage / 120;
         lock (Strengths)
@@ -78,13 +81,13 @@ public static class Arena
     /// <summary>One fight, to look at every single skill.</summary>
     public static (World World, double Time) Watch(Played job, int level, Fight fight, SimPlayer player, Action<World>? prepare = null)
     {
-        var w = new World(RulesOf(job), level);
+        var w = new World(RulesOf(job), level) { IsBoss = fight.IsBoss };
         prepare?.Invoke(w);
         return (w, Play(w, player, Waves(fight, Strength(job, level), 0), fight.Friends * Strength(job, level), fight.Enemies > 1, 3000, fight.Walks));
     }
 
     /// <summary>The health of all enemies. To hit them all at once is worth less for each.</summary>
-    private static double[][] Waves(Fight fight, double strength, int luck)
+    public static double[][] Waves(Fight fight, double strength, int luck)
     {
         var random = new Random(luck);
         var each = fight.Seconds * strength * (1 + fight.Friends) / fight.Enemies * (1 + 0.35 * (fight.Enemies - 1));
@@ -96,7 +99,7 @@ public static class Arena
         var strength = Strength(job, level);
         var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck =>
         {
-            var w = new World(RulesOf(job), level, luck);
+            var w = new World(RulesOf(job), level, luck) { IsBoss = fight.IsBoss };
             prepare?.Invoke(w);
             var waves = Waves(fight, strength, luck);
             var time = Play(w, player(), waves, fight.Friends * strength, fight.Enemies > 1, 3000, fight.Walks);

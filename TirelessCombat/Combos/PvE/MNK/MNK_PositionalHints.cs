@@ -1,5 +1,7 @@
 using Dalamud.Game.ClientState.JobGauge.Enums;
+using TirelessCombat.Control;
 using TirelessCombat.Core;
+using TirelessCombat.Core.Jobs;
 using WrathCombo.Extensions;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 
@@ -29,7 +31,7 @@ internal partial class MNK
 
         if (LocalPlayer.HasStatus(Buffs.PerfectBalance))
         {
-            if (!SolarNadi && LunarNadi && Gauge.BeastChakra[0] is BeastChakra.None)
+            if (IsCoeurlNext())
                 ReportCoeurlPositional(1);
             else
                 ClearUpcomingPositional();
@@ -52,6 +54,10 @@ internal partial class MNK
         else
             ReportCoeurlPositional(gcdsUntil);
     }
+
+    private static bool IsCoeurlNext() =>
+        OwnRotation.IsPlaying ? OwnRotation.Current!.SideOf(OwnRotation.Current.NextTurn(OwnRotation.Battle, Aimed.Single).Skill) != 0 :
+        !SolarNadi && LunarNadi && Gauge.BeastChakra[0] is BeastChakra.None;
 
     private static void ReportCoeurlPositional(int gcdsUntil)
     {

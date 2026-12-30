@@ -26,6 +26,37 @@ if (args is ["log", ..])
     return;
 }
 
+if (args is ["heal", "log", ..])
+{
+    // heal log <job> <level> <number of the trouble> <own|old>
+    var (w, care) = Clinic.Play(Enum.Parse<Played>(args[2], true), int.Parse(args[3]), Trouble.All[int.Parse(args[4])], args[5] == "own", 0);
+    foreach (var ((at, skill), health) in w.Log.Zip(w.HealthLog))
+        Console.WriteLine($"{at,7:0.00} {health,4:0%} {(w.Fact(skill)!.Kind == TirelessCombat.Core.Jobs.SkillKind.Ability ? "    " : "")}{w.Fact(skill)!.Name}");
+    Console.WriteLine($"{care.Power:0.0} potency in a second, {care.Deaths} deaths, lowest {care.Lowest:0%}, mana {care.Mana:0}");
+    return;
+}
+
+if (args is ["heal", ..])
+{
+    // Whether everybody survives, and what is left for attacks: heal [job] [levels]
+    foreach (var job in Clinic.Healers.Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.WriteLine($"\n### {job}\n");
+        Console.WriteLine("| Level | Fight | Old: deaths | Ours: deaths | Old: lowest | Ours: lowest | Old: mana | Ours: mana | Own damage |");
+        Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|---:|");
+        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : [15, 30, 45, 53, 60, 74, 82, 92, 100])
+        {
+            foreach (var trouble in Trouble.All.Where(x => x.Members == 4 || level >= 50))
+            {
+                var (old, own) = (Clinic.Run(job, level, trouble, false), Clinic.Run(job, level, trouble, true));
+                Console.WriteLine($"| {level} | {trouble.Name} | {old.Deaths} | {own.Deaths} | {old.Lowest:0%} | {own.Lowest:0%} | {old.Mana:0} | {own.Mana:0} | {(own.Power / old.Power - 1) * 100:+0.0;-0.0;0.0} |");
+            }
+        }
+    }
+
+    return;
+}
+
 if (args is ["tank", ..])
 {
     // How much health a pull costs, and whether the tank survives it: tank [job] [levels]

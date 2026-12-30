@@ -1,3 +1,4 @@
+using TirelessCombat.Control;
 using TirelessCombat.Core;
 using WrathCombo.Extensions;
 using static WrathCombo.Combos.PvE.RPR.Config;
@@ -41,7 +42,7 @@ internal partial class RPR
                 break;
 
             // Simple / Advanced Rear First → Gallows; Advanced Flank First → Gibbet
-            case (false, false) when IsEnabled(Preset.RPR_ST_AdvancedMode) && RPR_Positional == 1:
+            case (false, false) when !OwnRotation.IsPlaying && IsEnabled(Preset.RPR_ST_AdvancedMode) && RPR_Positional == 1:
                 ReportUpcomingPositional(PositionalDirection.Flank, OriginalHook(Gibbet), 1);
                 break;
 

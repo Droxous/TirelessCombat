@@ -1,4 +1,6 @@
+using TirelessCombat.Control;
 using TirelessCombat.Core;
+using TirelessCombat.Core.Jobs;
 using WrathCombo.Extensions;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 
@@ -30,6 +32,13 @@ internal partial class VPR
 
         switch (ComboAction)
         {
+            // Whoever has just hit with one of them can only go on to its side.
+            case HuntersSting or SwiftskinsSting when OwnRotation.IsPlaying && ActionLearned(HindstingStrike):
+                if (!TryReportVicewinderCoilPositionalHints(vicewinderBuffPrio))
+                    ReportUpcomingPositional(ComboAction == SwiftskinsSting ? PositionalDirection.Rear : PositionalDirection.Flank,
+                        ComboAction == SwiftskinsSting ? UpcomingHindFinisher() : UpcomingFlankFinisher(), 1);
+                return;
+
             case HuntersSting or SwiftskinsSting:
                 if (!TryReportVPRStingFinisher(1))
                     ClearUpcomingPositional();
@@ -78,6 +87,16 @@ internal partial class VPR
 
     private static void ReportVPRFinisherPath(int gcdsUntil)
     {
+        if (OwnRotation.IsPlaying && ActionLearned(HindstingStrike))
+        {
+            // Swiftskin's Sting leads to the rear, Hunter's Sting to the flank.
+            if (Viper.WantsSwiftSting(OwnRotation.Battle))
+                ReportUpcomingPositional(PositionalDirection.Rear, UpcomingHindFinisher(), gcdsUntil);
+            else
+                ReportUpcomingPositional(PositionalDirection.Flank, UpcomingFlankFinisher(), gcdsUntil);
+            return;
+        }
+
         if (ActionLearned(SwiftskinsSting) &&
             (HasHindVenom || IsMissingSwiftscaled || IsMissingBasicComboVenom))
         {
@@ -99,6 +118,16 @@ internal partial class VPR
     {
         if (!ActionLearned(Vicewinder) || LocalPlayer.HasStatus(Buffs.Reawakened))
             return false;
+
+        if (OwnRotation.IsPlaying)
+        {
+            bool isStarted = UsedVicewinder || UsedHuntersCoil || UsedSwiftskinsCoil;
+            if (!isStarted && !Viper.WantsVicewinder(OwnRotation.Battle))
+                return false;
+            uint next = UsedHuntersCoil || !UsedSwiftskinsCoil && Viper.WantsSwiftskin(OwnRotation.Battle) ? SwiftskinsCoil : HuntersCoil;
+            ReportVicewinderCoil(next, isStarted ? 1 : 2);
+            return true;
+        }
 
         bool vicewinderInRotation = !IsEnabled(Preset.VPR_ST_AdvancedMode) ||
                                     IsEnabled(Preset.VPR_ST_Vicewinder);

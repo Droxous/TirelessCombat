@@ -97,5 +97,5 @@ public sealed class LifeWatch
         return this.Usual * (1 - trust) + seen * trust;
     }
 
-    private static float Divide(double health, double power) => power <= 0 ? float.PositiveInfinity : (float)(health / power);
+    private static float Divide(double health, double power) => power > 0 ? (float)(health / power) : float.PositiveInfinity;
 }

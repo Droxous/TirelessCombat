@@ -1,4 +1,6 @@
+using TirelessCombat.Control;
 using TirelessCombat.Core;
+using TirelessCombat.Core.Jobs;
 using static WrathCombo.Combos.PvE.NIN.Config;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 
@@ -26,6 +28,12 @@ internal partial class NIN
         if (TryReportOpenerPositionalHint(Opener(), TryReportNINActionPositional))
             return;
 
+        if (OwnRotation.IsPlaying)
+        {
+            ReportOwnHints();
+            return;
+        }
+
         switch (ComboAction)
         {
             case GustSlash:
@@ -43,6 +51,22 @@ internal partial class NIN
                     ClearUpcomingPositional();
                 break;
         }
+    }
+
+    /// <summary>The own rotation has its own way to choose the last hit, and puts other skills in between.</summary>
+    private static void ReportOwnHints()
+    {
+        var hit = Ninja.LastHit(OwnRotation.Battle);
+        if (!ActionLearned(hit))
+        {
+            ClearUpcomingPositional();
+            return;
+        }
+
+        var turns = ComboAction switch { GustSlash => 1, SpinningEdge => 2, _ => 3 };
+        if (OwnRotation.Current!.NextTurn(OwnRotation.Battle, Aimed.Single).Skill is not (SpinningEdge or GustSlash or AeolianEdge or ArmorCrush))
+            turns++;
+        ReportUpcomingPositional(hit == ArmorCrush ? PositionalDirection.Flank : PositionalDirection.Rear, hit, turns);
     }
 
     private static void ReportNINFinisherHint(int gcdsUntil)

@@ -51,7 +51,11 @@ public class RotationTest
             var player = (OwnPlayer)Arena.Own(job);
             var (world, time) = Arena.Watch(job, level, fight, player);
             Assert.True(time < 3000, $"{fight.Name} never ends");
-            Assert.True(world.Idle < time * 0.03 + 1, $"{fight.Name}: idle for {world.Idle:0.0} of {time:0} s");
+            // An ability after a long cast delays the next spell. That can be worth it, but not all the time.
+            Assert.True(world.Late < time * 0.07, $"{fight.Name}: abilities delayed it for {world.Late:0.0} of {time:0} s");
+            // Without Lucid Dreaming nobody has enough mana for a long fight.
+            var limit = level < 14 ? Math.Max(time * 0.03 + 1, Arena.Watch(job, level, fight, new OldPlayer(job)).World.Idle) : time * 0.03 + 1;
+            Assert.True(world.Idle - world.Late < limit, $"{fight.Name}: idle for {world.Idle - world.Late:0.0} of {time:0} s");
             Assert.Empty(player.Refused);
         }
     }

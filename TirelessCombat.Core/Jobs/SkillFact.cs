@@ -12,6 +12,7 @@ public enum SkillShape
     One,
     Circle,
     Line,
+    Cone,
 }
 
 /// <summary>What the rotations take for granted about a skill. The plugin compares it with the game after every patch.</summary>

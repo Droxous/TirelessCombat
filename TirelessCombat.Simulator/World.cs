@@ -35,7 +35,15 @@ public sealed class Friend(Job job)
     /// <summary>When the own effects on this one end.</summary>
     public readonly Dictionary<uint, double> Effects = [];
 
+    /// <summary>What comes back every three seconds, as a part of all health, and until when.</summary>
+    public readonly Dictionary<uint, (double Part, double End)> Growing = [];
+
+    /// <summary>What barriers still take, as a part of all health, and until when.</summary>
+    public readonly Dictionary<uint, (double Part, double End)> Shields = [];
+
     public bool IsAlive => this.Health > 0;
+
+    public bool IsTank => job is Job.PLD or Job.WAR or Job.DRK or Job.GNB;
 }
 
 /// <summary>The clock, the character and the enemies. It knows the rules of the game that are the same for all jobs.</summary>
@@ -94,6 +102,9 @@ public sealed class World
     /// <summary>Which of the last weaponskills were pressed later than possible.</summary>
     public double Idle;
 
+    /// <summary>The part of it in which an ability still held the character. That was a choice, not standing around.</summary>
+    public double Late;
+
     /// <summary>Of the character, 0 to 1.</summary>
     public double HealthShare = 1;
 
@@ -117,7 +128,16 @@ public sealed class World
     /// <summary>An effect on the character comes or goes.</summary>
     public Action<uint, bool>? Changed;
 
-    private (uint Skill, Dummy? Target)? casting;
+    /// <summary>What grows and protects on the character itself.</summary>
+    public readonly Friend Me;
+
+    /// <summary>What happens to the group. It is asked with every step.</summary>
+    public Action? Story;
+
+    /// <summary>Who gets the skill that is applied now. Null is the character.</summary>
+    public Friend? Patient;
+
+    private (uint Skill, Dummy? Target, Friend? Patient)? casting;
     private double nextAuto;
     private double nextTick = 3;
 
@@ -126,6 +146,7 @@ public sealed class World
         this.Luck = new Random(1000 + luck);
         this.Rules = rules;
         this.Level = level;
+        this.Me = new Friend(rules.Job);
         this.learned = [.. rules.Facts.Where(x => x.Level <= level).Select(x => x.Id)];
         rules.Start(this);
     }
@@ -193,6 +214,8 @@ public sealed class World
 
     public void TakeOne(uint effect)
     {
+        if (!this.Has(effect))
+            return;
         if (--this.stacks[effect] <= 0)
             this.Take(effect);
     }
@@ -239,22 +262,24 @@ public sealed class World
     }
 
     /// <summary>What the rotation wants. True if the game would have done it.</summary>
-    public bool Use(uint skill, Dummy? target)
+    /// <param name="isForAlly">Not at an enemy. Without a <paramref name="patient"/> it is for the character itself.</param>
+    public bool Use(uint skill, Dummy? target, Friend? patient = null, bool isForAlly = false)
     {
         if (skill == 0 || !this.Knows(skill) || this.Fact(skill) is not { } fact || this.Now < this.LockEnd || this.Now < this.CastEnd)
             return false;
         if (this.Rules.Now(this, skill) != skill || !this.Rules.IsAllowed(this, skill) || this.Mana < this.ManaFor(skill))
             return false;
-        if (fact.Range > 0 && (target is not { IsAlive: true } || target.Distance > fact.Range))
+        if (!isForAlly && fact.Range > 0 && (target is not { IsAlive: true } || target.Distance > fact.Range))
             return false;
 
         if (fact.Kind == SkillKind.Ability)
         {
-            if (this.Charges(skill) < 1)
+            if (this.Charges(skill) < 1 || this.TurnLeft > 0 && this.Rules.TakesTurn(skill))
                 return false;
             this.StartRecast(skill);
             this.Woven.Add(skill);
             this.LockEnd = this.Now + this.Rules.LockOf(skill) + Delay;
+            this.Patient = patient;
             this.Apply(skill, target);
             return true;
         }
@@ -265,7 +290,13 @@ public sealed class World
         if (cast > 0 && this.IsMoving)
             return false;
         if (this.InFight)
-            this.Idle += Math.Max(0, this.Now - Math.Max(this.TurnEnd, this.FightStart));
+        {
+            var ready = Math.Max(this.TurnEnd, this.FightStart);
+            this.Idle += Math.Max(0, this.Now - ready);
+            if (this.Woven.Count > 0)
+                this.Late += Math.Clamp(this.Now - ready, 0, Math.Max(0, this.LockEnd - ready));
+        }
+
         if (this.InFight)
             this.Turns++;
         this.Woven.Clear();
@@ -276,11 +307,12 @@ public sealed class World
         if (cast > 0)
         {
             this.CastEnd = this.Now + cast;
-            this.casting = (skill, target);
+            this.casting = (skill, target, patient);
         }
         else
         {
             this.LockEnd = this.Now + this.Rules.LockOf(skill) + Delay;
+            this.Patient = patient;
             this.Apply(skill, target);
         }
 
@@ -326,6 +358,7 @@ public sealed class World
         {
             this.casting = null;
             this.LockEnd = this.Now + 0.1;
+            this.Patient = cast.Patient;
             this.Apply(cast.Skill, cast.Target);
         }
 
@@ -341,6 +374,8 @@ public sealed class World
         {
             this.nextTick += 3;
             this.Mana = Math.Min(10000, this.Mana + 200);
+            this.Grow();
+            this.Mana = Math.Min(10000, this.Mana + this.Rules.ManaBack(this));
             foreach (var enemy in this.Alive.ToArray())
             {
                 foreach (var (effect, potency) in enemy.Burning)
@@ -351,6 +386,7 @@ public sealed class World
             }
         }
 
+        this.Story?.Invoke();
         this.Suffer();
         if (this.InFight && this.Target is { IsAlive: true } target && target.Distance <= this.Rules.AutoRange)
         {
@@ -399,6 +435,99 @@ public sealed class World
 
     public void Heal(double part) => this.HealthShare = Math.Min(1, this.HealthShare + part);
 
+    /// <summary>Everybody who can be healed. Null is the character.</summary>
+    public IEnumerable<Friend?> Everybody => [null, .. this.Friends];
+
+    private Friend BodyOf(Friend? who) => who ?? this.Me;
+
+    public double HealthOf(Friend? who) => who?.Health ?? this.HealthShare;
+
+    /// <summary>The part of all health that 100 potency bring back.</summary>
+    public double CureStrength(Friend? who) => Core.Jobs.Healing.UsualStrength(this.Level) * (who is { IsTank: true } ? Core.Jobs.Healing.TankShare : 1);
+
+    public double ShieldOf(Friend? who) => this.BodyOf(who).Shields.Values.Where(x => x.End > this.Now).Sum(x => x.Part);
+
+    public double LeftOn(Friend? who, uint effect) => who is null ? this.Left(effect) : Math.Max(0, who.Effects.GetValueOrDefault(effect) - this.Now);
+
+    /// <summary>Gives an effect to somebody of the group.</summary>
+    public void Bless(Friend? who, uint effect, double length)
+    {
+        if (who is null)
+            this.Give(effect, length);
+        else
+            who.Effects[effect] = this.Now + length;
+    }
+
+    public void Cure(Friend? who, double potency) => this.Restore(who, potency / 100 * this.CureStrength(who) * this.Rules.CureBonus(this, who));
+
+    /// <param name="part">Of all health.</param>
+    public void Restore(Friend? who, double part)
+    {
+        if (who is null)
+            this.Heal(part);
+        else
+            who.Health = Math.Min(1, who.Health + part);
+    }
+
+    public void Regrow(Friend? who, uint effect, double potency, double length)
+    {
+        this.Bless(who, effect, length);
+        this.BodyOf(who).Growing[effect] = (potency / 100 * this.CureStrength(who) * this.Rules.CureBonus(this, who), this.Now + length + 0.1);
+    }
+
+    /// <param name="factor">Barriers aren't always made stronger by what makes healing stronger.</param>
+    public void Shield(Friend? who, uint effect, double potency, double length, double factor = 1)
+    {
+        this.Bless(who, effect, length);
+        this.BodyOf(who).Shields[effect] = (potency / 100 * this.CureStrength(who) * factor, this.Now + length);
+    }
+
+    private void Grow()
+    {
+        foreach (var who in this.Everybody)
+        {
+            foreach (var x in this.BodyOf(who).Growing.Values.Where(x => x.End >= this.Now))
+                this.Restore(who, x.Part);
+        }
+    }
+
+    /// <summary>Somebody of the group is hit.</summary>
+    /// <param name="part">Of all health, before what the character does against it.</param>
+    public void Wound(Friend? who, double part)
+    {
+        part *= this.Rules.Warded(this, who);
+        var body = this.BodyOf(who);
+        foreach (var (effect, shield) in body.Shields.Where(x => x.Value.End > this.Now).ToArray())
+        {
+            var held = Math.Min(shield.Part, part);
+            part -= held;
+            if (shield.Part - held > 1e-9)
+            {
+                body.Shields[effect] = (shield.Part - held, shield.End);
+                continue;
+            }
+
+            body.Shields.Remove(effect);
+            this.Bless(who, effect, 0);
+            this.Rules.OnShieldGone(this, who, effect);
+        }
+
+        this.Suffered += part;
+        var left = this.HealthOf(who) - part;
+        this.LowestHealth = Math.Min(this.LowestHealth, Math.Max(0, left));
+        if (left <= 0)
+        {
+            this.Deaths++;
+            left = 1;
+        }
+
+        if (who is null)
+            this.HealthShare = left;
+        else
+            who.Health = left;
+        this.Rules.OnWound(this, who);
+    }
+
     /// <summary>The character loses health.</summary>
     /// <param name="part">Of all health, before the own defence.</param>
     public void Take(double part)
@@ -437,7 +566,7 @@ public sealed class World
         this.Used[skill] = this.Now;
         this.UsedOn[skill] = target;
         this.Log.Add((this.Now, skill));
-        this.HealthLog.Add(this.HealthShare);
+        this.HealthLog.Add(this.Friends.Select(x => x.Health).Append(this.HealthShare).Min());
         this.Mana -= this.ManaFor(skill);
         this.Rules.Apply(this, skill, target);
     }
@@ -500,9 +629,15 @@ public abstract class JobRules(SkillFact[] facts)
 
     public virtual int ManaFor(World w, uint skill) => 0;
 
+    /// <summary>Every three seconds.</summary>
+    public virtual int ManaBack(World w) => w.Has(Role.HasLucidDreaming) ? 750 : 200;
+
     public virtual double CastOf(World w, uint skill) => this.byId[skill].Cast;
 
     public virtual double LockOf(uint skill) => 0.6;
+
+    /// <summary>The game calls it an ability, but it waits for the next turn like a weaponskill.</summary>
+    public virtual bool TakesTurn(uint skill) => false;
 
     public abstract double Buffs(World w);
 
@@ -534,6 +669,20 @@ public abstract class JobRules(SkillFact[] facts)
     public double Certain(World w) => CriticalStrength(w.Level) * 1.25 / (1 + (CriticalRate(w.Level) + this.CriticalBonus(w)) * (CriticalStrength(w.Level) - 1));
 
     public virtual double Weakened(World w, Dummy enemy) => 1;
+
+    /// <summary>More than 1 if healing is stronger at the moment.</summary>
+    public virtual double CureBonus(World w, Friend? who) => 1;
+
+    /// <summary>Which part of a hit gets through to somebody of the group.</summary>
+    public virtual double Warded(World w, Friend? who) => 1;
+
+    public virtual void OnWound(World w, Friend? who)
+    {
+    }
+
+    public virtual void OnShieldGone(World w, Friend? who, uint effect)
+    {
+    }
 
     public virtual bool Slows(World w) => false;
 
