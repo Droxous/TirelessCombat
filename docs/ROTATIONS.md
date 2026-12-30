@@ -860,7 +860,7 @@ Skills for allies aren't part of this comparison.
 | 100 | 3 | 5.08 | 4.46 | 65% | 68% | 0 | 0 |
 | 100 | 5 | 7.56 | 8.15 | 66% | 57% | 0 | 0 |
 
-**Where it is worse:** from level 74 on it loses more health in most pulls, up to a third more against a single enemy. The Blackest Night costs mana that would otherwise be damage, so here it is only used when it is needed. Nobody died from that in the simulator. Against 5 enemies at level 45 it is closer than with Wrath Combo: in 200 runs it died twice, Wrath Combo never did. In 0.3.0.0 it was 22 times.
+**Where it is worse:** from level 74 on it loses more health in most pulls, up to a third more against a single enemy. The Blackest Night costs mana that would otherwise be damage, so here it is only used when it is needed. Nobody died from that in the simulator. Against 5 enemies at level 45 it is closer than with Wrath Combo: in 200 runs it died twice, Wrath Combo never did.
 
 ### Gunbreaker
 
