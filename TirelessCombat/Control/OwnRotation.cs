@@ -101,11 +101,11 @@ internal static unsafe class OwnRotation
     /// <summary>What a button of the simple mode does. Null if this isn't ours.</summary>
     public static uint? Play(Preset preset, uint button)
     {
+        Other = null;
         if (!IsPlaying || !Modes.TryGetValue(preset, out var mode) || Rotations.Of((uint)mode.Job) is not { } rotation || rotation != Current)
             return null;
         if (!CustomActionHelper.OneButtonRotationChecker(button, mode.Aimed == Aimed.Single ? CustomActionType.SingleTargetDPS : CustomActionType.AoEDPS, rotation.Buttons(mode.Aimed)))
             return null;
-        Other = null;
         if (ContentSpecificActions.TryGet(ref button, out var special))
             return special;
 

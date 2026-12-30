@@ -4,14 +4,15 @@ A Dalamud plugin for FFXIV that fights for you, or puts a whole rotation on one 
 
 > **New, and not tested in the running game yet.** Everything that touches the game only compiles against the current Dalamud so far. Start at a training dummy.
 
-The choice of enemies and the automatic mode are its own. All tanks and Dragoon have their own rotations, the other jobs still play those of Wrath Combo. What comes next is in the [comparison list](docs/COMPARISON.md).
+The choice of enemies, the automatic mode, the rotations of all 21 regular jobs and the healing are its own. Blue Mage, Beastmaster and the detailed settings of each job still play those of Wrath Combo. What comes next is in the [comparison list](docs/COMPARISON.md).
 
 ## What it does
 
 - **Every combat job**, the base classes and the limited jobs: attacks, heals, shields, defensive skills, interrupts, cleansing and raising.
 - **Automatic**, **one button** for playing by hand, or **only suggestions** in a small window. Against other players there is only the one-button mode.
 - **Works right away.** A job without any chosen skills gets the simple mode the first time it fights.
-- **Own rotations for Paladin, Warrior, Dark Knight, Gunbreaker and Dragoon**, with the classes before them, from level 1 to 100. How they compare with the old ones, and where they are worse, is in the [results](docs/ROTATIONS.md).
+- **Own rotations for all 21 regular jobs** and the classes before them, from level 1 to 100. How they compare with the old ones, and where they are worse, is in the [results](docs/ROTATIONS.md).
+- **Heals by what is coming**, not only by current health: how fast health goes, hits that are announced, and heals already on the way. It gives up attacks only when it has to. This is for when it fights for you. The heal button you press yourself is still the one of Wrath Combo.
 - **Says why** it chose a skill, and warns when a game patch has changed one of the skills.
 - **Defends itself.** Tanks use one strong skill after the other instead of all at once, keep the tank stance on in duties, and protect allies.
 - **Picks enemies by role.** Tanks take enemies off the others, everybody else helps the tank or protects allies, also in story fights. When one enemy dies, the next one follows at once.

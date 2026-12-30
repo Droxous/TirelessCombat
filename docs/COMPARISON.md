@@ -231,7 +231,7 @@ If you want it checked, look at [this page](https://www.thebalanceffxiv.com/jobs
 3. **[Official job guide](https://na.finalfantasyxiv.com/jobguide/battle/)** and the game's own data: level, range and strength of every skill.
 4. **[Final Fantasy XIV wiki](https://ffxiv.consolegameswiki.com/)**: strength below level 100, because the official guide only shows level 100.
 
-So far, only the guides for Dragoon and Paladin were read in full. The others will be read when the job is built.
+What was really read for each job, with its date and patch, is at the end of the [results](ROTATIONS.md).
 
 ### By job
 
@@ -355,7 +355,6 @@ On top of that, my ideas:
 ## 8. Not checked
 
 - Nothing was tried in the game.
-- Guides for 19 regular jobs were found and searched, but not read in full.
 - Icy Veins couldn't be opened.
 - What the maintenance on 30 November 2026 changed.
 - Whether the strengths of low-level skills in the wiki are right. Samples will be compared with the game's data.
