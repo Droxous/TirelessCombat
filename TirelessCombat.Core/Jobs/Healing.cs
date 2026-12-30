@@ -146,9 +146,9 @@ public static class Healing
 
     private static float UseForAll(Remedy x, Ward ward) => ward.Patients.Where(p => p.IsNear).Sum(p => Use(x, p, ward));
 
-    /// <summary>With little mana left the cheap ones are better.</summary>
+    /// <summary>A long fight needs a lot of mana, so the cheap ones are better, and even more so with little left.</summary>
     private static float Score(IBattle b, Remedy x, float use) =>
-        use * x.Worth - b.ManaFor(x.Skill) / 10000f * (b.Mana switch { < 3000 => 1.2f, < 6000 => 0.7f, _ => 0.4f });
+        use * x.Worth - b.ManaFor(x.Skill) / 10000f * (b.Mana switch { < 3000 => 3, < 6000 => 2, _ => 1.5f });
 
     private static Help InDanger(IBattle b, Remedy[] all, Ward ward)
     {

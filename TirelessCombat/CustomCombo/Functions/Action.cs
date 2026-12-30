@@ -218,8 +218,9 @@ internal abstract partial class CustomComboFunctions
     /// <param name="spellId"> The action ID. </param>
     public static bool IsSpellActive(uint spellId) => Service.Configuration.ActiveBLUSpells.Contains(spellId);
 
-    private static bool IsBlueMageSpellbookAction(uint actionId) =>
-        actionId is not BLU.DivineCataract &&
+    internal static bool IsBlueMageSpellbookAction(uint actionId) =>
+        // What another spell turns into isn't in the book.
+        actionId is not (BLU.DivineCataract or TirelessCombat.Core.Jobs.BlueMage.WhiteDeath or TirelessCombat.Core.Jobs.BlueMage.PhantomFlurryEnd) &&
         actionId is (>= 11383 and <= 11431)
             or (>= 18295 and <= 18325)
             or (>= 23264 and <= 23290)

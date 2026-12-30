@@ -26,12 +26,15 @@ public static partial class Arena
 
     public static JobRules RulesOf(Played job) => Entry.All[job].Rules();
 
+    /// <summary>A job that can only be a tank with another set of skills, so it isn't among <see cref="Tanks"/>.</summary>
+    public static IEnumerable<Played> SometimesTanks => Entry.All.Where(x => x.Value.AsTank is not null).Select(x => x.Key);
+
     public static SimPlayer Own(Played job) => new OwnPlayer(Entry.All[job].Own);
 
     public static IEnumerable<Played> Tanks => Entry.All.Where(x => x.Value.Own.Skills.Any(y => y.Id == Role.Rampart)).Select(x => x.Key);
 
     public static Result Defend(Played job, int level, Pull pull, bool isOwn, int tries = Tries) =>
-        Run(job, level, pull.Fight, () => isOwn ? Own(job) : new OldPlayer(job), w => (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing), tries);
+        Run(job, level, pull.Fight, () => isOwn ? Own(job) : new OldPlayer(job, true), w => (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing), tries, Entry.All[job].AsTank?.Rules);
 
     /// <summary>Our rotation in a fight of five minutes, with or without knowing what the boss will do.</summary>
     public static Result Plan(Played job, int level, Phase phase, bool isTold) => Run(job, level, new Fight(phase.Name, 1, 300, 1, 3), () => Own(job), w =>
@@ -58,19 +61,19 @@ public static partial class Arena
     }
 
     /// <summary>One fight, to look at every single skill.</summary>
-    public static (World World, double Time) Watch(Played job, int level, Fight fight, SimPlayer player, Action<World>? prepare = null)
+    public static (World World, double Time) Watch(Played job, int level, Fight fight, SimPlayer player, Action<World>? prepare = null, bool isTank = false)
     {
-        var w = new World(RulesOf(job), level) { IsBoss = fight.IsBoss };
+        var w = new World(isTank && Entry.All[job].AsTank is { } tank ? tank.Rules() : RulesOf(job), level) { IsBoss = fight.IsBoss };
         prepare?.Invoke(w);
         return (w, Play(w, player, Waves(fight, Strength(job, level), 0), fight.Friends * Strength(job, level), fight.Enemies > 1, 3000, fight.Walks));
     }
 
-    public static Result Run(Played job, int level, Fight fight, Func<SimPlayer> player, Action<World>? prepare = null, int tries = Tries)
+    public static Result Run(Played job, int level, Fight fight, Func<SimPlayer> player, Action<World>? prepare = null, int tries = Tries, Func<JobRules>? rules = null)
     {
         var strength = Strength(job, level);
         var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck =>
         {
-            var w = new World(RulesOf(job), level, luck) { IsBoss = fight.IsBoss };
+            var w = new World((rules ?? Entry.All[job].Rules)(), level, luck) { IsBoss = fight.IsBoss };
             prepare?.Invoke(w);
             var waves = Waves(fight, strength, luck);
             var time = Play(w, player(), waves, fight.Friends * strength, fight.Enemies > 1, 3000, fight.Walks);

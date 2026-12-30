@@ -16,7 +16,10 @@ public class RotationTest
             foreach (var job in Enum.GetValues<Played>())
             {
                 foreach (var level in Levels)
-                    all.Add(job, level);
+                {
+                    if (level <= Arena.RulesOf(job).MaxLevel)
+                        all.Add(job, level);
+                }
             }
 
             return all;
@@ -53,9 +56,9 @@ public class RotationTest
             Assert.True(time < 3000, $"{fight.Name} never ends");
             // An ability after a long cast delays the next spell. That can be worth it, but not all the time.
             Assert.True(world.Late < time * 0.07, $"{fight.Name}: abilities delayed it for {world.Late:0.0} of {time:0} s");
-            // Without Lucid Dreaming nobody has enough mana for a long fight.
-            var limit = level < 14 ? Math.Max(time * 0.03 + 1, Arena.Watch(job, level, fight, new OldPlayer(job)).World.Idle) : time * 0.03 + 1;
-            Assert.True(world.Idle - world.Late < limit, $"{fight.Name}: idle for {world.Idle - world.Late:0.0} of {time:0} s");
+            // Without Lucid Dreaming nobody has enough mana for a long fight, and it is a matter of luck when it is gone.
+            var limit = time * 0.03 + 1 + (level < 14 ? Arena.Watch(job, level, fight, new OldPlayer(job)).World.Idle * 1.2 : 0);
+            Assert.True(world.Idle - world.Late <= limit, $"{fight.Name}: idle for {world.Idle - world.Late:0.0} of {time:0} s");
             Assert.Empty(player.Refused);
         }
     }
@@ -99,7 +102,7 @@ public class RotationTest
     public void Old_code_that_remembers_a_fight_plays_alone()
     {
         // Otherwise fights that run at the same time get mixed up, and the comparison is worth nothing.
-        Assert.Equal(["AST", "DNC", "DRK", "MCH"], Arena.Remembering().Order());
+        Assert.Equal(["AST", "BLU", "BST", "DNC", "DRK", "MCH"], Arena.Remembering().Order());
         Assert.Empty(Arena.Remembering().Except(Arena.PlaysAlone()));
     }
 

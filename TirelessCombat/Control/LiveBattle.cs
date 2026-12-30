@@ -28,7 +28,8 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
 
     public bool InFight => InCombat();
 
-    public bool Knows(uint skill) => ActionLearned(skill) && GetActionLevel(skill) <= this.Level;
+    /// <summary>A Blue Mage can only use the spells that are in the active set.</summary>
+    public bool Knows(uint skill) => ActionLearned(skill) && GetActionLevel(skill) <= this.Level && (!IsBlueMageSpellbookAction(skill) || IsSpellActive(skill));
 
     public uint Now(uint skill) => OriginalHook(skill);
 
@@ -37,7 +38,7 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
         var cooldown = GetCooldown(skill);
         var wait = cooldown.HasCharges ? cooldown.RemainingCharges > 0 ? 0 : cooldown.ChargeCooldownRemaining : cooldown.CooldownRemaining;
         // Weaponskills and spells wait for the next turn anyway.
-        return Math.Max(0, skill.ActionAttackType() is ActionWatching.ActionAttackType.Ability ? wait : wait - this.TurnLeft);
+        return Math.Max(0, skill.GoesBetween() ? wait : wait - this.TurnLeft);
     }
 
     public float WaitForAll(uint skill) => Math.Max(0, GetCooldown(skill).CooldownRemaining);
@@ -163,6 +164,19 @@ internal sealed unsafe class LiveBattle(uint first) : IBattle
         Gauge.Esprit => GetJobGauge<DNCGauge>().Esprit,
         Gauge.DanceSteps => GetJobGauge<DNCGauge>().CompletedSteps,
         Gauge.NextStep => GetJobGauge<DNCGauge>().IsDancing ? GetJobGauge<DNCGauge>().NextStep : 0,
+        Gauge.Attackers => Fight.Threat.Attackers,
+        Gauge.Alone => Fight.InDuty && GetPartyMembers().Count <= 1 && ActionReady(BlueMage.BasicInstinct) ? 1 : 0,
+        Gauge.OwnHealth => Fight.Threat.Health,
+        Gauge.PlayerPower => BST.JobGauge.PlayerTP,
+        Gauge.BeastPower => BST.JobGauge.BeastTP,
+        Gauge.MasterInstinct => BST.JobGauge.MasterInstinct,
+        Gauge.PetInstinct => BST.JobGauge.PetInstinct,
+        Gauge.ComboChain => BST.JobGauge.Chain,
+        Gauge.HasBeast => BST.CurrentPetIsBMPet ? 1 : 0,
+        Gauge.Horn => BST.JobGauge.BattleHorn,
+        Gauge.BeastAffinity => BST.TrickType switch { BST.TrickTypes.Volant => 1, BST.TrickTypes.Rampant => 2, BST.TrickTypes.Durant => 3, BST.TrickTypes.Eldritch => 4, _ => 0 },
+        Gauge.DeadlyRelease => BST.CurrentPetReleaseAction == BST.TemperedReleaseActions.Wespe_FinalSting ? 1 : 0,
+        Gauge.Beasts => (GameActions.Instance()->BeastmasterPets[0] != 0 ? 1 : 0) + (GameActions.Instance()->BeastmasterPets[1] != 0 ? 2 : 0) + (GameActions.Instance()->BeastmasterPets[2] != 0 ? 4 : 0),
         _ => 0,
     };
 

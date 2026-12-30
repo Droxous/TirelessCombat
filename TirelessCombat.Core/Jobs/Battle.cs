@@ -248,6 +248,45 @@ public enum Gauge
 
     /// <summary>Dancer: the skill that is the next step of the dance, 0 if there is none.</summary>
     NextStep,
+
+    /// <summary>Blue Mage: how many enemies hit the character.</summary>
+    Attackers,
+
+    /// <summary>Blue Mage: 1 if nobody else is in a duty made for several. Only then Basic Instinct works.</summary>
+    Alone,
+
+    /// <summary>Blue Mage: the own health, 0 to 1.</summary>
+    OwnHealth,
+
+    /// <summary>Beastmaster: the own TP, 0 to 250.</summary>
+    PlayerPower,
+
+    /// <summary>Beastmaster: the TP of the beast, 0 to 250. All beasts share it.</summary>
+    BeastPower,
+
+    /// <summary>Beastmaster: Mastered Instinct, 0 to 3. For Rally.</summary>
+    MasterInstinct,
+
+    /// <summary>Beastmaster: Natural Instinct, 0 to 3. For Rallying Cheer.</summary>
+    PetInstinct,
+
+    /// <summary>Beastmaster: combos in a row.</summary>
+    ComboChain,
+
+    /// <summary>Beastmaster: 1 if a beast is there.</summary>
+    HasBeast,
+
+    /// <summary>Beastmaster: the horn that called the beast, 1 to 3. 0 if there is none.</summary>
+    Horn,
+
+    /// <summary>Beastmaster: the affinity of Trick with the beast that is there. 1 Volant, 2 Rampant, 3 Durant, 4 Eldritch, 0 if there is none.</summary>
+    BeastAffinity,
+
+    /// <summary>Beastmaster: 1 if Tempered Release would cost the beast its life.</summary>
+    DeadlyRelease,
+
+    /// <summary>Beastmaster: the horns that have a beast to call. 1 for the first one, 2 for the second and 4 for the third, all added up.</summary>
+    Beasts,
 }
 
 /// <summary>
@@ -404,6 +443,8 @@ public static class Rotations
         new Bard(),
         new Machinist(),
         new Dancer(),
+        new BlueMage(),
+        new Beastmaster(),
     ];
 
     /// <param name="job">The number of a job or class.</param>

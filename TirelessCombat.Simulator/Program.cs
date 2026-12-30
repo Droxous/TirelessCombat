@@ -4,9 +4,9 @@ using TirelessCombat.Simulator;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-int[] Levels(Played job) => args.Length > 1
-    ? [.. args[1].Split(',').Select(int.Parse)]
-    : [.. Arena.RulesOf(job).Facts.Select(x => x.Level).Concat([1, 10, 50, 53, 60, 70, 80, 90, 94, 100]).Distinct().Order()];
+int[] Levels(Played job) => [.. (args.Length > 1
+    ? args[1].Split(',').Select(int.Parse)
+    : Arena.RulesOf(job).Facts.Select(x => x.Level).Concat([1, 10, 50, 53, 60, 70, 80, 90, 94, 100]).Append(Arena.RulesOf(job).MaxLevel).Distinct().Order()).Where(x => x <= Arena.RulesOf(job).MaxLevel)];
 
 if (args is ["log", ..])
 {
@@ -15,11 +15,11 @@ if (args is ["log", ..])
     var level = int.Parse(args[2]);
     var number = args.Length > 4 ? int.Parse(args[4]) : 1;
     var pull = args is [.., "hard"] ? Pull.All[number] : null;
-    var (w, time) = Arena.Watch(job, level, pull?.Fight ?? Fight.All[number], args[3] == "own" ? Arena.Own(job) : new OldPlayer(job), w =>
+    var (w, time) = Arena.Watch(job, level, pull?.Fight ?? Fight.All[number], args[3] == "own" ? Arena.Own(job) : new OldPlayer(job, pull is not null), w =>
     {
         if (pull is not null)
             (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing);
-    });
+    }, pull is not null);
     foreach (var ((at, skill), health) in w.Log.Zip(w.HealthLog))
         Console.WriteLine($"{at,7:0.00} {(pull is null ? "" : health.ToString("0% "))}{(w.Fact(skill)!.Kind == TirelessCombat.Core.Jobs.SkillKind.Ability ? "    " : "")}{w.Fact(skill)!.Name}");
     Console.WriteLine($"{time:0.0} s, {w.Damage / time:0.0} potency in a second, idle {w.Idle:0.0} s");
@@ -51,12 +51,12 @@ if (args is ["heal", "log", ..])
 if (args is ["heal", ..])
 {
     // Whether everybody survives, and what is left for attacks: heal [job] [levels]
-    foreach (var job in Clinic.Healers.Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
+    foreach (var job in Clinic.Healers.Concat(Clinic.SometimesHealers).Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
     {
         Console.WriteLine($"\n### {job}\n");
         Console.WriteLine("| Level | Fight | Old: deaths | Old, prepared: deaths | Ours: deaths | Old: lowest | Old, prepared: lowest | Ours: lowest | Damage | Damage, prepared |");
         Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|");
-        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : [15, 30, 45, 53, 60, 74, 82, 92, 100])
+        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : new[] { 15, 30, 45, 53, 60, 74, 82, 92, 100 }.Where(x => x <= Arena.RulesOf(job).MaxLevel))
         {
             foreach (var trouble in Trouble.All.Where(x => x.Members == 4 || level >= 50))
             {
@@ -73,12 +73,12 @@ if (args is ["tank", ..])
 {
     // How much health a pull costs, and whether the tank survives it: tank [job] [levels] [how often]
     var tries = args.Length > 3 ? int.Parse(args[3]) : Arena.Tries;
-    foreach (var job in Arena.Tanks.Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
+    foreach (var job in Arena.Tanks.Concat(Arena.SometimesTanks).Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
     {
         Console.WriteLine($"\n### {job}\n");
         Console.WriteLine("| Level | Enemies | Old: lost | Ours: lost | Old: lowest | Ours: lowest | Old: deaths | Ours: deaths |");
         Console.WriteLine("|---|---|---:|---:|---:|---:|---:|---:|");
-        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : [15, 30, 38, 45, 53, 60, 74, 82, 92, 100])
+        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : new[] { 15, 30, 38, 45, 53, 60, 74, 82, 92, 100 }.Where(x => x <= Arena.RulesOf(job).MaxLevel))
         {
             foreach (var pull in Pull.All)
             {

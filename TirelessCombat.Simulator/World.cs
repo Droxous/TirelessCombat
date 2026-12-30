@@ -124,6 +124,9 @@ public sealed class World
     public bool IsBoss;
     public bool HasGroup;
 
+    /// <summary>Nobody else fights, so the enemies attack the character.</summary>
+    public bool IsAlone;
+
     /// <summary>Seconds until a big hit, 0 if none is announced.</summary>
     public double BigHitIn;
 
@@ -158,7 +161,7 @@ public sealed class World
         this.Rules = rules;
         this.Level = level;
         this.Me = new Friend(rules.Job);
-        this.learned = [.. rules.Facts.Where(x => x.Level <= level).Select(x => x.Id)];
+        this.learned = [.. rules.Facts.Where(x => rules.IsLearned(x, level)).Select(x => x.Id)];
         rules.Start(this);
     }
 
@@ -182,11 +185,14 @@ public sealed class World
     /// <summary>Whoever starts to walk loses the spell, unless it is almost done.</summary>
     public void Walk(bool walks)
     {
-        if (walks && !this.IsWalking && this.casting is not null && this.CastEnd - this.Now > 0.5)
+        if (walks && !this.IsWalking && this.casting is { } cast && this.CastEnd - this.Now > 0.5)
         {
             this.casting = null;
             this.CastEnd = this.Now;
-            this.TurnEnd = this.Now;
+            if (this.GoesBetween(this.Fact(cast.Skill)!))
+                this.Shorten(cast.Skill, this.WaitForAll(cast.Skill));
+            else
+                this.TurnEnd = this.Now;
         }
 
         this.IsWalking = walks;
@@ -203,7 +209,10 @@ public sealed class World
     public int ManaFor(uint skill) => this.Rules.ManaFor(this, skill);
 
     /// <summary>Weaponskills and spells may have a recast time of their own, on top of the one they all share.</summary>
-    private static bool HasOwnRecast(SkillFact fact) => fact.Kind == SkillKind.Ability || fact.Recast > 6;
+    private bool HasOwnRecast(SkillFact fact) => fact.Kind == SkillKind.Ability || fact.Recast > 6 || this.Rules.IsFree(fact.Id);
+
+    /// <summary>It fits in between two weaponskills.</summary>
+    private bool GoesBetween(SkillFact fact) => fact.Kind == SkillKind.Ability || this.Rules.IsFree(fact.Id);
 
     public bool Knows(uint skill) => this.learned.Contains(skill);
 
@@ -280,7 +289,7 @@ public sealed class World
         if (fact is null || !HasOwnRecast(fact))
             return this.TurnLeft;
         var own = Math.Max(0, this.WaitForAll(skill) - this.RecastOf(skill) * (this.MaxCharges(skill) - 1));
-        return fact.Kind == SkillKind.Ability ? own : Math.Max(own, this.TurnLeft);
+        return this.GoesBetween(fact) ? own : Math.Max(own, this.TurnLeft);
     }
 
     /// <summary>It is ready again earlier.</summary>
@@ -314,12 +323,22 @@ public sealed class World
         if (!isForAlly && fact.Range > 0 && (target is not { IsAlive: true } || target.Distance > fact.Range))
             return false;
 
-        if (fact.Kind == SkillKind.Ability)
+        if (this.GoesBetween(fact))
         {
             if (this.Charges(skill) < 1 || this.TurnLeft > 0 && this.Rules.TakesTurn(skill))
                 return false;
+            var length = this.Rules.CastOf(this, skill);
+            if (length > 0 && this.IsMoving)
+                return false;
             this.StartRecast(skill);
             this.Woven.Add(skill);
+            if (length > 0)
+            {
+                this.CastEnd = this.Now + length;
+                this.casting = (skill, target, patient);
+                return true;
+            }
+
             this.LockEnd = this.Now + this.Rules.LockOf(skill) + Delay;
             this.Patient = patient;
             this.Apply(skill, target);
@@ -382,6 +401,13 @@ public sealed class World
             this.Hurt(enemy, potency * (1 + JobRules.CriticalRate(this.Level) * (JobRules.CriticalStrength(this.Level) - 1)));
     }
 
+    /// <summary>With a potency that already counts everything that makes the character stronger.</summary>
+    public void Harm(Dummy enemy, double potency)
+    {
+        if (enemy.IsAlive)
+            this.Hurt(enemy, potency);
+    }
+
     public void Burn(uint effect, Dummy? target, double potency, double length)
     {
         if (target is not { IsAlive: true })
@@ -415,7 +441,6 @@ public sealed class World
         if (this.Now >= this.nextTick)
         {
             this.nextTick += 3;
-            this.Mana = Math.Min(10000, this.Mana + 200);
             this.Grow();
             this.Mana = Math.Min(10000, this.Mana + this.Rules.ManaBack(this));
             foreach (var enemy in this.Alive.ToArray())
@@ -460,7 +485,9 @@ public sealed class World
             if (enemy.NextHit > 0)
                 continue;
             enemy.NextHit += 3;
-            this.Take(this.EnemyHit * this.Rules.Weakened(this, enemy));
+            var part = this.EnemyHit * this.Rules.Weakened(this, enemy);
+            this.Take(part);
+            this.Rules.OnStruck(this, enemy, part);
         }
     }
 
@@ -630,8 +657,11 @@ public abstract class JobRules(SkillFact[] facts)
 
     public abstract Job Job { get; }
 
-    /// <summary>Limited jobs end earlier.</summary>
+    /// <summary>Limited jobs end earlier than the others.</summary>
     public virtual int MaxLevel => 100;
+
+    /// <summary>Whether it can be used at this level.</summary>
+    public virtual bool IsLearned(SkillFact skill, int level) => skill.Level <= level;
 
     /// <summary>Between two hits of the weapon.</summary>
     public abstract double AutoDelay { get; }
@@ -682,6 +712,12 @@ public abstract class JobRules(SkillFact[] facts)
 
     public virtual double LockOf(uint skill) => 0.6;
 
+    /// <summary>The game calls it a weaponskill, but it neither waits for the next turn nor takes one, like an ability.</summary>
+    public virtual bool IsFree(uint skill) => false;
+
+    /// <summary>What the game does if the old rotation presses this. Most buttons only work by the name they have at the moment.</summary>
+    public virtual uint Pressed(World w, uint skill) => skill;
+
     /// <summary>The game calls it an ability, but it waits for the next turn like a weaponskill.</summary>
     public virtual bool TakesTurn(uint skill) => false;
 
@@ -708,6 +744,11 @@ public abstract class JobRules(SkillFact[] facts)
     }
 
     public virtual void OnHurt(World w)
+    {
+    }
+
+    /// <param name="part">Of all health, before the own defence.</param>
+    public virtual void OnStruck(World w, Dummy enemy, double part)
     {
     }
 

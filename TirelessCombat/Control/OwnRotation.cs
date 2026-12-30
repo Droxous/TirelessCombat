@@ -53,6 +53,10 @@ internal static unsafe class OwnRotation
         [Preset.SCH_ST_Simple_DPS] = (Job.SCH, Aimed.Single), [Preset.SCH_AoE_Simple_DPS] = (Job.SCH, Aimed.Group),
         [Preset.AST_ST_Simple_DPS] = (Job.AST, Aimed.Single), [Preset.AST_AOE_Simple_DPS] = (Job.AST, Aimed.Group),
         [Preset.SGE_ST_Simple_DPS] = (Job.SGE, Aimed.Single), [Preset.SGE_AoE_Simple_DPS] = (Job.SGE, Aimed.Group),
+        // Wrath Combo has no simple mode for Blue Mage, so these take the place of the only ones there are.
+        [Preset.BLU_ST_DPS] = (Job.BLU, Aimed.Single), [Preset.BLU_AoE_DPS] = (Job.BLU, Aimed.Group),
+        [Preset.BLU_ST_Tank] = (Job.BLU, Aimed.Single), [Preset.BLU_AoE_Tank] = (Job.BLU, Aimed.Group),
+        [Preset.BST_SimpleMode] = (Job.BST, Aimed.Single),
     };
 
     /// <summary>What Wrath Combo heals with, as it comes. Our healers take over from these.</summary>
@@ -60,6 +64,7 @@ internal static unsafe class OwnRotation
     [
         Preset.WHM_SimpleSTHeals, Preset.WHM_Simple_AoEHeals, Preset.SCH_Simple_ST_Heal, Preset.SCH_Simple_AoE_Heal,
         Preset.AST_Simple_ST_Heals, Preset.AST_Simple_AoE_Heals, Preset.SGE_ST_Simple_Heal, Preset.SGE_AoE_Simple_Heal,
+        Preset.BLU_ST_Heal, Preset.BLU_AoE_Heal,
     ];
 
     /// <summary>A card can't be used by its own name, only through the button it lies on.</summary>
@@ -119,7 +124,7 @@ internal static unsafe class OwnRotation
         Other = null;
         if (!IsPlaying || !Modes.TryGetValue(preset, out var mode) || Rotations.Of((uint)mode.Job) is not { } rotation || rotation != Current)
             return null;
-        if (!CustomActionHelper.OneButtonRotationChecker(button, mode.Aimed == Aimed.Single ? CustomActionType.SingleTargetDPS : CustomActionType.AoEDPS, rotation.Buttons(mode.Aimed)))
+        if (!CustomActionHelper.OneButtonRotationChecker(button, mode.Aimed == Aimed.Single ? CustomActionType.SingleTargetDPS : CustomActionType.AoEDPS, ButtonsOf(preset, rotation, mode.Aimed)))
             return null;
         if (ContentSpecificActions.TryGet(ref button, out var special))
             return special;
@@ -127,9 +132,12 @@ internal static unsafe class OwnRotation
         var b = Battle;
         var buttons = CustomActionHelper.CustomActionEnabled(mode.Aimed == Aimed.Single ? CustomActionType.SingleTargetDPS : CustomActionType.AoEDPS)
             ? [mode.Aimed == Aimed.Single ? All.SingleTargetDPS : All.AoEDPS]
-            : rotation.Buttons(mode.Aimed);
+            : ButtonsOf(preset, rotation, mode.Aimed);
         if (rotation.IsBusy(b))
             return Aim(rotation.Next(b, mode.Aimed), buttons);
+        // As in Wrath Combo: a beast that isn't in the collection yet.
+        if (rotation is Beastmaster && BST.TargetIsBstPet(CurrentTarget) && !BST.PetUnlocked(BST.GetPetIdFromModel(CurrentTarget)) && !CurrentTarget!.HasStatus(BST.Debuffs.InterestCaptured) && ActionReady(BST.Capture))
+            return Say(new(BST.Capture, "You don't have this beast yet"));
         // A dancer shares half of it with a partner.
         if (rotation is Dancer && DNC.CurrentPartnerNonOptimal && ActionReady(DNC.ClosedPosition) && (!InCombat() || b.Fits() && b.Mine(DNC.Buffs.ClosedPosition) <= 0))
             return b.Mine(DNC.Buffs.ClosedPosition) > 0
@@ -159,6 +167,17 @@ internal static unsafe class OwnRotation
         return Aim(choice, buttons);
     }
 
+    /// <summary>The spells of a Blue Mage are also used by hand, so only the button of the mode that is on becomes the rotation.</summary>
+    private static uint[] ButtonsOf(Preset preset, IRotation rotation, Aimed aimed) => preset switch
+    {
+        // Not everybody has learned the button that Wrath Combo wants.
+        Preset.BLU_ST_DPS => IsSpellActive(BLU.SonicBoom) ? [BLU.SonicBoom] : [BLU.SonicBoom, BlueMage.WaterCannon],
+        Preset.BLU_AoE_DPS => IsSpellActive(BLU.Electrogenesis) ? [BLU.Electrogenesis] : [BLU.Electrogenesis, BlueMage.Plaincracker, BlueMage.BombToss],
+        Preset.BLU_ST_Tank => [BLU.GoblinPunch],
+        Preset.BLU_AoE_Tank => [BLU.RightRound],
+        _ => rotation.Buttons(aimed),
+    };
+
     /// <summary>Some skills don't go to the enemy.</summary>
     private static uint Aim(Choice choice, uint[] buttons)
     {
@@ -181,7 +200,7 @@ internal static unsafe class OwnRotation
     }
 
     /// <summary>Our own rotation decides who is healed. Only where the simple modes for it are on, and not if the player wants to choose.</summary>
-    public static bool Heals => IsPlaying && Current is IHealer && AutoRotationController.cfg.HealerRotationMode != HealerRotationMode.Manual
+    public static bool Heals => IsPlaying && Current is IHealer && (Current is not BlueMage || BLU.HasHealerMimicry) && AutoRotationController.cfg.HealerRotationMode != HealerRotationMode.Manual
         && Presets.GetJobAutorots.Keys.Any(HealModes.Contains);
 
     /// <summary>Nobody has time for anything else.</summary>
@@ -254,9 +273,13 @@ internal static unsafe class OwnRotation
     /// <summary>What all jobs of a kind can do besides fighting.</summary>
     private static Choice ForRole(IRotation rotation, IBattle b)
     {
+        const string stops = "Stops what it is casting";
+        // This one is a spell, so it waits for the next turn.
+        if (rotation is BlueMage && b.TurnLeft < 0.5f && ActionReady(BLU.FlyingSardine) && CanInterruptEnemy() && InActionRange(BLU.FlyingSardine))
+            return new(BLU.FlyingSardine, stops);
         if (!b.Fits())
             return Choice.None;
-        const string stops = "Stops what it is casting", low = "Your health is low", big = "A big hit is coming";
+        const string low = "Your health is low", big = "A big hit is coming";
         var hitIsComing = Fight.Threat.HitForAllIn < 5 || Fight.Threat.BigHitIn < 5;
         switch ((Job)rotation.Numbers.Job)
         {
@@ -282,7 +305,7 @@ internal static unsafe class OwnRotation
                 if (RoleActions.Physical.CanSecondWind(40))
                     return new(RoleActions.Physical.SecondWind, low);
                 break;
-            case Job.BLM or Job.SMN or Job.RDM or Job.PCT:
+            case Job.BLM or Job.SMN or Job.RDM or Job.PCT or Job.BLU:
                 if (hitIsComing && RoleActions.Caster.CanAddle() && InActionRange(RoleActions.Caster.Addle))
                     return new(RoleActions.Caster.Addle, big);
                 break;

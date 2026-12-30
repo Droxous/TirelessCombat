@@ -3117,4 +3117,18 @@ namespace WrathCombo.Combos.PvE
             public static readonly UserBoolArray SGE_Mit_AoE_Options = new();
         }
     }
+
+    internal partial class BLU
+    {
+        internal static class Config
+        {
+            public static readonly UserInt BLU_DoTHP = new((int)(2));
+            public static readonly UserInt BLU_DoTTime = new((int)(3));
+            public static readonly UserInt BLU_Balance_Content = new((int)(1));
+            public static readonly UserInt BLU_SelectedOpener = new((int)(0));
+            public static readonly UserBool BLU_Opener_PrepullBlock = new(true);
+            public static readonly UserBool BLU_ManualJKick = new(false);
+            public static readonly UserBoolArray BLU_PrimalCombo_Spells = new([true, true, true, true, true]);
+        }
+    }
 }

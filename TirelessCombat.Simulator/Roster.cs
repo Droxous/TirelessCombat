@@ -29,5 +29,7 @@ public static class Roster
         [typeof(Bard)] = () => new BardRules(),
         [typeof(Machinist)] = () => new MachinistRules(),
         [typeof(Dancer)] = () => new DancerRules(),
+        [typeof(BlueMage)] = () => new BlueMageRules(),
+        [typeof(Beastmaster)] = () => new BeastmasterRules(),
     };
 }

@@ -357,7 +357,7 @@ internal unsafe class AutoRotationController
     {
         if (OwnRotation.Heal() is not var (skill, patient))
             return false;
-        var isAbility = OriginalHook(skill).ActionAttackType() is ActionAttackType.Ability;
+        var isAbility = OriginalHook(skill).GoesBetween();
         if (!OnlySuggests && (isAbility ? AnimationLock : RemainingGCD) > cfg.QueueWindow)
             return false;
         if (!OnlySuggests && TimeMoving.TotalMilliseconds > 0 && ActionManager.GetAdjustedCastTime(ActionType.Action, OriginalHook(skill)) > 0 && !(cfg.OrbwalkerIntegration && OrbwalkerIPC.CanOrbwalk))
@@ -906,7 +906,7 @@ internal unsafe class AutoRotationController
                 if (!ActionReady(outAct))
                     return false;
 
-                var canQueue = outAct.ActionAttackType() is { } type && (OnlySuggests || type is ActionAttackType.Ability || type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow);
+                var canQueue = OnlySuggests || outAct.GoesBetween() || RemainingGCD <= cfg.QueueWindow;
                 if (!canQueue)
                     return false;
 
@@ -961,7 +961,7 @@ internal unsafe class AutoRotationController
                 if (!ActionReady(outAct))
                     return false;
 
-                var canQueue = outAct.ActionAttackType() is { } type && (OnlySuggests || (type is ActionAttackType.Ability && AnimationLock <= cfg.QueueWindow) || (type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow));
+                var canQueue = (OnlySuggests || (outAct.GoesBetween() ? AnimationLock : RemainingGCD) <= cfg.QueueWindow);
                 if (!canQueue || ShouldHold(outAct, targetId))
                     return false;
 
@@ -1072,7 +1072,7 @@ internal unsafe class AutoRotationController
             var acRangeCheck = ActionManager.GetActionInRangeOrLoS(outAct, player.GameObject(), target is null ? player.GameObject() : target.GameObject());
             var inRange = acRangeCheck is 0 or 565 || canUseSelf;
 
-            var canUse = (canUseSelf || canUseTarget || areaTargeted) && outAct.ActionAttackType() is { } type && (OnlySuggests || (type is ActionAttackType.Ability && AnimationLock <= cfg.QueueWindow) || (type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow));
+            var canUse = (canUseSelf || canUseTarget || areaTargeted) && (OnlySuggests || (outAct.GoesBetween() ? AnimationLock : RemainingGCD) <= cfg.QueueWindow);
             var isHeal = attributes.AutoAction!.IsHeal;
 
             // Whom to attack is selected in one place for all skills.

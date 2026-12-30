@@ -105,6 +105,7 @@ public static partial class Arena
         // Whoever fights a tank hits it. Some of its skills count on that, for example a barrier that has to break.
         if (w.EnemyHit <= 0 && w.Fact(Role.Rampart) is not null)
             (w.EnemyHit, w.Healing) = waves[0].Length == 1 ? (0.15, 0.1) : (0.07, 0.15);
+        w.IsAlone = friends <= 0 && !w.HasGroup;
         player.Start(w);
         // Nobody is there yet.
         for (var t = 0.0; t < Before; t += World.Step)

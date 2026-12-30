@@ -48,6 +48,7 @@ namespace Dalamud.Game.ClientState.Conditions
     {
         BetweenAreas,
         Unconscious,
+        BoundByDuty,
     }
 }
 
@@ -78,6 +79,9 @@ namespace Dalamud.Game.ClientState.Objects.Types
         public ulong GameObjectId => enemy is not null ? 1000 + (ulong)Seam.World.Enemies.IndexOf(enemy) : friend is not null ? 10 + (ulong)Seam.World.Friends.IndexOf(friend) : 1;
 
         public bool IsTargetable => true;
+
+        /// <summary>Whoever is in front of the enemies here is attacked by them.</summary>
+        public ulong TargetObjectId => 1;
 
         public bool IsDead => enemy is { IsAlive: false } || friend is { IsAlive: false };
 
@@ -238,7 +242,7 @@ namespace ECommons.Throttlers
 
 namespace ECommons.DalamudServices
 {
-    internal static class Svc
+    internal static partial class Svc
     {
         public static class ClientState
         {
@@ -444,13 +448,17 @@ namespace WrathCombo.CustomComboNS
         public virtual List<int> AllowUpgradeSteps { get; set; } = [];
         public virtual bool AllowReopener { get; set; }
         public virtual bool HasCooldowns() => false;
+
+        /// <summary>Only Blue Mage has no simple mode, so its opener belongs to what is played here.</summary>
+        private static bool IsPlayed => Seam.World.Rules.Job == Job.BLU;
+
         public static WrathOpener? CurrentOpener => null;
-        public bool LevelChecked => false;
+        public bool LevelChecked => IsPlayed && Seam.World.Level >= this.MinOpenerLevel && Seam.World.Level <= this.MaxOpenerLevel;
         public int OpenerStep => 0;
         public uint CurrentOpenerAction => 0;
         public Combos.PvE.Enums.OpenerState CurrentState => default;
 
-        public bool FullOpener(ref uint skill) => false;
+        public bool FullOpener(ref uint skill) => IsPlayed && OldOpener.Play(this, ref skill);
 
         private sealed class NoOpener : WrathOpener;
     }
@@ -813,11 +821,17 @@ namespace WrathCombo.CustomComboNS.Functions
         public static TimeSpan TimeMoving => W.IsMoving ? TimeSpan.FromSeconds(1) : TimeSpan.Zero;
 
         /// <summary>After installing nothing else is on.</summary>
-        public static bool IsEnabled(Preset preset) => preset.ToString().Contains("Simple");
+        public static bool IsEnabled(Preset preset) => preset.ToString().Contains("Simple") || OldOpener.IsOn(preset);
 
         public static bool IsNotEnabled(Preset preset) => !IsEnabled(preset);
 
         public static bool ActionLearned(uint skill) => W.Knows(skill);
+
+        /// <summary>Learned and in the active set of a Blue Mage.</summary>
+        public static bool IsSpellActive(uint skill) => W.Knows(skill);
+
+        /// <summary>Never alone in a duty for several.</summary>
+        public static bool HasCondition(global::Dalamud.Game.ClientState.Conditions.ConditionFlag flag) => false;
 
         public static bool LevelChecked(uint skill) => W.Knows(skill);
 

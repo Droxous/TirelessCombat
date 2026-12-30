@@ -18,6 +18,14 @@ internal static class UIntExtensions
 
     internal static ActionAttackType ActionAttackType(this uint value) => (ActionAttackType)(ActionSheet.TryGetValue(value, out var actSheet) ? actSheet.ActionCategory.RowId : 0);
 
+    /// <summary>The recast time that weaponskills and spells share.</summary>
+    private const byte SharedRecast = 58;
+
+    /// <summary>It fits in between two turns. Besides abilities these are a few weaponskills and spells that only have a recast time of their own, for example the axes of a Beastmaster.</summary>
+    internal static bool GoesBetween(this uint value) =>
+        ActionSheet.TryGetValue(value, out var x) && ((ActionAttackType)x.ActionCategory.RowId is Data.ActionWatching.ActionAttackType.Ability
+        || x.ClassJobLevel > 0 && x.CooldownGroup is not (0 or SharedRecast) && x.AdditionalCooldownGroup != SharedRecast && (ActionAttackType)x.ActionCategory.RowId is Data.ActionWatching.ActionAttackType.Weaponskill or Data.ActionWatching.ActionAttackType.Spell);
+
     internal static float ActionRange(this uint value) =>
         ActionManager.GetActionRange(value);
 

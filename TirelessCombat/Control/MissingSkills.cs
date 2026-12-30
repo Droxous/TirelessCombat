@@ -1,4 +1,5 @@
 using ECommons.DalamudServices;
+using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using Lumina.Excel.Sheets;
@@ -36,7 +37,8 @@ internal static class MissingSkills
 
     private static MissingSkill[] Find(int level) =>
     [
-        .. (OwnRotation.Current?.Skills ?? [])
+        // Spells of a Blue Mage are learned from enemies, not from quests.
+        .. (Player.Job is Job.BLU ? [] : OwnRotation.Current?.Skills ?? [])
             .Select(x => ActionWatching.ActionSheet.GetValueOrDefault(x.Id))
             // Without a link it comes on its own with the level, or with another skill.
             .Where(x => x.RowId != 0 && x.UnlockLink.RowId != 0 && x.ClassJobLevel > 0 && x.ClassJobLevel <= level && !CustomComboFunctions.IsActionUnlocked(x.RowId))

@@ -34,7 +34,10 @@ public static class Clinic
 {
     public const int Tries = 16;
 
-    public static IEnumerable<Played> Healers => Entry.All.Where(x => x.Value.Own is IHealer).Select(x => x.Key);
+    public static IEnumerable<Played> Healers => Entry.All.Where(x => x.Value is { Own: IHealer, AsHealer: null }).Select(x => x.Key);
+
+    /// <summary>A job that can only heal with another set of skills, so it isn't among <see cref="Healers"/>.</summary>
+    public static IEnumerable<Played> SometimesHealers => Entry.All.Where(x => x.Value.AsHealer is not null).Select(x => x.Key);
 
     public static Care Run(Played job, int level, Trouble trouble, bool isOwn, int tries = Tries, bool prepares = false)
     {
@@ -44,7 +47,7 @@ public static class Clinic
 
     public static (World World, Care Care) Play(Played job, int level, Trouble trouble, bool isOwn, int luck, bool prepares = false)
     {
-        var w = new World(Arena.RulesOf(job), level, luck) { IsBoss = trouble.Fight.Enemies == 1, HasGroup = true };
+        var w = new World(Entry.All[job].AsHealer?.Invoke() ?? Arena.RulesOf(job), level, luck) { IsBoss = trouble.Fight.Enemies == 1, HasGroup = true };
         Job[] others = [Job.PLD, Job.DRG, Job.BRD, Job.WAR, Job.WHM, Job.SAM, Job.BLM];
         w.Friends.AddRange(others.Take(trouble.Members - 1).Select(x => new Friend(x)));
         var random = new Random(500 + luck);
@@ -272,6 +275,8 @@ public sealed class OldHealer(Played job, bool prepares) : SimPlayer
         (Job.AST, false) => AST.Benefic,
         (Job.AST, true) => AST.Helios,
         (Job.SGE, false) => SGE.Diagnosis,
+        (Job.BLU, false) => BLU.PomCure,
+        (Job.BLU, true) => BLU.WhiteWind,
         _ => SGE.Prognosis,
     };
 

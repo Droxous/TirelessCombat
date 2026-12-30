@@ -267,6 +267,7 @@ public static class GaugeLimits
         [nameof(Bard)] = [(Gauge.SoulVoice, _ => 100)],
         [nameof(Machinist)] = [(Gauge.Heat, _ => 100), (Gauge.Battery, _ => 100)],
         [nameof(Dancer)] = [(Gauge.Feathers, _ => 4), (Gauge.Esprit, _ => 100)],
+        [nameof(Beastmaster)] = [(Gauge.PlayerPower, _ => 250), (Gauge.BeastPower, _ => 250)],
     };
 
     /// <summary>The parts of the gauge that are full now.</summary>
@@ -284,6 +285,8 @@ public static class GaugeLimits
         Gauge.Shroud => "Shroud Gauge",
         Gauge.Coils => "Rattling Coils",
         Gauge.Offerings => "Serpent Offerings",
+        Gauge.PlayerPower => "your TP",
+        Gauge.BeastPower => "TP of your beast",
         _ => gauge.ToString(),
     };
 }

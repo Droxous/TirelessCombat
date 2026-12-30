@@ -171,7 +171,7 @@ If you want it checked, look at [this page](https://www.thebalanceffxiv.com/jobs
 | Variant dungeons | W, R, B | **Take** |
 | Deep dungeons | W potions; R; B most | **Take** from W and B |
 | Eureka | R potions; B unfinished | Later |
-| Blue Mage | W six roles; R; B unfinished | **Take** from W. It uses only the spells you have |
+| Blue Mage | W six roles; R; B unfinished | **Better**: one rotation for damage, tank and healer that works with any set of spells. It uses only the spells you have |
 | Beastmaster | all thin | **Better**: from the start, up to level 50. There is no fixed guide yet |
 | Fixes for certain quests | W | **Take** |
 | Story fights as somebody else | B, BR | **Tireless Boss does it**. Tireless Combat stays off then |

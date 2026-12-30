@@ -221,7 +221,8 @@ internal static unsafe class Fight
     {
         var me = Player.Object!;
         var role = RoleOf(Player.Job, me);
-        var reach = role is FightRole.Tank or FightRole.Melee ? 3f + Service.Configuration.MeleeOffset : 25f;
+        // Many spells of a Blue Mage only reach what is close, but some reach far if nobody can walk there.
+        var reach = role is FightRole.Tank or FightRole.Melee ? 3f + Service.Configuration.MeleeOffset : Player.Job is Job.BLU && settings.WalksToEnemies && Walker.CanWalk ? 5f : 25f;
         var party = GetPartyMembers().Select(x => x.BattleChara).OfType<IBattleChara>().Where(x => x.GameObjectId != me.GameObjectId).ToArray();
         var tank = party.FirstOrDefault(x => !x.IsDead && x.GetRole() == CombatRole.Tank);
         var friends = party.Select(x => x.GameObjectId).ToHashSet();
@@ -449,6 +450,7 @@ internal static unsafe class Fight
     {
         CombatRole.Tank => FightRole.Tank,
         CombatRole.Healer => FightRole.Healer,
+        _ when job is Job.BLU => BLU.HasTankMimicry ? FightRole.Tank : BLU.HasHealerMimicry ? FightRole.Healer : FightRole.Ranged,
         _ => job is Job.PGL or Job.MNK or Job.LNC or Job.DRG or Job.ROG or Job.NIN or Job.SAM or Job.RPR or Job.VPR or Job.BST ? FightRole.Melee : FightRole.Ranged,
     };
 
@@ -482,7 +484,8 @@ internal static unsafe class Fight
             Reach = Rules.Reach,
             InSight = target is null || IsInLineOfSight(target),
             IsMoving = IsMoving(),
-            IsCasting = Player.Object!.IsCasting,
+            // A channel ends with the first step too.
+            IsCasting = Player.Object!.IsCasting || Player.Job is Job.BLU && OwnRotation.IsPlaying && OwnRotation.Current!.IsBusy(OwnRotation.Battle),
             BossPluginMoves = bossMoves,
             HasBossPlugin = Guard.Boss == Partnership.Agreed,
             OthersWalk = othersWalk,

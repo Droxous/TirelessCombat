@@ -5,7 +5,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path('TirelessCombat/Combos')
-JOBS = 'WAR DRK GNB PLD MNK DRG NIN SAM RPR VPR BRD MCH DNC BLM SMN RDM PCT WHM SCH AST SGE'.split()
+JOBS = 'WAR DRK GNB PLD MNK DRG NIN SAM RPR VPR BRD MCH DNC BLM SMN RDM PCT WHM SCH AST SGE BLU'.split()
 
 
 def read(path):
