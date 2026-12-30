@@ -82,6 +82,7 @@ public sealed class OwnPlayer(IRotation rotation) : SimPlayer
 {
     private readonly HealthWatch health = new();
     private SimBattle battle = null!;
+    private IBattle seen = null!;
     private double looked;
 
     /// <summary>Skills that were chosen although they can't be used, not even with the next turn.</summary>
@@ -90,6 +91,7 @@ public sealed class OwnPlayer(IRotation rotation) : SimPlayer
     public override void Start(World w)
     {
         this.battle = new SimBattle(w);
+        this.seen = w.Outlook is { } next ? new PlannedBattle(this.battle, rotation, next) : this.battle;
         this.looked = 0;
     }
 
@@ -117,7 +119,7 @@ public sealed class OwnPlayer(IRotation rotation) : SimPlayer
         }
 
         var count = w.Alive.Count(x => x.Distance <= 5);
-        var choice = rotation.Next(this.battle, count >= rotation.GroupFrom(this.battle) ? Aimed.Group : Aimed.Single);
+        var choice = rotation.Next(this.seen, count >= rotation.GroupFrom(this.seen) ? Aimed.Group : Aimed.Single);
         var target = choice.Spreads != 0 ? this.battle.Spread(choice.Skill, choice.Spreads) ?? w.Target : w.Target;
         // A weaponskill may be chosen early. An ability has to work at once.
         if (!w.Use(choice.Skill, target) && w.InFight && target is not null && w.Now >= w.LockEnd && w.Now >= w.CastEnd && (w.TurnLeft <= 0 || w.Fact(choice.Skill) is { Kind: SkillKind.Ability } && !w.Rules.TakesTurn(choice.Skill))

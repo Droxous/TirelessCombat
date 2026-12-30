@@ -43,11 +43,53 @@ public class AutoRotationConfig
     /// <summary>How much health enemies lose in a second, learned from fights. The key is made of job, level and group.</summary>
     public Dictionary<uint, double> UsualPower = [];
 
+    /// <summary>The burst waits when the enemy is about to go away or to become weak, or when the group bursts soon.</summary>
+    public bool PlansFights = true;
+
+    /// <summary>Keeps in mind how hard enemies hit, how long they live, and how the group does.</summary>
+    public bool Learns = true;
+
+    /// <summary>Earlier heals and more defence.</summary>
+    public CareMode Care;
+
+    /// <summary>While fighting it doesn't gather more enemies than the group can survive.</summary>
+    public bool ChecksPulls = true;
+
+    /// <summary>Provoke and Shirk when another tank has to take over. Off at first, because other players may have agreed on something else.</summary>
+    public bool SwapsTanks;
+
+    /// <summary>A short report in the chat after a fight in which something could be better.</summary>
+    public bool TellsReport;
+
+    public bool EatsFood;
+
+    /// <summary>The meal, 0 if none was chosen.</summary>
+    public uint Food;
+
+    /// <summary>Potions that bring back health.</summary>
+    public bool UsesPotions;
+
+    /// <summary>Potions that make stronger, in the burst against a boss.</summary>
+    public bool UsesStrengthPotions;
+
+    public LimitBreakUse LimitBreak;
+
+    /// <summary>Enemies that should only be weakened: the kind, and the percent of health at which it stops.</summary>
+    public Dictionary<uint, int> Spared = [];
+
     /// <summary>The good defaults of 0.2 were put in place once.</summary>
     public bool HasNewDefaults;
 
     /// <summary>Jobs that already got the simple mode by themselves. It isn't switched on again when the player switches it off.</summary>
     public HashSet<uint> PreparedJobs = [];
+}
+
+public enum CareMode
+{
+    /// <summary>When the group had a hard time in this place lately.</summary>
+    WhenNeeded = 0,
+    Always = 1,
+    Never = 2,
 }
 
 public enum PlayStyle

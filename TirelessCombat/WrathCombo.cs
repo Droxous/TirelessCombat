@@ -208,6 +208,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
         ws.AddWindow(TargetHelper);
         ws.AddWindow(new SuggestionWindow());
         JobSetup.UpdateDefaults(Service.Configuration.RotationConfig);
+        Notes.Start();
 
         Configuration.ConfigChanged += DebugFile.LoggingConfigChanges;
 
@@ -361,7 +362,8 @@ public sealed partial class WrathCombo : IDalamudPlugin
 
             IPC.Leasing.Update();
             UpdateFight();
-            AutoRotationController.Run();
+            if (!Extras.Update())
+                AutoRotationController.Run();
 
             UpcomingPositionalHintService.Tick();
             if (EzThrottler.Throttle("TellSide", 200))

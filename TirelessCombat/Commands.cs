@@ -129,6 +129,9 @@ public partial class WrathCombo
             "Open the window of Tireless Combat.\n" +
             $"{Command} auto → Fight on or off.\n" +
             $"{Command} stop → Stop at once, and take control back from other plugins.\n" +
+            $"{Command} save → Emergency: everything that keeps you and the group alive.\n" +
+            $"{Command} swap → Change places with the other tank.\n" +
+            $"{Command} report → What the last fights were like.\n" +
             $"{Command} drg → Open the skills of a job, here Dragoon.\n" +
             $"{Command} debug → Write a file for bug reports to your desktop.");
     }
@@ -178,6 +181,15 @@ public partial class WrathCombo
                 OverviewPage.TakeBack();
                 DuoLog.Information("Tireless Combat has stopped. No other plugin is in control.");
                 break;
+
+            case "save":
+                Extras.CallEmergency(); break;
+
+            case "swap":
+                Extras.WantSwap(); break;
+
+            case "report":
+                HandleOpenCommand(tab: OpenWindow.Reports, forceOpen: true); break;
 
             case "ignore":
                 HandleIgnoreCommand(); break;

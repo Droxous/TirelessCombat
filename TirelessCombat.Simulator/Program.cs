@@ -26,6 +26,18 @@ if (args is ["log", ..])
     return;
 }
 
+if (args is ["plan", ..])
+{
+    // Whether it helps to know what the boss will do: plan [job] [levels]
+    foreach (var job in Enum.GetValues<Played>().Where(x => args.Length == 1 || args[1] is "all" || x.ToString().Equals(args[1], StringComparison.OrdinalIgnoreCase)))
+    {
+        foreach (var level in args.Length > 2 ? args[2].Split(',').Select(int.Parse) : [50, 60, 70, 80, 90, 100])
+            Console.WriteLine($"{job,-12} {level,3} {string.Join(" ", Phase.All.Select(x => ((Arena.Plan(job, level, x, true).Power / Arena.Plan(job, level, x, false).Power - 1) * 100).ToString("+0.0;-0.0;0.0").PadLeft(6)))}");
+    }
+
+    return;
+}
+
 if (args is ["heal", "log", ..])
 {
     // heal log <job> <level> <number of the trouble> <own|old>

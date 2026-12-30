@@ -19,6 +19,7 @@ internal static class RotationsPage
         if (Player.Available)
             DrawState();
 
+        DrawMissing();
         Widgets.Section("Simple mode");
         var who = config.PlaysOwnRotations ? 0 : 1;
         Widgets.Segments("whoplays", ["Tireless Combat", "Wrath Combo"], ref who);
@@ -45,6 +46,21 @@ internal static class RotationsPage
         Widgets.Section("Where they disagree");
         foreach (var note in sources.Notes)
             Widgets.TextWrapped(note, Theme.Colors.Muted);
+    }
+
+    private static void DrawMissing()
+    {
+        var missing = MissingSkills.All;
+        if (missing.Count == 0)
+            return;
+        Widgets.Section("Skills you could have");
+        Widgets.TextWrapped("Your level is high enough for these, but they aren't unlocked yet. The rotation does without them.", Theme.Colors.Muted);
+        foreach (var skill in missing)
+        {
+            Widgets.TextWrapped($"{skill.Name}, level {skill.Level}", Theme.Colors.Text);
+            if (skill.Quest.Length > 0)
+                Widgets.TextWrapped(skill.Place.Length > 0 ? $"Quest: {skill.Quest}, begins in {skill.Place}." : $"Quest: {skill.Quest}.", Theme.Colors.Muted);
+        }
     }
 
     private static readonly string Jobs = string.Join(", ", Rotations.All.Select(x => x.About.Job));

@@ -46,9 +46,15 @@ internal static class OverviewPage
                 var last = AutoRotationController.Suggestion;
                 if (Environment.TickCount64 - last.At < 5000 && OwnRotation.WhyOf(last.Action) is { } why)
                     Widgets.TextWrapped($"{last.Action.ActionName()}: {why}", Theme.Colors.Muted);
+                if (OwnRotation.Holds is { } holds)
+                    Widgets.TextWrapped($"Saves the burst: {holds}", Theme.Colors.Muted);
                 if (TargetsPage.Explain(Fight.Walk) is { } walk)
                     Widgets.TextWrapped(walk, Fight.Walk == Walk.Impossible ? Theme.Warning : Theme.Colors.Muted);
             }
+
+            // One line that says why nothing happens. The other reasons are in the text above already.
+            if (reason is HoldReason.None && Fight.Trouble is { } trouble && TargetsPage.Explain(Fight.Walk) is null)
+                Widgets.TextWrapped(trouble, Theme.Warning);
         }
 
         DrawByHand();
@@ -61,6 +67,8 @@ internal static class OverviewPage
         ImGui.TextColored(Theme.Colors.Muted, isReady ? $"{P.IPCSearch.ActiveJobPresets} features on" : "no feature is on for this job");
         if (SkillCheck.Changes.Length > 0)
             Widgets.TextWrapped("A game patch has changed skills of this job. See Rotations.", Theme.Warning);
+        if (MissingSkills.All.Count is > 0 and var missing)
+            Widgets.TextWrapped(missing == 1 ? "One skill of your level isn't unlocked yet. See Rotations." : $"{missing} skills of your level aren't unlocked yet. See Rotations.", Theme.Colors.Muted);
         if (isReady)
             return;
         Widgets.TextWrapped("Without a feature it doesn't know which skills to use.", Theme.Colors.Muted);

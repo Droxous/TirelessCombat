@@ -54,6 +54,11 @@ public sealed record Enemy(ulong Id)
     /// <summary>What Tireless Boss says: more is more urgent, 0 is normal, below that it should be left alone. Null if it says nothing.</summary>
     public int? Urgency { get; init; }
 
+    /// <summary>With this share of its health it is left alone, because it should be weakened and not killed. 0 for all others.</summary>
+    public float SpareAt { get; init; }
+
+    public bool IsSpared => this.SpareAt > 0 && this.HealthLeft <= this.SpareAt;
+
     public float HealthLeft => this.MaxHealth == 0 ? 0 : (float)this.Health / this.MaxHealth;
 }
 
@@ -139,7 +144,8 @@ public static class TargetPicker
     /// <summary>Whether an enemy may be attacked at all. This also counts for skills that hit several enemies.</summary>
     public static bool MayAttack(Enemy enemy, TargetRules rules)
     {
-        if (!enemy.CanBeHit)
+        // This also counts for one that was selected: a quest would fail if it died.
+        if (!enemy.CanBeHit || enemy.IsSpared)
             return false;
         if (enemy.Id == rules.Chosen)
             return true;
@@ -151,7 +157,7 @@ public static class TargetPicker
         if (rules.Mode == DPSRotationMode.Manual)
         {
             if (rules.HasSelection)
-                return enemies.Any(x => x.Id == rules.Chosen && x.CanBeHit) ? new(rules.Chosen, TargetReason.Chosen) : TargetChoice.None;
+                return enemies.Any(x => x.Id == rules.Chosen && MayAttack(x, rules)) ? new(rules.Chosen, TargetReason.Chosen) : TargetChoice.None;
             if (!rules.FightsBack)
                 return TargetChoice.None;
             // Only what attacks us. Everything else is up to the one who leads.

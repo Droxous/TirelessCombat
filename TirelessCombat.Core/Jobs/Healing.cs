@@ -27,6 +27,9 @@ public sealed record Ward(IReadOnlyList<Patient> Patients)
     /// <summary>Who gets it, 0 if nobody knows.</summary>
     public ulong BigHitAt { get; init; }
 
+    /// <summary>The group had a hard time lately, so it is healed earlier.</summary>
+    public bool IsWeak { get; init; }
+
     /// <summary>Somebody waits to be raised, so mana is kept for that.</summary>
     public bool HasDead { get; init; }
 }
@@ -76,6 +79,9 @@ public static class Healing
 
     /// <summary>With less than this the skills that cost nothing are used.</summary>
     private const float Scratched = 0.75f;
+
+    /// <summary>So much earlier everything happens in a group that has a hard time.</summary>
+    private const float Earlier = 0.1f;
 
     /// <summary>A guess for the part of all health that 100 potency bring back to somebody who isn't a tank.</summary>
     public static float UsualStrength(int level) => level switch
@@ -194,7 +200,8 @@ public static class Healing
     {
         var patients = ward.Patients;
         var abilities = all.Where(x => x is { IsSpell: false, IsBig: false }).ToArray();
-        var hurt = patients.Count(x => x.IsNear && x.Health < Scratched);
+        var scratched = Scratched + (ward.IsWeak ? Earlier : 0);
+        var hurt = patients.Count(x => x.IsNear && x.Health < scratched);
         if (hurt >= 2)
         {
             var forAll = abilities.Where(x => x is { ForAll: true, Heals: true } && !patients.Where(p => p.IsNear).All(p => HasIt(p, x))).MaxBy(x => UseForAll(x, ward));
@@ -207,7 +214,7 @@ public static class Healing
         {
             var expected = p.Health - (p.Loss - Regrowth(known, p)) * 3;
             var isHit = p.Loss > 0.025f;
-            if (expected < Scratched && abilities.Where(x => x.Heals && (!x.ForAll || p.IsNear && p.Loss > 0.03f) && !HasIt(p, x)).MaxBy(x => Worth(x, p)) is { } heal
+            if (expected < scratched && abilities.Where(x => x.Heals && (!x.ForAll || p.IsNear && p.Loss > 0.03f) && !HasIt(p, x)).MaxBy(x => Worth(x, p)) is { } heal
                 && (heal.ForAll || Use(heal, p, ward) >= heal.Now * p.Strength / 100 * 0.85f || expected < Hurt))
                 return new(new(heal.Skill, "Costs no attack"), heal.ForAll ? 0 : p.Id);
             if (isHit && abilities.FirstOrDefault(x => x is { Protects: true, Heals: false } && !HasIt(p, x) && (!x.ForAll || x.IsFree) && (p.IsTank || x.IsFree)) is { } shield)
@@ -244,8 +251,9 @@ public static class Healing
             return Cast(b, single, "A big hit is coming", next.Id);
 
         var near = patients.Where(x => x.IsNear).ToArray();
+        var earlier = ward.IsWeak ? Earlier : 0;
         var isSoon = ward.HitForAllIn < 6;
-        var hurt = near.Count(x => Expected(x) < (isSoon ? 0.8f : 0.7f));
+        var hurt = near.Count(x => Expected(x) < (isSoon ? 0.8f : 0.7f) + earlier);
         if (hurt >= 2 || near.Length == 1 && hurt == 1)
         {
             var forAll = spells.Where(x => x is { ForAll: true, Heals: true }).MaxBy(x => Score(b, x, UseForAll(x, ward)));
@@ -259,7 +267,7 @@ public static class Healing
         if (worst.Loss > 0.02f && left < 0.65f && worst.Missing > 0.15f && spells.FirstOrDefault(x => x is { ForAll: false, Later: > 0, Cast: 0 } && !HasIt(worst, x)) is { } over)
             return Cast(b, over, "Loses health all the time", worst.Id);
         var isNext = ward.BigHitIn < 6 && (worst.Id == ward.BigHitAt || worst.IsTank) || isSoon;
-        if (left >= (isNext ? 0.75f : 0.55f))
+        if (left >= (isNext ? 0.75f : 0.55f) + earlier)
             return Help.None;
         var one = spells.Where(x => x is { ForAll: false, Heals: true }).MaxBy(x => Score(b, x, Use(x, worst, ward)));
         return one is null ? Help.None : Cast(b, one, "Needs help", worst.Id);

@@ -18,6 +18,9 @@ public readonly record struct Threat
     /// <summary>Until a hit at the whole group. Infinite if none is known.</summary>
     public float HitForAllIn { get; init; }
 
+    /// <summary>The group had a hard time lately, so it is better to be careful.</summary>
+    public bool IsWeak { get; init; }
+
     /// <summary>Seconds until the character is dead if nothing is done.</summary>
     public float TimeLeft => this.Loss <= 0 ? float.PositiveInfinity : this.Health / this.Loss;
 }
@@ -72,6 +75,12 @@ public static class Defence
     /// <summary>The last strong one of three or more is kept for the next pull as long as there is more health than this.</summary>
     private const float SaveLast = 0.55f;
 
+    /// <summary>The same for a group that has a hard time.</summary>
+    private const float SaveLastIfWeak = 0.8f;
+
+    /// <summary>A big hit so soon is worth keeping one for it.</summary>
+    private const float BigHitSoon = 20;
+
     /// <param name="all">The strongest first. Skills that turn into others are named as they are at the moment.</param>
     public static Choice Next(IBattle b, Threat threat, IReadOnlyList<Protection> all)
     {
@@ -110,10 +119,11 @@ public static class Defence
         if (Ready(b, all, Guarding.Heal, threat) is { } heal)
             return new(heal.Skill, "Brings health back");
 
-        var isHard = threat.Attackers >= BigPull || threat.Loss > HardHits || threat.Health < 0.5f;
+        var isHard = threat.Attackers >= BigPull || threat.Loss > (threat.IsWeak ? HardHits * 0.6f : HardHits) || threat.Health < 0.5f;
         // Whoever is about to die has nothing to save.
         var isDanger = threat.Health < 0.5f && threat.TimeLeft < 9;
-        var isWorth = threat.Health < SaveLast || all.Count(x => x.Kind == Guarding.Strong && b.Knows(x.Skill)) < 3 || all.Count(x => x.Kind == Guarding.Strong && IsReady(b, x, threat)) > 1;
+        var saves = threat.BigHitIn < BigHitSoon && all.Count(x => x.Kind == Guarding.Strong && IsReady(b, x, threat)) == 1;
+        var isWorth = saves ? threat.Health < 0.4f : threat.Health < (threat.IsWeak ? SaveLastIfWeak : SaveLast) || all.Count(x => x.Kind == Guarding.Strong && b.Knows(x.Skill)) < 3 || all.Count(x => x.Kind == Guarding.Strong && IsReady(b, x, threat)) > 1;
         if (isHard && (strong <= 0.5f && isWorth || isDanger) && Ready(b, all, Guarding.Strong, threat) is { } next)
             return new(next.Skill, isDanger ? "Health is going down fast" : "One after the other, not all at once");
 

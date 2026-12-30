@@ -59,6 +59,12 @@ internal sealed class BossCalls : IBossCalls
     /// <summary>Seconds until a hit at everybody. Infinite if none is known.</summary>
     public static float HitForAllIn => First<float>("Hints.NextRaidwideDamageIn") ?? float.PositiveInfinity;
 
+    /// <summary>Seconds until the boss can't be attacked, and until it is back. Infinite if nothing is known.</summary>
+    public static (float In, float BackIn) NextBreak => (First<float>("Timeline.NextDowntimeIn") ?? float.PositiveInfinity, First<float>("Timeline.NextDowntimeEndIn") ?? float.PositiveInfinity);
+
+    /// <summary>Seconds until every hit does more to the boss. Infinite if nothing is known.</summary>
+    public static float WeakIn => First<float>("Timeline.NextVulnerableIn") ?? float.PositiveInfinity;
+
     /// <summary>0 if the skill may be used now. It is held back when the character would be caught by something.</summary>
     public static int ShouldHold(uint skill, ulong target, float castTime) => First<uint, ulong, float, int>("Survival.ShouldHold", skill, target, castTime) ?? 0;
 

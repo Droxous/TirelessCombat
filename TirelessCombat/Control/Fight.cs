@@ -100,6 +100,7 @@ internal static unsafe class Fight
             BigHitIn = !settings.HandleTankbusters ? float.PositiveInfinity : bigHitAt is not null ? Math.Min(Threat.BigHitIn, 3) : Threat.BigHitIn,
             BigHitAt = bigHitAt?.GameObjectId ?? 0,
             HasDead = HasDead,
+            IsWeak = Notes.IsWeak,
         };
     }
 
@@ -150,6 +151,9 @@ internal static unsafe class Fight
             Select(settings);
         Move(settings, presses, now);
         Notice(now);
+        Notes.Look();
+        Foresee();
+        Trouble = SelfCheck.Explain(CheckNow(settings));
     }
 
     public static void Stop()
@@ -182,8 +186,32 @@ internal static unsafe class Fight
 
     /// <summary>A skill that hits several enemies would also hit one that doesn't fight yet, and that isn't allowed.</summary>
     public static bool WouldPull(uint skill, IGameObject? target) =>
-        !Rules.MayPull && EnemiesInRange(skill, target).Any(x =>
-            enemies.TryGetValue(x.GameObjectId, out var enemy) && !enemy.IsFighting && enemy.Id != Rules.Chosen && !IsDummy(x));
+        EnemiesInRange(skill, target).Any(x => enemies.TryGetValue(x.GameObjectId, out var enemy) &&
+            (enemy.IsSpared || !Rules.MayPull && !enemy.IsFighting && enemy.Id != Rules.Chosen && !IsDummy(x)));
+
+    /// <summary>Kinds that another plugin wants to be weakened only, and the percent of health at which it stops.</summary>
+    public static Dictionary<uint, int> SparedByOthers { get; } = [];
+
+    /// <summary>The target should stay alive, so nothing may go on hurting it later.</summary>
+    public static bool IsSparing => Choice.Id is { } id && enemies.TryGetValue(id, out var enemy) && enemy.SpareAt > 0;
+
+    public static Aim AimOf(ulong enemy) => enemies.TryGetValue(enemy, out var known) ? known.Aim : Aim.Nobody;
+
+    /// <summary>The kind and the full health of everything that hits this one.</summary>
+    public static IReadOnlyCollection<(uint, double)> AttackersOf(ulong who) =>
+        [.. enemies.Values.Where(x => x.IsFighting && (((ulong?)x.Id).GetObject() as IBattleChara)?.TargetObjectId == who).Select(x => (x.Kind, (double)x.MaxHealth))];
+
+    /// <summary>What is known about the next moments. The rotations plan with it.</summary>
+    public static Outlook Outlook { get; private set; } = Outlook.Unknown;
+
+    /// <summary>Whether the group can survive the closest enemies that don't fight yet, together with those that do.</summary>
+    public static PullEstimate NextPull { get; private set; }
+
+    /// <summary>How many enemies this counts.</summary>
+    public static int NextPullSize { get; private set; }
+
+    /// <summary>Why nothing happens. Null if everything is as it should be.</summary>
+    public static string? Trouble { get; private set; }
 
     /// <summary>Whether a skill for the way to the enemy is worth a turn.</summary>
     public static bool IsFillerWorthIt(IGameObject target, float turn) =>
@@ -232,6 +260,7 @@ internal static unsafe class Fight
                 HuntOrder = GetTreasureHuntOrder(chara),
                 Sign = SignOf(chara.GameObjectId),
                 Urgency = BossCalls.UrgencyOf(chara.GameObjectId),
+                SpareAt = (SparedByOthers.TryGetValue(chara.BaseId, out var spared) ? spared : Service.Configuration.RotationConfig.Spared.GetValueOrDefault(chara.BaseId)) / 100f,
             };
         }
 
@@ -251,7 +280,7 @@ internal static unsafe class Fight
             Reach = reach,
             First = Service.Configuration.FirstNPCs.Keys,
             Never = Service.Configuration.IgnoredNPCs.Keys,
-            MayPull = !settings.DPSSettings.OnlyAttackInCombat && settings.DPSRotationMode != DPSRotationMode.Manual,
+            MayPull = !settings.DPSSettings.OnlyAttackInCombat && settings.DPSRotationMode != DPSRotationMode.Manual && !IsPullTooBig(),
             PrefersNew = settings.DPSSettings.PreferNonCombat,
             QuestFirst = settings.DPSSettings.QuestPriority,
             FateFirst = settings.DPSSettings.FATEPriority,
@@ -308,6 +337,7 @@ internal static unsafe class Fight
             Attackers = enemies.Values.Count(x => x is { IsFighting: true, Aim: Aim.Me }),
             BigHitIn = bigHit,
             HitForAllIn = hitForAll,
+            IsWeak = Notes.IsWeak,
         };
 
         // How strong the group is depends on who is there.
@@ -329,6 +359,59 @@ internal static unsafe class Fight
         usual[powerKey] = Lives.Usual;
         Service.Configuration.Save();
     }
+
+    /// <summary>Only while a fight goes on. Whether to begin one is up to the player, or to the plugin that leads.</summary>
+    private static bool IsPullTooBig() =>
+        Service.Configuration.RotationConfig.ChecksPulls && Watch.State == FightState.Fighting && (NextPull.Verdict == PullVerdict.Dangerous || Notes.IsWeak);
+
+    private static void Foresee()
+    {
+        var (goneIn, backIn) = Guard.Boss == Partnership.Agreed ? BossCalls.NextBreak : (float.PositiveInfinity, float.PositiveInfinity);
+        var next = Outlook.Unknown with { GroupIn = Notes.GroupBurstIn, WeakIn = Guard.Boss == Partnership.Agreed ? BossCalls.WeakIn : float.PositiveInfinity };
+        if (goneIn < 600)
+            next = next with { GoneIn = goneIn, GoneFor = backIn > goneIn && backIn < 600 ? backIn - goneIn : 0 };
+        else if (Notes.NextAway() is { } away)
+            next = next with { GoneIn = away.In, GoneFor = away.Length };
+        Outlook = IsSparing ? next with { GoneIn = Math.Min(next.GoneIn, 4) } : next;
+
+        // The closest that doesn't fight yet, and all that stand around it.
+        var idle = enemies.Values.Where(x => !x.IsFighting && x is { Sign: >= 0, IsSpared: false } && !Rules.Never.Contains(x.Kind)).OrderBy(x => x.Distance).ToArray();
+        var first = idle.Length > 0 ? ((ulong?)idle[0].Id).GetObject() : null;
+        var fighting = enemies.Values.Where(x => x.IsFighting && x.Aim is Aim.Me or Aim.Tank or Aim.Friend);
+        var pull = first is null || IsDummy(first) ? [] : idle.Where(x => ((ulong?)x.Id).GetObject() is { } it && System.Numerics.Vector3.Distance(it.Position, first.Position) < 12).Concat(fighting)
+            .Select(x => (x.Kind, (double)x.Health)).ToArray();
+        NextPullSize = pull.Length;
+        var me = Player.Object!;
+        var front = Rules.Role == FightRole.Tank ? me : GetPartyMembers().Select(x => x.BattleChara).OfType<IBattleChara>().FirstOrDefault(x => !x.IsDead && x.GetRole() == CombatRole.Tank) ?? me;
+        var name = front.GameObjectId == me.GameObjectId ? Player.Job.Shorthand() : "other";
+        NextPull = PullCheck.Look(Notes.Learned, name, pull, front.CurrentHp, front.MaxHp, Lives.Usual, Notes.Learned.Places.GetValueOrDefault(Notes.Place)?.Heals ?? 0);
+    }
+
+    private static CheckInput CheckNow(AutoRotationConfigIPCWrapper settings) => new()
+    {
+        Hold = Guard.Check(P.IPC.GetAutoRotationState()),
+        Rival = Guard.Rival?.Name,
+        IsDead = Player.IsDead,
+        IsMounted = Player.Mounted,
+        IsOccupied = IsOccupied(),
+        IsPaused = AutoRotationController.Paused,
+        HasPenalty = settings.DPSSettings.UnTargetAndDisableForPenalty && PlayerHasActionPenalty(true),
+        HasFeatures = P.IPC.IsCurrentJobAutoRotationReady(),
+        InCombat = InCombat(),
+        WaitsForFight = settings.InCombatOnly && !AlliesNeedHelp,
+        NeedsSelection = settings.DPSRotationMode == DPSRotationMode.Manual && Svc.Targets.Target is null,
+        HasTarget = Target is not null,
+        NotFighting = enemies.Values.Count(x => !x.IsFighting),
+        OnNeverList = enemies.Values.Count(x => Rules.Never.Contains(x.Kind)),
+        Spared = enemies.Values.Count(x => x.IsSpared),
+        BehindWalls = enemies.Values.Count(x => x.IsFighting && ((ulong?)x.Id).GetObject() is { } it && !IsInLineOfSight(it)),
+        Invincible = enemies.Values.Count(x => x.IsFighting && ((ulong?)x.Id).GetObject() is IBattleChara { IsInvincible: true }),
+        InReach = Target is not { } target || GetTargetDistance(target) <= Rules.Reach,
+        Walk = Approach.State,
+        IsHeldByBoss = Guard.Boss == Partnership.Agreed && BossCalls.IsInDanger && ActionWatching.TimeSinceLastAction.TotalSeconds > 1.5,
+        HasSkill = Environment.TickCount64 - AutoRotationController.Suggestion.At < 1000,
+        Quiet = ActionWatching.TimeSinceLastAction.TotalSeconds,
+    };
 
     private static Aim AimOf(IBattleChara enemy, IBattleChara me, HashSet<ulong> friends, IBattleChara? tank, bool inDuty)
     {
@@ -430,6 +513,7 @@ internal static unsafe class Fight
     private static void Tell()
     {
         PluginLog.Debug($"Fight over after {Watch.Length.TotalSeconds:0} s: {Watch.State}");
+        Notes.End();
         try
         {
             Svc.PluginInterface.GetIpcProvider<int, float, object>("TirelessCombat.FightOver").SendMessage((int)Watch.State, (float)Watch.Length.TotalSeconds);

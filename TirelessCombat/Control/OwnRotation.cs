@@ -14,6 +14,7 @@ using WrathCombo.Combos.PvE;
 using WrathCombo.Core;
 using WrathCombo.CustomComboNS;
 using WrathCombo.CustomComboNS.Functions;
+using WrathCombo.Data;
 using WrathCombo.Extensions;
 using WrathCombo.Native;
 using WrathCombo.Services;
@@ -76,7 +77,21 @@ internal static unsafe class OwnRotation
 
     public static bool IsPlaying => Current is not null && Service.Configuration.RotationConfig.PlaysOwnRotations;
 
-    public static LiveBattle Battle => Battles[Current!];
+    /// <summary>The same fights as the plan sees them.</summary>
+    private static readonly Dictionary<IRotation, PlannedBattle> Plans = Battles.ToDictionary(x => x.Key, x => new PlannedBattle(x.Value, x.Key, () => Service.Configuration.RotationConfig.PlansFights ? Fight.Outlook : Outlook.Unknown));
+
+    public static PlannedBattle Battle => Plans[Current!];
+
+    /// <summary>What the burst waits for. Null if it doesn't.</summary>
+    public static string? Holds => IsPlaying ? Battle.Holds : null;
+
+    /// <summary>Seconds that are left of the burst, roughly, 0 if there is none.</summary>
+    public static float BurstLeft => IsPlaying ? Bursts.Of(Current!).Select(TimeSinceActionUsed).Where(x => x >= 0).Select(x => 15 - x).Append(0).Max() : 0;
+
+    /// <summary>It defends the character. So it was chosen by <see cref="IRotation.Defend"/> before, or it is one that all jobs of a kind have.</summary>
+    public static bool IsGuard(uint skill) => Guards.Contains(skill) || skill is Role.Rampart or RoleActions.Physical.SecondWind or RoleActions.Melee.Bloodbath;
+
+    private static readonly HashSet<uint> Guards = [];
 
     /// <summary>Somebody else than the target gets the last skill that was chosen.</summary>
     public static IBattleChara? Other
@@ -123,7 +138,10 @@ internal static unsafe class OwnRotation
         if (InCombat() && ForRole(rotation, b) is { IsNone: false } role)
             return Say(role);
         if (InCombat() && DefendsItself(preset) && rotation.Defend(b, Fight.Threat) is { IsNone: false } guard)
+        {
+            Guards.Add(guard.Skill);
             return Say(guard);
+        }
 
         var choice = rotation.Next(b, mode.Aimed);
         // The mana of a healer belongs to whoever is hurt.
@@ -137,7 +155,7 @@ internal static unsafe class OwnRotation
         if (choice.IsNone && !Fight.Presses)
             return null;
         if (choice.Spreads != 0)
-            Other = b.Spread(choice.Skill, choice.Spreads, 0);
+            Other = Battles[rotation].Spread(choice.Skill, choice.Spreads, 0);
         return Aim(choice, buttons);
     }
 
@@ -189,8 +207,52 @@ internal static unsafe class OwnRotation
         return Say(skill, help.Choice.Why, target.GameObjectId);
     }
 
+    /// <summary>The next skill of an emergency.</summary>
+    public static (uint Skill, ulong Target)? Rescue()
+    {
+        if (!IsPlaying || Player.Object is not { } me)
+            return null;
+        var (rotation, b) = (Current!, Battle);
+        b.IsUrgent = true;
+        try
+        {
+            if (rotation is IHealer healer && Healing.Next(b, Emergency.Worst(Fight.Ward), healer) is { Choice.IsNone: false } help)
+            {
+                var skill = ButtonOf.GetValueOrDefault(help.Choice.Skill, help.Choice.Skill);
+                if (ActionReady(skill))
+                    return Say(skill, help.Choice.Why, help.Id == 0 ? me.GameObjectId : help.Id);
+            }
+
+            var threat = Emergency.Worst(Fight.Threat);
+            if (rotation.Defend(b, threat) is { IsNone: false } guard)
+            {
+                Guards.Add(guard.Skill);
+                return Say(guard.Skill, guard.Why, b.HasTarget && ActionManager.CanUseActionOnTarget(OriginalHook(guard.Skill), CurrentTarget!.GameObject()) ? CurrentTarget!.GameObjectId : me.GameObjectId);
+            }
+
+            const string why = "Emergency";
+            if (RoleActions.Physical.CanSecondWind(75))
+                return Say(RoleActions.Physical.SecondWind, why, me.GameObjectId);
+            if (RoleActions.Melee.CanBloodBath(75))
+                return Say(RoleActions.Melee.Bloodbath, why, me.GameObjectId);
+            if (CurrentTarget is { } target && RoleActions.Melee.CanFeint() && InActionRange(RoleActions.Melee.Feint))
+                return Say(RoleActions.Melee.Feint, why, target.GameObjectId);
+            if (CurrentTarget is { } other && RoleActions.Caster.CanAddle() && InActionRange(RoleActions.Caster.Addle))
+                return Say(RoleActions.Caster.Addle, why, other.GameObjectId);
+            return null;
+        }
+        finally
+        {
+            b.IsUrgent = false;
+        }
+    }
+
+    /// <summary>For skills that don't belong to a rotation.</summary>
+    public static bool Press(uint skill, ulong target) =>
+        ActionManager.Instance()->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, skill, target);
+
     /// <summary>What all jobs of a kind can do besides fighting.</summary>
-    private static Choice ForRole(IRotation rotation, LiveBattle b)
+    private static Choice ForRole(IRotation rotation, IBattle b)
     {
         if (!b.Fits())
             return Choice.None;

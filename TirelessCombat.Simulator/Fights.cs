@@ -40,6 +40,44 @@ public sealed record Pull(Fight Fight, double Hit, double Healing)
 /// <param name="Idle">Seconds in which a weaponskill could have been used, but wasn't.</param>
 public readonly record struct Result(double Time, double Power, double Idle, double Lowest, double Suffered, int Deaths);
 
+/// <summary>A boss that can't be attacked for a while, or takes more damage for a while.</summary>
+/// <param name="First">Seconds after the pull.</param>
+/// <param name="Every">Seconds until it happens again.</param>
+/// <param name="Damage">What a hit does then. 0 if it can't be attacked.</param>
+public sealed record Phase(string Name, double First, double Every, double Length, double Damage)
+{
+    public static readonly Phase[] All =
+    [
+        new("Away for 10 s", 65, 75, 10, 0), new("Away for 20 s", 64, 100, 20, 0), new("Away for 40 s", 90, 130, 40, 0),
+        new("Takes 50 % more for 15 s", 70, 90, 15, 1.5), new("Takes twice as much for 10 s", 128, 125, 10, 2),
+    ];
+
+    /// <summary>Moves the world to this moment of the phase.</summary>
+    public void Play(World w)
+    {
+        var at = w.Now - w.FightStart - w.PhaseShift;
+        var isOn = w.InFight && at >= this.First && (at - this.First) % this.Every < this.Length;
+        if (this.Damage > 0)
+        {
+            w.Weakness = isOn ? this.Damage : 1;
+            return;
+        }
+
+        foreach (var enemy in w.Enemies)
+            enemy.IsGone = isOn;
+        w.Target = isOn ? null : w.Alive.FirstOrDefault();
+    }
+
+    public Outlook Tell(World w)
+    {
+        if (!w.InFight)
+            return Outlook.Unknown;
+        var at = w.Now - w.FightStart - w.PhaseShift;
+        var next = at < this.First ? this.First - at : (at - this.First) % this.Every is var over && over < this.Length ? 0 : this.Every - over;
+        return this.Damage > 0 ? Outlook.Unknown with { WeakIn = (float)next } : Outlook.Unknown with { GoneIn = (float)next, GoneFor = (float)this.Length };
+    }
+}
+
 public static class Arena
 {
     /// <summary>Every fight is played with this many kinds of luck, the same ones for both sides.</summary>
@@ -74,6 +112,13 @@ public static class Arena
 
     public static Result Defend(Played job, int level, Pull pull, bool isOwn, int tries = Tries) =>
         Run(job, level, pull.Fight, () => isOwn ? Own(job) : new OldPlayer(job), w => (w.EnemyHit, w.Healing) = (pull.Hit, pull.Healing), tries);
+
+    /// <summary>Our rotation in a fight of five minutes, with or without knowing what the boss will do.</summary>
+    public static Result Plan(Played job, int level, Phase phase, bool isTold) => Run(job, level, new Fight(phase.Name, 1, 300, 1, 3), () => Own(job), w =>
+    {
+        w.Happens = phase.Play;
+        w.Outlook = isTold ? () => phase.Tell(w) : null;
+    });
 
     /// <summary>What the old rotation does to one enemy in a second. All enemies get their health from it.</summary>
     public static double Strength(Played job, int level)
@@ -152,8 +197,9 @@ public static class Arena
             w.InFight = true;
             w.FightStart = w.Now;
             w.Turns = 0;
-            while (w.Alive.Any() && time < limit)
+            while (w.Enemies.Any(x => x.IsAlive) && time < limit)
             {
+                w.Happens?.Invoke(w);
                 if (w.Target is not { IsAlive: true })
                     w.Target = w.Alive.MinBy(x => x.Distance);
                 w.Walk(walks && (w.Now - w.FightStart) % 15 > 12);

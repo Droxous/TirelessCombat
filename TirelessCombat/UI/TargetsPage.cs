@@ -166,6 +166,9 @@ internal static class TargetsPage
         other.Remove(enemy.BaseId);
     }
 
+    /// <summary>From an enemy that is around, or its number.</summary>
+    public static string NameOfKind(uint kind) => Svc.Objects.FirstOrDefault(x => x.BaseId == kind && x.IsHostile())?.Name.TextValue is { Length: > 0 } name ? name : $"Enemy {kind}";
+
     private static string NameOf(uint name, uint kind) =>
         Svc.Data.GetExcelSheet<BNpcName>().TryGetRow(name, out var row) && row.Singular.ExtractText() is { Length: > 0 } text
             ? CultureInfo.CurrentCulture.TextInfo.ToTitleCase(text)

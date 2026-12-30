@@ -392,6 +392,7 @@ public static class ActionWatching
             if (actionType is ActionType.Action)
             {
                 OnActionSend?.Invoke();
+                TirelessCombat.Control.Notes.Used(actionId);
 
                 if (!InCombat())
                 {

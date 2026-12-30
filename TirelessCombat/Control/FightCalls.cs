@@ -31,4 +31,34 @@ internal static class FightCalls
     /// <summary>Why nothing is pressed: 0 it fights, 1 it is off, 2 other players, 3 another plugin fights, 4 the boss plugin fights.</summary>
     [EzIPC]
     public static int GetHoldReason() => (int)Guard.Check(P.IPC.GetAutoRotationState());
+
+    /// <summary>In one line why nothing happens. Empty if everything is as it should be.</summary>
+    [EzIPC]
+    public static string GetTrouble() => Fight.Trouble ?? "";
+
+    /// <summary>Whether the group can survive the enemies that are close, together with those that fight already: 0 nobody knows, 1 safe, 2 tight, 3 dangerous.</summary>
+    [EzIPC]
+    public static int CheckPull() => (int)Fight.NextPull.Verdict;
+
+    /// <summary>How many enemies like those around the group can survive at once, as far as it has learned. 0 if nobody knows.</summary>
+    [EzIPC]
+    public static int GetMaxPull() => Fight.NextPull.Most;
+
+    /// <summary>The group had a hard time in this place lately.</summary>
+    [EzIPC]
+    public static bool IsGroupWeak() => Notes.IsWeak;
+
+    /// <summary>Everything that keeps the character and the group alive, for some seconds.</summary>
+    [EzIPC]
+    public static void CallEmergency() => Extras.CallEmergency();
+
+    /// <summary>This kind of enemy (its base id) should only be weakened. It is left alone from this percent of its health on, until it is set to 0 or the game is closed.</summary>
+    [EzIPC]
+    public static void SetSpared(uint kind, int percent)
+    {
+        if (percent is > 0 and < 100)
+            Fight.SparedByOthers[kind] = percent;
+        else
+            Fight.SparedByOthers.Remove(kind);
+    }
 }

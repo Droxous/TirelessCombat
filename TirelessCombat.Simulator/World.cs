@@ -22,6 +22,9 @@ public sealed class Dummy(double health)
     public readonly Dictionary<uint, double> Burning = [];
 
     public bool IsAlive => this.Health > 0;
+
+    /// <summary>It can't be attacked for a while.</summary>
+    public bool IsGone;
 }
 
 /// <summary>Somebody who fights along.</summary>
@@ -131,6 +134,12 @@ public sealed class World
     /// <summary>What grows and protects on the character itself.</summary>
     public readonly Friend Me;
 
+    /// <summary>What the boss does. It is asked with every step.</summary>
+    public Action<World>? Happens;
+
+    /// <summary>So much later than usual, in seconds. No two fights are the same.</summary>
+    public readonly double PhaseShift;
+
     /// <summary>What happens to the group. It is asked with every step.</summary>
     public Action? Story;
 
@@ -144,6 +153,7 @@ public sealed class World
     public World(JobRules rules, int level, int luck = 0)
     {
         this.Luck = new Random(1000 + luck);
+        this.PhaseShift = new Random(5000 + luck).NextDouble() * 60 - 30;
         this.Rules = rules;
         this.Level = level;
         this.Me = new Friend(rules.Job);
@@ -151,7 +161,13 @@ public sealed class World
         rules.Start(this);
     }
 
-    public IEnumerable<Dummy> Alive => this.Enemies.Where(x => x.IsAlive);
+    public IEnumerable<Dummy> Alive => this.Enemies.Where(x => x is { IsAlive: true, IsGone: false });
+
+    /// <summary>More than 1 while the enemies take more damage.</summary>
+    public double Weakness = 1;
+
+    /// <summary>What the rotation is told about the next moments. Null if it has to do without.</summary>
+    public Func<Outlook>? Outlook;
 
     public double TurnLeft => Math.Max(0, this.TurnEnd - this.Now);
 
@@ -556,6 +572,7 @@ public sealed class World
 
     private void Hurt(Dummy enemy, double potency)
     {
+        potency *= this.Weakness;
         // What goes beyond the last bit of health is no gain.
         this.Damage += Math.Min(Math.Max(0, enemy.Health), potency);
         enemy.Health -= potency;
@@ -586,6 +603,9 @@ public abstract class JobRules(SkillFact[] facts)
     public SkillFact[] Facts => facts;
 
     public abstract Job Job { get; }
+
+    /// <summary>Limited jobs end earlier.</summary>
+    public virtual int MaxLevel => 100;
 
     /// <summary>Between two hits of the weapon.</summary>
     public abstract double AutoDelay { get; }
