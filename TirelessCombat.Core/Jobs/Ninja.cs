@@ -36,6 +36,15 @@ public sealed partial class Ninja : IRotation
         return ability.IsNone ? turn : ability;
     }
 
+    public Choice BeforePull(IBattle b, float left)
+    {
+        // Three signs take less than two seconds, and nobody can hold them for longer than six.
+        if (!this.IsBusy(b) && left > 4)
+            return Choice.None;
+        var next = NextTurn(b, Aimed.Single);
+        return next.Skill is Ten or Chi or Jin or TenAgain or ChiAgain or JinAgain || left <= Countdown.Early ? next : Choice.None;
+    }
+
     public Choice NextTurn(IBattle b, Aimed aimed)
     {
         if (b.Mine(HasTenChiJin) > 0)

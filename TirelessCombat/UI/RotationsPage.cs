@@ -29,7 +29,7 @@ internal static class RotationsPage
             changed = true;
         }
 
-        Widgets.TextWrapped($"Tireless Combat has its own rotation for every job: {Jobs}. The detailed mode of each job plays the one of Wrath Combo, except for Blue Mage, which has only one mode. Healers heal on their own when it fights for you. The heal button you press yourself is still the one of Wrath Combo.", Theme.Colors.Muted);
+        Widgets.TextWrapped($"Tireless Combat has its own rotation for every job: {Jobs}. The detailed mode of each job plays the one of Wrath Combo, except for Blue Mage, which has only one mode. Healers heal on their own when it fights for you. The heal buttons for playing by hand are ours too, except for Astrologian.", Theme.Colors.Muted);
 
         Widgets.Section("In a duty");
         changed |= Widgets.CheckRow("Keep the tank stance on", ref config.KeepsStance, "Unless another tank already has it. Only when it fights for you.");

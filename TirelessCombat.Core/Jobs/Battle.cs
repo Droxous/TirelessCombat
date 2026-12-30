@@ -407,6 +407,10 @@ public interface IRotation
     /// <summary>Any skill besides its own next one would spoil what it is doing, for example hand signs or a dance.</summary>
     bool IsBusy(IBattle battle) => false;
 
+    /// <summary>What to do while the group counts down. The first hit should come when it ends.</summary>
+    /// <param name="left">Seconds until the end of the countdown.</param>
+    Choice BeforePull(IBattle battle, float left) => Countdown.Usual(this, battle, left);
+
     /// <summary>What a tank does for itself.</summary>
     Choice Defend(IBattle battle, Threat threat) => Choice.None;
 

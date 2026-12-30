@@ -81,20 +81,13 @@ internal static unsafe class Fight
     private static Ward LookAtAll()
     {
         var me = Player.Object!;
-        var strength = Healing.UsualStrength(Player.Level);
         var settings = AutoRotationController.cfg.HealerSettings;
         // The boss plugin knows more and earlier, but signs and casts of the enemies can be seen without it.
         var bigHitAt = settings.HandleTankbusters && TryGetTankBusterTarget(out var target) ? target : null;
         var isForAll = settings.HandleRaidwides && GroupDamageIncoming(4f);
         return new Ward([.. Allies.Select(x => ((ulong?)x.Id).GetObject()).OfType<IBattleChara>().Prepend(me)
             .Where(x => x.GameObjectId == me.GameObjectId || !x.IsDead && x.IsTargetable && IsInRange(x, 30) && IsInLineOfSight(x))
-            .Where(x => x.MaxHp > 0 && !StatusCache.HasStatusInCacheList(StatusCache.DoNotHealStatuses, x)).Select(x =>
-            {
-                var isMe = x.GameObjectId == me.GameObjectId;
-                var isTank = x.GetRole() == CombatRole.Tank;
-                return new Patient(x.GameObjectId, GetTargetHPPercent(x, forceUsePending: true) / 100, isMe ? MyHealth.Loss : TheirHealth.GetValueOrDefault(x.GameObjectId)?.Loss ?? 0, x.ShieldPercentage / 100f,
-                    isTank ? strength * Healing.TankShare : strength, isTank, isMe, isMe || IsInRange(x, 18), status => LiveBattle.LeftOf(x.Status(status, FromPets.Contains(status))));
-            })])
+            .Where(x => x.MaxHp > 0 && !StatusCache.HasStatusInCacheList(StatusCache.DoNotHealStatuses, x)).Select(PatientOf)])
         {
             HitForAllIn = !settings.HandleRaidwides ? float.PositiveInfinity : isForAll ? Math.Min(Threat.HitForAllIn, 3) : Threat.HitForAllIn,
             BigHitIn = !settings.HandleTankbusters ? float.PositiveInfinity : bigHitAt is not null ? Math.Min(Threat.BigHitIn, 3) : Threat.BigHitIn,
@@ -102,6 +95,15 @@ internal static unsafe class Fight
             HasDead = HasDead,
             IsWeak = Notes.IsWeak,
         };
+    }
+
+    public static Patient PatientOf(IBattleChara who)
+    {
+        var isMe = who.GameObjectId == Player.Object!.GameObjectId;
+        var isTank = who.GetRole() == CombatRole.Tank;
+        var strength = Healing.UsualStrength(Player.Level);
+        return new Patient(who.GameObjectId, GetTargetHPPercent(who, forceUsePending: true) / 100, isMe ? MyHealth.Loss : TheirHealth.GetValueOrDefault(who.GameObjectId)?.Loss ?? 0, who.ShieldPercentage / 100f,
+            isTank ? strength * Healing.TankShare : strength, isTank, isMe, isMe || IsInRange(who, 18), status => LiveBattle.LeftOf(who.Status(status, FromPets.Contains(status))));
     }
 
     public static bool OtherTankHasStance { get; private set; }
@@ -128,6 +130,19 @@ internal static unsafe class Fight
     /// <summary>An ally in a story fight is attacked. That is reason enough to join in.</summary>
     public static bool AlliesNeedHelp { get; private set; }
 
+    /// <summary>Seconds until the countdown of the group ends. Null if nobody counts, or if no enemy is selected.</summary>
+    public static float? PullIn { get; private set; }
+
+    private static readonly PullClock Pull = new();
+
+    /// <summary>To be called with every frame, so that the first hit comes in time.</summary>
+    private static void LookAtCountdown()
+    {
+        var left = Pull.Look(Environment.TickCount64 / 1000.0, CountdownActive ? CountdownRemaining : null, InCombat());
+        // Only the player says whom to attack, or whether to attack at all.
+        PullIn = Service.Configuration.RotationConfig.StartsWithCountdown && Svc.Targets.Target is IBattleChara { IsDead: false } enemy && enemy.IsHostile() ? left : null;
+    }
+
     /// <summary>Everything that may be attacked now.</summary>
     public static IEnumerable<IBattleChara> Attackable =>
         enemies.Values.Where(x => TargetPicker.MayAttack(x, Rules)).Select(x => ((ulong?)x.Id).GetObject()).OfType<IBattleChara>().Where(x => !x.IsDead);
@@ -137,6 +152,7 @@ internal static unsafe class Fight
     {
         var now = DateTime.Now;
         Selection.Update(Svc.Targets.Target?.GameObjectId);
+        LookAtCountdown();
         // A dead target is noticed at once, everything else with the next look.
         var lostTarget = Choice.Id is not null && Target is null or { IsDead: true } or { IsTargetable: false };
         if (now - looked < Every && now >= looked && !lostTarget)
@@ -159,6 +175,8 @@ internal static unsafe class Fight
     public static void Stop()
     {
         Presses = false;
+        PullIn = null;
+        Pull.Forget();
         Walker.Stop();
         Choice = TargetChoice.None;
         enemies = [];
@@ -399,7 +417,7 @@ internal static unsafe class Fight
         HasPenalty = settings.DPSSettings.UnTargetAndDisableForPenalty && PlayerHasActionPenalty(true),
         HasFeatures = P.IPC.IsCurrentJobAutoRotationReady(),
         InCombat = InCombat(),
-        WaitsForFight = settings.InCombatOnly && !AlliesNeedHelp,
+        WaitsForFight = settings.InCombatOnly && !AlliesNeedHelp && PullIn is null,
         NeedsSelection = settings.DPSRotationMode == DPSRotationMode.Manual && Svc.Targets.Target is null,
         HasTarget = Target is not null,
         NotFighting = enemies.Values.Count(x => !x.IsFighting),

@@ -13,6 +13,15 @@ public sealed partial class Sage : IHealer
 
     public int GroupFrom(IBattle b) => b.Knows(Dyskrasia) ? b.Level is >= 64 ? 3 : 2 : int.MaxValue;
 
+    public Choice BeforePull(IBattle b, float left)
+    {
+        if (!b.Knows(Eukrasia))
+            return Countdown.Usual(this, b, left);
+        if (b.Mine(HasEukrasia) > 0)
+            return Countdown.Usual(this, b, left, b.Level >= 82 ? EukrasianDosisIII : b.Level >= 72 ? EukrasianDosisII : EukrasianDosis);
+        return left < 3 ? new(Eukrasia, "Gets the first spell ready") : Choice.None;
+    }
+
     public Choice Next(IBattle b, Aimed aimed)
     {
         var ability = Between(b);

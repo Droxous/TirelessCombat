@@ -12,6 +12,7 @@ public sealed class GroupBurst
     private const double Late = 3;
 
     private double last = double.NaN;
+    private double first = double.NaN;
     private bool wasOn;
 
     /// <param name="isOn">Somebody else has made the character stronger.</param>
@@ -22,13 +23,18 @@ public sealed class GroupBurst
         this.wasOn = isOn;
     }
 
-    public void Forget() => (this.last, this.wasOn) = (double.NaN, false);
+    /// <summary>The first one of a fight can't be learned, so it is only a guess when it comes. If it doesn't, nobody waits any longer.</summary>
+    public void Expect(double at) => this.first = at;
+
+    public void Forget() => (this.last, this.first, this.wasOn) = (double.NaN, double.NaN, false);
 
     /// <summary>Infinite if nobody knows, or if it is there already.</summary>
     public float In(double at)
     {
-        if (double.IsNaN(this.last) || this.wasOn)
+        if (this.wasOn)
             return float.PositiveInfinity;
+        if (double.IsNaN(this.last))
+            return at < this.first ? (float)(this.first - at) : float.PositiveInfinity;
         var left = this.last + Every - at;
         return left < -Late ? float.PositiveInfinity : (float)Math.Max(0.1, left);
     }

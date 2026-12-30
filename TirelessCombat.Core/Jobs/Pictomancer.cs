@@ -26,6 +26,9 @@ public sealed partial class Pictomancer : IRotation
             : Choice.None;
     }
 
+    // Nobody notices the four seconds of this cast before the fight.
+    public Choice BeforePull(IBattle b, float left) => Countdown.Usual(this, b, left, b.Knows(RainbowDrip) ? RainbowDrip : 0);
+
     public Choice Next(IBattle b, Aimed aimed)
     {
         var turn = NextTurn(b, aimed);

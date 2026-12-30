@@ -29,6 +29,16 @@ public sealed partial class Dancer : IRotation
         return ability.IsNone ? this.NextTurn(b, aimed) : ability;
     }
 
+    public Choice BeforePull(IBattle b, float left)
+    {
+        // A dance lasts 15 seconds. The last step is what hits.
+        if (!IsDancing(b))
+            return left < 4 || !b.Knows(StandardStep) ? Countdown.Usual(this, b, left)
+                : left < 14.5f && b.IsReady(StandardStep) ? new(StandardStep, "Dances before the fight begins") : Choice.None;
+        var step = Dance(b);
+        return step.Skill != DoubleStandardFinish || left <= Countdown.Early ? step : Choice.None;
+    }
+
     public Choice Defend(IBattle b, Threat threat)
     {
         if (!b.Fits())

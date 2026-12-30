@@ -56,6 +56,13 @@ public sealed class OwnPlayer(IRotation rotation, int groupFrom = 0) : SimPlayer
                 return;
         }
 
+        if (w.PullIn > 0)
+        {
+            if (Countdown.Next(rotation, this.seen, (float)w.PullIn) is { IsNone: false } early)
+                w.Use(early.Skill, w.Target);
+            return;
+        }
+
         var count = w.Alive.Count(x => x.Distance <= 5);
         var choice = rotation.Next(this.seen, count >= (groupFrom > 0 ? groupFrom : rotation.GroupFrom(this.seen)) ? Aimed.Group : Aimed.Single);
         var target = choice.Spreads != 0 ? this.battle.Spread(choice.Skill, choice.Spreads) ?? w.Target : w.Target;

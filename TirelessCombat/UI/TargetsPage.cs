@@ -73,6 +73,8 @@ internal static class TargetsPage
             changed = true;
         }
 
+        changed |= Widgets.CheckRow("Start with a countdown", ref config.StartsWithCountdown, "When your group counts down and you have selected an enemy, the first hit comes right at the end of it.");
+
         Widgets.Section("First");
         changed |= Widgets.CheckRow("Enemies of a quest", ref config.DPSSettings.QuestPriority);
         changed |= Widgets.CheckRow("Enemies of a FATE", ref config.DPSSettings.FATEPriority, "While you take part in it.");

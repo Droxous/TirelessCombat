@@ -224,6 +224,14 @@ internal unsafe class AutoRotationController
         uint _ = 0;
         hasSuggested = false;
 
+        // While the group counts down nothing else may happen, or somebody would start too early.
+        if (Fight.PullIn is { } pullIn && OwnRotation.IsPlaying && NotInCombat)
+        {
+            if (OwnRotation.StartWithCountdown(pullIn) is var (first, on))
+                Press(first, on);
+            return;
+        }
+
         // Pre-emptive HoT/Shield for healers
         if (cfg.HealerSettings.PreEmptiveHoT && Player.Job is Job.CNJ or Job.WHM or Job.AST)
             PreEmptiveHot();

@@ -46,6 +46,9 @@ public class AutoRotationConfig
     /// <summary>The burst waits when the enemy is about to go away or to become weak, or when the group bursts soon.</summary>
     public bool PlansFights = true;
 
+    /// <summary>The first hit comes when the countdown of the group ends, if an enemy is selected.</summary>
+    public bool StartsWithCountdown = true;
+
     /// <summary>Keeps in mind how hard enemies hit, how long they live, and how the group does.</summary>
     public bool Learns = true;
 

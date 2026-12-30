@@ -82,6 +82,46 @@ public class HealingTest
     }
 
     [Theory]
+    [MemberData(nameof(Levels))]
+    public void A_heal_button_always_heals(Played job, int level)
+    {
+        foreach (var aimed in new[] { Aimed.Single, Aimed.Group })
+        {
+            foreach (var (health, isWalking, isFighting) in new[] { (1f, false, false), (0.9f, false, true), (0.5f, true, true), (0.1f, false, true) })
+            {
+                var (world, healer) = Ready(job, level);
+                (world.IsWalking, world.InFight) = (isWalking, isFighting);
+                var help = Healing.ByHand(new SimBattle(world), new Ward([Somebody(1, health, isMe: true), Somebody(10, health, 0.03f, true), Somebody(11, 1)]), healer, aimed, 10);
+                // Without a spell for the group at this level the button of Wrath Combo answers.
+                if (help.Choice.IsNone && aimed == Aimed.Group && !healer.Remedies(new SimBattle(world)).Any(x => x is { ForAll: true, IsSpell: true } && world.Knows(x.Skill)))
+                    continue;
+                Assert.False(help.Choice.IsNone, $"{aimed}, {health}");
+                Assert.True(help.Id is 0 or 10, $"{help.Choice.Skill} for {help.Id}");
+                if (!isFighting)
+                    Assert.True(world.Fact(help.Choice.Skill)!.Kind != SkillKind.Ability || help.Choice.Skill is Sage.Eukrasia or Scholar.EmergencyTactics, $"{help.Choice.Skill}: {help.Choice.Why}");
+            }
+        }
+    }
+
+    [Theory]
+    // Astrologian isn't here: its buttons are still those of Wrath Combo, because they are better.
+    [InlineData(Played.WhiteMage)]
+    [InlineData(Played.Scholar)]
+    [InlineData(Played.Sage)]
+    [InlineData(Played.BlueMage)]
+    public void The_heal_buttons_save_more_people_than_the_old_ones(Played job)
+    {
+        var (old, own) = (0, 0);
+        foreach (var level in job == Played.BlueMage ? new[] { 60, 80 } : new[] { 45, 60, 74, 92 })
+        {
+            foreach (var trouble in Trouble.All.Where(x => x.Members <= 4 || level >= 50))
+                (old, own) = (old + Clinic.Run(job, level, trouble, false, 8).Deaths, own + Clinic.Run(job, level, trouble, false, 8, isByHand: true).Deaths);
+        }
+
+        Assert.True(own < old, $"{own} died, not {old}");
+    }
+
+    [Theory]
     [MemberData(nameof(Healers))]
     public void Not_more_people_die_than_with_the_old_one(Played job)
     {

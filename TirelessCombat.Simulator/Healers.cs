@@ -39,13 +39,13 @@ public static class Clinic
     /// <summary>A job that can only heal with another set of skills, so it isn't among <see cref="Healers"/>.</summary>
     public static IEnumerable<Played> SometimesHealers => Entry.All.Where(x => x.Value.AsHealer is not null).Select(x => x.Key);
 
-    public static Care Run(Played job, int level, Trouble trouble, bool isOwn, int tries = Tries, bool prepares = false)
+    public static Care Run(Played job, int level, Trouble trouble, bool isOwn, int tries = Tries, bool prepares = false, bool isByHand = false)
     {
-        var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck => Play(job, level, trouble, isOwn, luck, prepares).Care).ToArray();
+        var all = Enumerable.Range(0, tries).AsParallel().AsOrdered().Select(luck => Play(job, level, trouble, isOwn, luck, prepares, isByHand).Care).ToArray();
         return new(all.Average(x => x.Power), all.Sum(x => x.Deaths), all.Average(x => x.Lowest), all.Average(x => x.Mana));
     }
 
-    public static (World World, Care Care) Play(Played job, int level, Trouble trouble, bool isOwn, int luck, bool prepares = false)
+    public static (World World, Care Care) Play(Played job, int level, Trouble trouble, bool isOwn, int luck, bool prepares = false, bool isByHand = false)
     {
         var w = new World(Entry.All[job].AsHealer?.Invoke() ?? Arena.RulesOf(job), level, luck) { IsBoss = trouble.Fight.Enemies == 1, HasGroup = true };
         Job[] others = [Job.PLD, Job.DRG, Job.BRD, Job.WAR, Job.WHM, Job.SAM, Job.BLM];
@@ -94,30 +94,22 @@ public static class Clinic
         };
 
         var strength = Arena.Strength(job, level);
-        var time = Arena.Play(w, isOwn ? new OwnHealer((IHealer)Entry.All[job].Own) : new OldHealer(job, prepares), Arena.Waves(trouble.Fight, strength, luck), trouble.Fight.Friends * strength, trouble.Fight.Enemies > 1, 1200, trouble.Fight.Walks);
+        var time = Arena.Play(w, isOwn ? new OwnHealer((IHealer)Entry.All[job].Own) : new OldHealer(job, prepares, isByHand ? (IHealer)Entry.All[job].Own : null), Arena.Waves(trouble.Fight, strength, luck), trouble.Fight.Friends * strength, trouble.Fight.Enemies > 1, 1200, trouble.Fight.Walks);
         return (w, new(w.Damage / time, w.Deaths, w.LowestHealth, w.Mana));
     }
 }
 
-/// <summary>Our own rotation, with heals.</summary>
-public sealed class OwnHealer(IHealer healer) : SimPlayer
+/// <summary>What a healer can see of the group.</summary>
+public sealed class SimWard
 {
-    private readonly OwnPlayer attacks = new(healer);
     private readonly Dictionary<ulong, HealthWatch> health = [];
-    private SimBattle battle = null!;
     private double looked;
 
-    public override void Start(World w)
-    {
-        this.battle = new SimBattle(w);
-        this.attacks.Start(w);
-        this.health.Clear();
-        this.looked = 0;
-    }
+    public static ulong IdOf(World w, Friend? who) => who is null ? 1 : 10 + (ulong)w.Friends.IndexOf(who);
 
-    private static ulong IdOf(World w, Friend? who) => who is null ? 1 : 10 + (ulong)w.Friends.IndexOf(who);
+    public static Friend? FriendOf(World w, ulong id) => id <= 1 ? null : w.Friends[(int)(id - 10)];
 
-    public override void Play(World w)
+    public Ward Look(World w)
     {
         if (w.Now - this.looked > 0.24)
         {
@@ -130,19 +122,39 @@ public sealed class OwnHealer(IHealer healer) : SimPlayer
             }
         }
 
+        return new Ward([.. w.Everybody.Select(x => new Patient(IdOf(w, x), (float)w.HealthOf(x), this.health.GetValueOrDefault(IdOf(w, x))?.Loss ?? 0, (float)w.ShieldOf(x), (float)w.CureStrength(x), x is { IsTank: true }, x is null, true, e => (float)w.LeftOn(x, e)))])
+        {
+            HitForAllIn = w.BigHitIn > 0 && w.BigHitIsForAll ? (float)w.BigHitIn : float.PositiveInfinity,
+            BigHitIn = w.BigHitIn > 0 && !w.BigHitIsForAll ? (float)w.BigHitIn : float.PositiveInfinity,
+            BigHitAt = 10,
+        };
+    }
+}
+
+/// <summary>Our own rotation, with heals.</summary>
+public sealed class OwnHealer(IHealer healer) : SimPlayer
+{
+    private readonly OwnPlayer attacks = new(healer);
+    private SimWard group = new();
+    private SimBattle battle = null!;
+
+    public override void Start(World w)
+    {
+        this.battle = new SimBattle(w);
+        this.attacks.Start(w);
+        this.group = new();
+    }
+
+    public override void Play(World w)
+    {
+        var ward = this.group.Look(w);
         if (w.InFight)
         {
-            var ward = new Ward([.. w.Everybody.Select(x => new Patient(IdOf(w, x), (float)w.HealthOf(x), this.health[IdOf(w, x)].Loss, (float)w.ShieldOf(x), (float)w.CureStrength(x) * 100 / 100, x is { IsTank: true }, x is null, true, e => (float)w.LeftOn(x, e)))])
-            {
-                HitForAllIn = w.BigHitIn > 0 && w.BigHitIsForAll ? (float)w.BigHitIn : float.PositiveInfinity,
-                BigHitIn = w.BigHitIn > 0 && !w.BigHitIsForAll ? (float)w.BigHitIn : float.PositiveInfinity,
-                BigHitAt = 10,
-            };
             var help = Healing.Next(this.battle, ward, healer);
             if (!help.Choice.IsNone)
             {
                 var isSpell = w.Fact(help.Choice.Skill)!.Kind != SkillKind.Ability;
-                if (w.Use(help.Choice.Skill, w.Target, help.Id <= 1 ? null : w.Friends[(int)(help.Id - 10)], true))
+                if (w.Use(help.Choice.Skill, w.Target, SimWard.FriendOf(w, help.Id), true))
                     return;
                 // The next turn belongs to the spell. Until then there is only room for what fits in between.
                 if (isSpell)
@@ -169,8 +181,12 @@ public sealed class OwnHealer(IHealer healer) : SimPlayer
 
 /// <summary>What Wrath Combo does for a healer by itself, as it comes after installing: its controller around its simple modes.</summary>
 /// <param name="prepares">With the two settings for announced hits turned on. They are off after installing.</param>
-public sealed class OldHealer(Played job, bool prepares) : SimPlayer
+/// <param name="buttons">Somebody who presses the heal buttons at the same moments, but gets our choice from them.</param>
+public sealed class OldHealer(Played job, bool prepares, IHealer? buttons = null) : SimPlayer
 {
+    private SimWard group = new();
+    private SimBattle battle = null!;
+
     /// <summary>In the order in which its controller tries them. Those for several hits in a row don't matter here.</summary>
     private static readonly uint[] ForAll =
     [
@@ -194,6 +210,8 @@ public sealed class OldHealer(Played job, bool prepares) : SimPlayer
 
     public override void Start(World w)
     {
+        this.group = new();
+        this.battle = new SimBattle(w);
         this.attacks.Start(w);
         this.modes = Entry.All[job].Heals!();
         this.prepared.Clear();
@@ -235,6 +253,7 @@ public sealed class OldHealer(Played job, bool prepares) : SimPlayer
 
     public override void Play(World w)
     {
+        var ward = this.group.Look(w);
         if (!w.InFight)
         {
             this.attacks.Play(w);
@@ -258,10 +277,14 @@ public sealed class OldHealer(Played job, bool prepares) : SimPlayer
             return;
         }
 
-        if (isGroup && this.Press(w, this.modes.Group, HealButton(w, true)))
+        if (isGroup && Press(true) || !isSingle)
             return;
-        if (isSingle)
-            this.Press(w, this.modes.Single, HealButton(w, false));
+        Press(false);
+
+        bool Press(bool isForAll) => buttons is null
+            ? this.Press(w, isForAll ? this.modes.Group : this.modes.Single, HealButton(w, isForAll))
+            : w.Knows(HealButton(w, isForAll)) && Healing.ByHand(this.battle, ward, buttons, isForAll ? Aimed.Group : Aimed.Single, SimWard.IdOf(w, w.Everybody.MinBy(w.HealthOf))) is { Choice.IsNone: false } help
+              && w.Use(help.Choice.Skill, w.Target, SimWard.FriendOf(w, help.Id), true);
 
         double Limit(Friend? x) => w.LeftOn(x, WHM.Buffs.Regen) > 0 || w.LeftOn(x, AST.Buffs.AspectedBenefic) > 0 ? 0.6 : w.LeftOn(x, SCH.Buffs.Excogitation) > 0 ? 0.5 : 0.7;
     }

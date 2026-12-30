@@ -165,7 +165,8 @@ public sealed class SageRules() : HealerRules(Sage.Facts)
         var level = w.Level;
         var isStrong = level >= 85;
         var isSpell = this.FactOf(skill)!.Kind == SkillKind.Spell;
-        if (isSpell && skill != Eukrasia)
+        // The opener of The Balance holds it through Pneuma.
+        if (isSpell && skill != Eukrasia && skill != Pneuma)
             w.Take(HasEukrasia);
         if (skill is Druochole or Kerachole or Ixochole or Taurochole)
         {

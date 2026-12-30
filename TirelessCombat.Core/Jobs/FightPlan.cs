@@ -45,7 +45,41 @@ public static class Bursts
         [nameof(Dancer)] = [Dancer.TechnicalStep, Dancer.Devilment],
     };
 
+    /// <summary>
+    /// So many seconds before the others a job should begin, because some bursts need a moment. Measured with the simulator.
+    /// Whoever isn't here gains nothing from waiting for the others, or even loses something.
+    /// </summary>
+    private static readonly Dictionary<string, float> Leads = new()
+    {
+        [nameof(Paladin)] = 0,
+        [nameof(Warrior)] = 0,
+        [nameof(Gunbreaker)] = 0,
+        [nameof(Ninja)] = 0,
+        [nameof(Samurai)] = 0,
+        [nameof(Summoner)] = 0,
+        [nameof(WhiteMage)] = 1,
+        [nameof(Astrologian)] = 1,
+        [nameof(Machinist)] = 1,
+        [nameof(RedMage)] = 1,
+        [nameof(Dragoon)] = 2.5f,
+        [nameof(Monk)] = 2.5f,
+        [nameof(Bard)] = 4,
+    };
+
     public static uint[] Of(IRotation rotation) => Known.GetValueOrDefault(rotation.GetType().Name, []);
+
+    /// <summary>What makes everybody stronger, or lets everybody hit harder.</summary>
+    private static readonly HashSet<uint> ForGroup =
+    [
+        Dragoon.BattleLitany, Monk.Brotherhood, Reaper.ArcaneCircle, Ninja.Dokumori, Bard.BattleVoice, Dancer.TechnicalStep,
+        Summoner.SearingLight, RedMage.Embolden, Pictomancer.StarryMuse, Astrologian.Divination, Scholar.ChainStratagem,
+    ];
+
+    /// <summary>Whether somebody with this job already has a burst that helps the whole group.</summary>
+    public static bool HelpsGroup(uint job, int level) => Rotations.Of(job)?.Skills.Any(x => x.Level <= level && ForGroup.Contains(x.Id)) == true;
+
+    /// <summary>Null if this job doesn't wait for the others.</summary>
+    public static float? LeadOf(IRotation rotation) => Leads.TryGetValue(rotation.GetType().Name, out var lead) ? lead : null;
 }
 
 /// <summary>Decides how long the burst waits for a better moment.</summary>
@@ -58,7 +92,13 @@ public static class FightPlan
     private const float ForWeakness = 0.2f;
 
     /// <summary>The same for the burst of the others.</summary>
-    private const float ForGroup = 0.08f;
+    private const float ForGroup = 0.2f;
+
+    /// <summary>Seconds. Nobody knows for sure that the others really start then.</summary>
+    private const float LongestForGroup = 10;
+
+    /// <summary>When the bursts of a group usually begin, in seconds after the pull. Most openers of The Balance have the skills for everybody at 6 to 8.</summary>
+    public const float FirstGroupBurst = 7;
 
     /// <summary>Seconds that the burst should still wait, and why. 0 if now is as good as later.</summary>
     /// <param name="recast">Of the skill that begins the burst.</param>
@@ -75,7 +115,7 @@ public static class FightPlan
 
         if (next.WeakIn > 0 && next.WeakIn <= recast * ForWeakness && next.WeakIn < fightLeft - 10 && !Costs(next.WeakIn, recast, fightLeft))
             return (next.WeakIn, "The enemy will soon take more damage");
-        if (next.GroupIn > 0 && next.GroupIn <= recast * ForGroup && next.GroupIn < fightLeft - 15 && !Costs(next.GroupIn, recast, fightLeft))
+        if (next.GroupIn > 0 && next.GroupIn <= Math.Min(recast * ForGroup, LongestForGroup) && next.GroupIn < fightLeft - 15 && !Costs(next.GroupIn, recast, fightLeft))
             return (next.GroupIn, "Waits for the burst of the group");
         return (0, "");
     }
@@ -89,73 +129,30 @@ public static class FightPlan
 /// The fight as the plan sees it: a burst that should wait looks as if it isn't ready yet, and an enemy that goes away
 /// looks as if it doesn't live longer. So every rotation follows the plan without knowing about it.
 /// </summary>
-public sealed class PlannedBattle(IBattle battle, IRotation rotation, Func<Outlook> next) : IBattle
+public sealed class PlannedBattle(IBattle battle, IRotation rotation, Func<Outlook> next) : BattleView(battle)
 {
+    private readonly float? lead = Bursts.LeadOf(rotation);
+
+    /// <summary>The burst of the others, as far as it matters for this job.</summary>
+    private Outlook Next => next() is var known && this.lead is { } early ? known with { GroupIn = known.GroupIn - early } : known with { GroupIn = float.PositiveInfinity };
+
     private readonly Dictionary<uint, float> recasts = rotation.Skills.Where(x => Bursts.Of(rotation).Contains(x.Id)).ToDictionary(x => x.Id, x => x.Recast);
 
     /// <summary>An emergency: whatever helps comes at once, even if the next attack has to wait for it.</summary>
     public bool IsUrgent { get; set; }
 
     /// <summary>What the burst waits for. Null if it doesn't.</summary>
-    public string? Holds => this.recasts.Where(x => battle.Knows(x.Key) && battle.Wait(x.Key) <= 0).Select(x => FightPlan.Hold(next(), x.Value, battle.FightLeft)).Where(x => x.Wait > 0).Select(x => x.Why).FirstOrDefault();
+    public string? Holds => this.recasts.Where(x => this.Under.Knows(x.Key) && this.Under.Wait(x.Key) <= 0).Select(x => FightPlan.Hold(this.Next, x.Value, this.Under.FightLeft)).Where(x => x.Wait > 0).Select(x => x.Why).FirstOrDefault();
 
-    public float Wait(uint skill)
+    public override float Wait(uint skill)
     {
-        var wait = battle.Wait(skill);
-        return this.recasts.TryGetValue(skill, out var recast) ? Math.Max(wait, FightPlan.Hold(next(), recast, battle.FightLeft).Wait) : wait;
+        var wait = this.Under.Wait(skill);
+        return this.recasts.TryGetValue(skill, out var recast) ? Math.Max(wait, FightPlan.Hold(this.Next, recast, this.Under.FightLeft).Wait) : wait;
     }
 
-    public float TargetLife => Math.Min(battle.TargetLife, next().GoneIn);
+    public override float TargetLife => Math.Min(this.Under.TargetLife, next().GoneIn);
 
-    public float FightLeft => battle.FightLeft;
+    public override float TurnLeft => this.IsUrgent ? Math.Max(1.5f, this.Under.TurnLeft) : this.Under.TurnLeft;
 
-    public int Level => battle.Level;
-
-    public bool InFight => battle.InFight;
-
-    public bool Knows(uint skill) => battle.Knows(skill);
-
-    public uint Now(uint skill) => battle.Now(skill);
-
-    public float WaitForAll(uint skill) => battle.WaitForAll(skill);
-
-    public int Charges(uint skill) => battle.Charges(skill);
-
-    public float TurnLeft => this.IsUrgent ? Math.Max(1.5f, battle.TurnLeft) : battle.TurnLeft;
-
-    public float Turn => battle.Turn;
-
-    public float Locked => battle.Locked;
-
-    public int Woven => this.IsUrgent ? 0 : battle.Woven;
-
-    public int MaxWoven => battle.MaxWoven;
-
-    public bool HasWoven(uint skill) => battle.HasWoven(skill);
-
-    public uint Combo => battle.Combo;
-
-    public float Mine(uint status) => battle.Mine(status);
-
-    public int Stacks(uint status) => battle.Stacks(status);
-
-    public float OnTarget(uint status) => battle.OnTarget(status);
-
-    public float Count(Gauge gauge) => battle.Count(gauge);
-
-    public int Mana => battle.Mana;
-
-    public int ManaFor(uint skill) => battle.ManaFor(skill);
-
-    public bool HasTarget => battle.HasTarget;
-
-    public bool InReach(uint skill) => battle.InReach(skill);
-
-    public int Hits(uint skill) => battle.Hits(skill);
-
-    public bool IsMoving => battle.IsMoving;
-
-    public float FightTime => battle.FightTime;
-
-    public bool CanSpread(uint skill, uint status, float life) => battle.CanSpread(skill, status, life);
+    public override int Woven => this.IsUrgent ? 0 : this.Under.Woven;
 }

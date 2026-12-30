@@ -67,6 +67,20 @@ internal static unsafe class OwnRotation
         Preset.BLU_ST_Heal, Preset.BLU_AoE_Heal,
     ];
 
+    /// <summary>
+    /// The heal buttons for playing by hand. Those of Wrath Combo for Astrologian were better in the simulator, so they stay.
+    /// </summary>
+    private static readonly Dictionary<Preset, (Job Job, Aimed Aimed, uint[] Buttons)> HealButtons = new()
+    {
+        [Preset.WHM_SimpleSTHeals] = (Job.WHM, Aimed.Single, [WHM.Cure]), [Preset.WHM_Simple_AoEHeals] = (Job.WHM, Aimed.Group, [WHM.Medica1]),
+        [Preset.SCH_Simple_ST_Heal] = (Job.SCH, Aimed.Single, [SCH.Physick]), [Preset.SCH_Simple_AoE_Heal] = (Job.SCH, Aimed.Group, [SCH.Succor, SCH.Concitation]),
+        [Preset.SGE_ST_Simple_Heal] = (Job.SGE, Aimed.Single, [SGE.Diagnosis]), [Preset.SGE_AoE_Simple_Heal] = (Job.SGE, Aimed.Group, [SGE.Prognosis]),
+        [Preset.BLU_ST_Heal] = (Job.BLU, Aimed.Single, [BLU.PomCure]), [Preset.BLU_AoE_Heal] = (Job.BLU, Aimed.Group, [BLU.WhiteWind]),
+    };
+
+    /// <summary>These are put on the ground.</summary>
+    private static readonly HashSet<uint> OnGround = [WhiteMage.Asylum, WhiteMage.LiturgyOfTheBell, Scholar.SacredSoil];
+
     /// <summary>A card can't be used by its own name, only through the button it lies on.</summary>
     private static readonly Dictionary<uint, uint> ButtonOf = new()
     {
@@ -122,6 +136,8 @@ internal static unsafe class OwnRotation
     public static uint? Play(Preset preset, uint button)
     {
         Other = null;
+        if (IsPlaying && HealButtons.TryGetValue(preset, out var heal))
+            return PressHeal(heal.Job, heal.Aimed, heal.Buttons, button);
         if (!IsPlaying || !Modes.TryGetValue(preset, out var mode) || Rotations.Of((uint)mode.Job) is not { } rotation || rotation != Current)
             return null;
         if (!CustomActionHelper.OneButtonRotationChecker(button, mode.Aimed == Aimed.Single ? CustomActionType.SingleTargetDPS : CustomActionType.AoEDPS, ButtonsOf(preset, rotation, mode.Aimed)))
@@ -165,6 +181,38 @@ internal static unsafe class OwnRotation
         if (choice.Spreads != 0)
             Other = Battles[rotation].Spread(choice.Skill, choice.Spreads, 0);
         return Aim(choice, buttons);
+    }
+
+    /// <summary>What a heal button does. Who gets the heal follows the settings of Wrath Combo, as before.</summary>
+    private static uint? PressHeal(Job job, Aimed aimed, uint[] buttons, uint button)
+    {
+        var isSingle = aimed == Aimed.Single;
+        var kind = isSingle ? CustomActionType.SingleTargetHeals : CustomActionType.AoEHeals;
+        if (Rotations.Of((uint)job) is not IHealer healer || healer != Current || healer is BlueMage && !BLU.HasHealerMimicry)
+            return null;
+        if (!CustomActionHelper.OneButtonRotationChecker(button, kind, buttons))
+            return null;
+        if (ContentSpecificActions.TryGet(ref button, out var special, true))
+            return special;
+        if (CustomActionHelper.CustomActionEnabled(kind))
+            buttons = [isSingle ? All.SingleTargetHeals : All.AoeHeals];
+
+        var patient = isSingle ? SimpleTarget.Stack.OneButtonHealLogic as IBattleChara ?? Player.Object! : Player.Object!;
+        var cleanse = healer is BlueMage ? BLU.Exuviation : RoleActions.Healer.Esuna;
+        if (isSingle && GetTargetHPPercent(patient) >= 40 && (HealRetargeting.RetargetSettingOn && SimpleTarget.Stack.AllyToEsuna is not null || patient.HasCleansableDebuff) && ActionReady(cleanse))
+            return Say(new(cleanse, "Takes away something bad")).RetargetIfEnabled(buttons);
+
+        var ward = Fight.Ward;
+        // Somebody who isn't in the group.
+        if (ward.Patients.All(x => x.Id != patient.GameObjectId))
+            ward = ward with { Patients = [.. ward.Patients, Fight.PatientOf(patient)] };
+        var help = Healing.ByHand(Battle, ward, healer, aimed, patient.GameObjectId);
+        if (help.Choice.IsNone)
+            return null;
+        var skill = Say(help.Choice);
+        return OnGround.Contains(skill) ? skill.Retarget(buttons, SimpleTarget.Self)
+            : help.Id != 0 && help.Id == patient.GameObjectId ? skill.RetargetIfEnabled(buttons)
+            : skill;
     }
 
     /// <summary>The spells of a Blue Mage are also used by hand, so only the button of the mode that is on becomes the rotation.</summary>
@@ -224,6 +272,16 @@ internal static unsafe class OwnRotation
             target = ActionManager.CanUseActionOnTarget(OriginalHook(skill), me.GameObject()) || Fight.Target is not { } enemy ? me : enemy;
         Reasons[OriginalHook(skill)] = help.Choice.Why;
         return Say(skill, help.Choice.Why, target.GameObjectId);
+    }
+
+    /// <summary>What to do while the group counts down, so that the first hit comes when it ends. Null if there is nothing to do yet.</summary>
+    public static (uint Skill, ulong Target)? StartWithCountdown(float left)
+    {
+        var (rotation, b) = (Current!, Battle);
+        var choice = Countdown.Next(rotation, b, left);
+        if (choice.IsNone || Player.Object is not { } me || CurrentTarget is not { } target)
+            return null;
+        return Say(choice.Skill, choice.Why, ActionManager.CanUseActionOnTarget(OriginalHook(choice.Skill), target.GameObject()) ? target.GameObjectId : me.GameObjectId);
     }
 
     /// <summary>The next skill of an emergency.</summary>

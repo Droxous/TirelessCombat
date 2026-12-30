@@ -109,7 +109,7 @@ internal static class Notes
         var party = GetPartyMembers().Select(x => x.BattleChara).OfType<IBattleChara>().Where(x => x.GameObjectId != me.GameObjectId).ToArray();
         Others.Look(now, party.Length > 0 && me.StatusList.Any(x => GroupBuffs.Contains(x.StatusId) && x.SourceId != me.EntityId));
         LookAtFront(now, me, party);
-        LookAtBoss(now);
+        LookAtBoss(now, party);
 
         var rotation = OwnRotation.Current;
         var canAsk = OwnRotation.IsPlaying && rotation is not null;
@@ -210,12 +210,17 @@ internal static class Notes
     }
 
     /// <summary>Some bosses go away for a while. Next time that is known before.</summary>
-    private static void LookAtBoss(double now)
+    private static void LookAtBoss(double now, IBattleChara[] party)
     {
         if (boss.Id == 0)
         {
             if (InBossEncounter() && Fight.Target is { } target && target.MaxHp > Player.Object!.MaxHp * 10)
+            {
                 boss = (target.GameObjectId, target.BaseId);
+                if (party.Any(x => x is IPlayerCharacter { IsDead: false } && Bursts.HelpsGroup(x.ClassJob.RowId, x.Level)))
+                    Others.Expect(pulledAt + FightPlan.FirstGroupBurst);
+            }
+
             return;
         }
 

@@ -104,6 +104,9 @@ public static class Healing
     /// <summary>The next heal needs the mana that an attack would cost.</summary>
     public static bool KeepsMana(IBattle b, Ward ward) => b.Mana < LastMana && ward.Patients.Any(x => x.Health < 0.7f && x.Loss > 0 || x.Health < 0.45f);
 
+    /// <summary>What brings back mana or whatever else heals are made of.</summary>
+    private static readonly uint[] Supplies = [Role.LucidDreaming, Scholar.Aetherflow, Scholar.Dissipation, Sage.Rhizomata, WhiteMage.ThinAir, WhiteMage.Assize];
+
     public static Help Next(IBattle b, Ward ward, IHealer healer)
     {
         if (b.Locked > 0.6f || ward.Patients.Count == 0)
@@ -125,6 +128,49 @@ public static class Healing
 
         var care = healer.Care(b, ward);
         return care.Choice.IsNone ? Spell(b, known, all, ward) : care;
+    }
+
+    /// <summary>Somebody presses a heal button, so a heal is wanted. This only chooses which one.</summary>
+    /// <param name="id">Who gets it, if it isn't for everybody.</param>
+    public static Help ByHand(IBattle b, Ward ward, IHealer healer, Aimed aimed, ulong id)
+    {
+        if (ward.Patients.FirstOrDefault(x => x.Id == id) is not { } patient)
+            return Help.None;
+        var isForAll = aimed == Aimed.Group;
+        var known = healer.Remedies(b).ToArray();
+        var all = known.Where(x => IsUsable(b, x)).ToArray();
+        var near = ward.Patients.Where(x => x.IsNear).ToArray();
+        var lowest = isForAll ? near.Min(x => x.Health) : patient.Health;
+
+        // With little health everything that comes at once is better than the next spell.
+        if (b.InFight && (b.Fits() || b.Locked <= 0.05f && lowest < 0.6f))
+        {
+            var abilities = all.Where(x => !x.IsSpell && (x.ForAll == isForAll || !isForAll && patient.IsNear) && (!x.IsBig || lowest < Hurt) && !(isForAll ? near : [patient]).All(p => HasIt(p, x))).ToArray();
+            var heal = abilities.Where(x => x.Heals && Gain(x) >= Potency(x) * 0.4f).MaxBy(x => Gain(x) * x.Worth - (x.IsBig ? 0.2f : 0));
+            if (heal is not null)
+                return Cast(b, heal, "Costs no attack", id);
+            if (healer.Next(b, aimed) is var supply && Supplies.Contains(supply.Skill))
+                return new(supply, 0);
+            if (healer.Care(b, ward) is { Choice.IsNone: false } care && Supplies.Contains(care.Choice.Skill))
+                return care;
+            var isHit = isForAll ? ward.HitForAllIn < 5 || near.Count(x => x.Loss > 0.02f) >= 2 : patient.Loss > 0.025f || ward.BigHitIn < 5 && (ward.BigHitAt == id || patient.IsTank);
+            if (isHit && abilities.FirstOrDefault(x => x.Protects && !x.IsBig && x.ForAll == isForAll) is { } guard)
+                return Cast(b, guard, "Takes away a part of the next hits", id);
+        }
+
+        // Whoever walks still sees a spell on the button, and can stop for it.
+        var spells = all.Where(x => x.IsSpell && x.ForAll == isForAll).ToArray();
+        if (spells.Length == 0)
+            spells = [.. known.Where(x => x.IsSpell && x.ForAll == isForAll && b.IsReady(x.Skill) && x.If?.Invoke(b) != false)];
+        if (spells.Length == 0)
+            return Help.None;
+        if (!isForAll && lowest >= 0.55f && spells.FirstOrDefault(x => x is { Later: > 0, Cast: 0 } && !HasIt(patient, x)) is { } over)
+            return Cast(b, over, "Heals for a while", id);
+        var spell = spells.MaxBy(x => Score(b, x, Gain(x)))!;
+        return Cast(b, spell, isForAll ? "Best heal for everybody now" : "Best heal for this one now", id);
+
+        float Gain(Remedy x) => isForAll ? UseForAll(x, ward) : Use(x, patient, ward);
+        float Potency(Remedy x) => (x.Now + x.Later * 0.6f) / 100 * (isForAll ? near.Sum(p => p.Strength) : patient.Strength);
     }
 
     private static bool IsUsable(IBattle b, Remedy x) =>

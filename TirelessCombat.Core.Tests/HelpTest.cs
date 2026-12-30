@@ -64,6 +64,44 @@ public class HelpTest
         Assert.Equal(float.PositiveInfinity, group.In(132));
     }
 
+    [Fact]
+    public void The_first_burst_of_the_others_is_a_guess()
+    {
+        var group = new GroupBurst();
+        group.Expect(107);
+        Assert.Equal(5, group.In(102), 0.01);
+        // Nobody did it, so there is nothing to wait for.
+        Assert.Equal(float.PositiveInfinity, group.In(107.1));
+        // They were earlier than expected.
+        group.Expect(207);
+        group.Look(204, true);
+        Assert.Equal(float.PositiveInfinity, group.In(205));
+        group.Forget();
+        Assert.Equal(float.PositiveInfinity, group.In(300));
+    }
+
+    [Fact]
+    public void Only_some_jobs_help_the_whole_group()
+    {
+        Assert.True(Bursts.HelpsGroup(22, 52));
+        Assert.False(Bursts.HelpsGroup(22, 51));
+        // Paladin, and a crafter.
+        Assert.False(Bursts.HelpsGroup(19, 100));
+        Assert.False(Bursts.HelpsGroup(8, 100));
+    }
+
+    /// <summary>At levels that weren't used to find the rule. Once with a group that bursts together, and once with one that never does.</summary>
+    [Theory]
+    [InlineData(1.15, 0.2)]
+    [InlineData(1, -0.1)]
+    public void To_wait_for_the_others_is_worth_it(double buff, double least)
+    {
+        var gains = Enum.GetValues<Played>().Where(x => Bursts.LeadOf(Arena.RotationOf(x)) is not null).ToDictionary(x => x, job => new[] { 56, 75, 96 }.Average(level =>
+            Enumerable.Range(0, 4).Average(luck => Openers.Run(job, level, 180, buff, luck, () => Arena.Own(job), true).Power / Openers.Run(job, level, 180, buff, luck, () => Arena.Own(job)).Power - 1) * 100));
+        Assert.True(gains.Values.Average() > least, $"{gains.Values.Average():0.00} %");
+        Assert.All(gains, x => Assert.True(x.Value > -0.7, $"{x.Key} {x.Value:0.00} %"));
+    }
+
     private static FightReport Play(Action<FightRecorder, double> at, Func<double, Moment> look, double length = 60)
     {
         var recorder = new FightRecorder();

@@ -19,6 +19,9 @@ namespace TirelessCombat.Simulator
     {
         [ThreadStatic]
         public static World World = null!;
+
+        /// <summary>When a countdown ends.</summary>
+        public static double PullAt { get; set; } = double.NegativeInfinity;
     }
 }
 
@@ -812,9 +815,9 @@ namespace WrathCombo.CustomComboNS.Functions
 
         public static float AnimationLock => (float)Math.Max(0, W.LockEnd - W.Now);
 
-        public static bool CountdownActive => false;
+        public static bool CountdownActive => CountdownRemaining > 0;
 
-        public static float CountdownRemaining => 0;
+        public static float CountdownRemaining => (float)Math.Max(0, Seam.PullAt - Seam.World.Now);
 
         public static TimeSpan TimeStoodStill => W.IsMoving ? TimeSpan.Zero : TimeSpan.FromSeconds(10);
 

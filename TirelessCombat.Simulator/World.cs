@@ -173,6 +173,12 @@ public sealed class World
     /// <summary>What the rotation is told about the next moments. Null if it has to do without.</summary>
     public Func<Outlook>? Outlook;
 
+    /// <summary>Seconds until the end of the countdown, 0 if nobody counts.</summary>
+    public double PullIn;
+
+    /// <summary>How long after the end of the countdown the first hit came. Below 0 if it was too early.</summary>
+    public double FirstHit = double.NaN;
+
     public double TurnLeft => Math.Max(0, this.TurnEnd - this.Now);
 
     public double Locked => Math.Max(0, Math.Max(this.LockEnd, this.CastEnd) - this.Now);

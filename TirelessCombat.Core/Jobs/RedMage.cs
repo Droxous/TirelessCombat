@@ -19,6 +19,9 @@ public sealed partial class RedMage : IRotation
 
     public int GroupFrom(IBattle b) => !b.Knows(Scatter) ? int.MaxValue : b.Knows(Impact) ? 2 : 3;
 
+    // The long cast is free before the fight, and the next one comes at once.
+    public Choice BeforePull(IBattle b, float left) => Countdown.Usual(this, b, left, b.Knows(Verthunder) ? b.Now(Verthunder) : 0);
+
     public Choice Next(IBattle b, Aimed aimed)
     {
         var turn = NextTurn(b, aimed);

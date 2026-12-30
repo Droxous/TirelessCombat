@@ -246,6 +246,10 @@ public sealed partial class Samurai : IRotation
         return b.FightLeft > 3 * b.Turn && (b.InReach(Hakaze) || aimed == Aimed.Group && b.Hits(Mangetsu) > 0);
     }
 
+    public Choice BeforePull(IBattle b, float left) =>
+        // It lasts 20 seconds, and the next one is ready earlier.
+        left < 11 && b.IsReady(MeikyoShisui) && b.Mine(HasMeikyoShisui) <= 0 ? new(MeikyoShisui, "The first hits work without a combo") : Countdown.Usual(this, b, left);
+
     public Choice Defend(IBattle b, Threat threat)
     {
         var eye = b.Now(ThirdEye);
