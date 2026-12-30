@@ -20,6 +20,14 @@ The choice of enemies, the automatic mode, the rotations of all 21 regular jobs 
 - **Never pulls more** than what already fights, unless you allow it. Lists for enemies to attack first and never, and signs over enemies count.
 - **Walks up to the enemy** with Tireless Navigation, when Tireless Boss doesn't do it.
 - **Only one plugin presses buttons.** While Wrath Combo or Rotation Solver runs, or the rotation of a boss plugin is on, Tireless Combat waits and says why.
+- **Plans the fight.** The burst waits a little when the boss is about to go away or to take more damage, or when your group bursts soon, but never so long that a use is lost. Tireless Boss tells what is coming, and what bosses did in earlier fights is remembered.
+- **Learns from your fights**: how hard enemies hit, how long they live, and how your group does. Where a group has had a hard time, it heals earlier, defends more and pulls less. You can switch this off, and make it forget everything.
+- **Checks pulls**: says whether your group can survive the next enemies, once it knows them, and doesn't pull more during a fight if it can't.
+- **Reports after each fight**: idle time, wasted resources, missed burst, deaths, and the three things that cost the most, with a hint how to do better. This also works when you press the buttons.
+- **Emergency button**: `/tcombat save` uses everything that keeps you and your group alive, for eight seconds.
+- **Tank swaps**, **food**, **potions** and **limit break**, each only if you turn it on.
+- **Only weakens** an enemy that a quest needs alive, down to the health you choose.
+- **Says what is wrong**: one line in the overview when nothing happens, and a list of the skills you haven't unlocked, with their quests.
 - **You decide.** The overview shows which plugin has control and since when, with a button to take it back. `/tcombat stop` stops everything at once.
 
 ## Commands
@@ -30,6 +38,9 @@ The choice of enemies, the automatic mode, the rotations of all 21 regular jobs 
 | `/tcombat auto` | fights, or stops |
 | `/tcombat stop` | stops at once, and takes control back from other plugins |
 | `/tcombat enemies` | opens the page about whom to attack |
+| `/tcombat save` | emergency: everything that keeps you and the group alive |
+| `/tcombat swap` | changes places with the other tank |
+| `/tcombat report` | opens the reports of the last fights |
 | `/tcombat first`, `/tcombat ignore` | puts the selected enemy on the list: always first, or never |
 | `/tcombat drg` | opens the skills of a job, here Dragoon |
 
@@ -62,12 +73,18 @@ About the fight, only under `TirelessCombat.*`:
 | `GetTarget` → ulong | the enemy that is attacked, or 0 |
 | `IsWalking` → bool | it walks up to an enemy by itself |
 | `GetHoldReason` → int | why nothing is pressed: 0 it fights, 1 it is off, 2 other players, 3 another plugin fights, 4 the boss plugin fights |
+| `GetTrouble` → string | in one line why nothing happens, or empty |
+| `CheckPull` → int | can the group survive the closest enemies: 0 nobody knows, 1 safe, 2 tight, 3 dangerous |
+| `GetMaxPull` → int | how many enemies like these should work at once, or 0 if nobody knows |
+| `IsGroupWeak` → bool | the group had a hard time in this place lately |
+| `CallEmergency` | the same as `/tcombat save` |
+| `SetSpared` (uint baseId, int percent) | this kind of enemy is only weakened, down to this percent of its health. 0 ends it |
 
 `SetAutoRotationConfigState` also takes 100 for `DPSRotationMode` (1): the choice by role. Wrath Combo doesn't know that one.
 
 ## Your data
 
-Nothing about your fights or about players leaves your computer.
+Nothing about your fights or about players leaves your computer. What it learns is in `learned.json` in the folder of its settings, without any names of players. Reports show the names of allies who died, and are gone when the plugin is closed.
 
 ## Build
 

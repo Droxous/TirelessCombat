@@ -124,7 +124,7 @@ If you want it checked, look at [this page](https://www.thebalanceffxiv.com/jobs
 | Invulnerability | W, R; B for two tanks | **Better**: at the last moment, not at full health |
 | Tank stance | R, B; W in some cases | **Better**: only one tank has it, also Gladiator and Marauder |
 | Take enemies off others (Provoke) | R from 5 yalms, B | **Better**: at any distance, also for NPCs |
-| Tank swap | nobody | **New**: when a debuff asks for it. Off by default with real players |
+| Tank swap | nobody | **New**: when a debuff asks for it. Off by default |
 | Hand over enmity (Shirk) | W and R by hand | Part of the tank swap |
 | Protect others: Cover, Intervention, Clemency | R, B partly | **Better**: for whoever is about to die |
 | Interrupt and stun | W, R, B | **Better**: only what is worth it, not two players at once if it can be seen |
@@ -321,8 +321,8 @@ BossMod Reborn answers under its own name (`BossModReborn.*`). Tireless Combat u
 
 | Plugin | Change | State |
 |---|---|---|
-| **Tireless Boss** | Leaves the fight to Tireless Combat while it goes on moving, and tells what it knows. Comes back by itself after 3 seconds if Tireless Combat crashes | On the branch `tireless-combat-calls`, tested without the game, not merged |
-| **Tireless Duty** | Uses Tireless Combat first. Gets control back after a job change. Switches on before setting options | On the branch `tireless-combat`, tested without the game, not merged |
+| **Tireless Boss** | Leaves the fight to Tireless Combat while it goes on moving, and tells what it knows. Comes back by itself after 3 seconds if Tireless Combat crashes | Done, in Tireless Boss 1.2.0.0. Tested without the game |
+| **Tireless Duty** | Uses Tireless Combat first. Gets control back after a job change. Switches on before setting options | Done. Tested without the game |
 | **Tireless** | Should name Tireless Combat as a combat plugin, and start it in story fights | Waiting, because work is going on there. Until then, choosing Wrath Combo as the combat plugin should work, because it uses the old names. Its plugin page will still call Wrath Combo missing |
 | **Aethervault** | Lists Tireless Combat after its first release | Done |
 
@@ -348,7 +348,7 @@ On top of that, my ideas:
 | **10** | **Party of several own characters** | Your characters share out burst, raises and defensive skills, without the internet, only on this computer | large |
 | **11** | **Training dummy test** | Plays or watches one minute at a dummy and compares it with the simulator | medium |
 
-8 helps most with finding mistakes, so I would build it early.
+1 to 8 are built, as recommended. 7 has no list of quests: you set the enemy and its health under Safety, or another plugin does it through a call. 9 to 11 aren't.
 
 ---
 
