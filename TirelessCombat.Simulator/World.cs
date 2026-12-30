@@ -1,0 +1,381 @@
+using TirelessCombat.Core.Jobs;
+
+namespace TirelessCombat.Simulator;
+
+/// <summary>An enemy made of numbers. Health is counted in potency, the strength that the texts of the skills name.</summary>
+public sealed class Dummy(double health)
+{
+    public double Health = health;
+    public double MaxHealth = health;
+
+    /// <summary>In yalms, from edge to edge.</summary>
+    public double Distance;
+
+    /// <summary>Seconds until it hits the character again.</summary>
+    public double NextHit = 1;
+
+    /// <summary>When the own effects on it end.</summary>
+    public readonly Dictionary<uint, double> Effects = [];
+
+    /// <summary>What they do every three seconds.</summary>
+    public readonly Dictionary<uint, double> Burning = [];
+
+    public bool IsAlive => this.Health > 0;
+}
+
+/// <summary>The clock, the character and the enemies. It knows the rules of the game that are the same for all jobs.</summary>
+public sealed class World
+{
+    public const double Step = 0.05;
+
+    /// <summary>What the way to the server adds to each skill.</summary>
+    private const double Delay = 0.04;
+
+    private const double Speed = 6;
+
+    public readonly JobRules Rules;
+    public readonly int Level;
+    public readonly List<Dummy> Enemies = [];
+    public readonly Dictionary<uint, double> Used = [];
+    public readonly List<uint> Woven = [];
+    public readonly List<(double At, uint Skill)> Log = [];
+    private readonly Dictionary<uint, double> fullAt = [];
+    private readonly Dictionary<uint, double> effects = [];
+    private readonly Dictionary<uint, int> stacks = [];
+    private readonly HashSet<uint> learned;
+
+    public double Now;
+    public double TurnEnd;
+    public double LockEnd;
+    public double CastEnd;
+    public uint Combo;
+    public double ComboEnd;
+    public int Mana = 10000;
+    public Dummy? Target;
+    public bool InFight;
+    public double FightStart;
+    public double Damage;
+
+    /// <summary>Which of the last weaponskills were pressed later than possible.</summary>
+    public double Idle;
+
+    /// <summary>Of the character, 0 to 1.</summary>
+    public double HealthShare = 1;
+
+    /// <summary>What one hit of an enemy costs without any defence, as a part of all health.</summary>
+    public double EnemyHit;
+
+    /// <summary>What the others heal in a second, as a part of all health.</summary>
+    public double Healing;
+
+    public double LowestHealth = 1;
+    public double Suffered;
+    public int Deaths;
+    public bool IsBoss;
+    public bool HasGroup;
+
+    /// <summary>Seconds until a big hit, 0 if none is announced.</summary>
+    public double BigHitIn;
+
+    public bool BigHitIsForAll;
+
+    private (uint Skill, Dummy? Target)? casting;
+    private double nextAuto;
+    private double nextTick = 3;
+
+    public World(JobRules rules, int level)
+    {
+        this.Rules = rules;
+        this.Level = level;
+        this.learned = [.. rules.Facts.Where(x => x.Level <= level).Select(x => x.Id)];
+        rules.Start(this);
+    }
+
+    public IEnumerable<Dummy> Alive => this.Enemies.Where(x => x.IsAlive);
+
+    public double TurnLeft => Math.Max(0, this.TurnEnd - this.Now);
+
+    public double Locked => Math.Max(0, Math.Max(this.LockEnd, this.CastEnd) - this.Now);
+
+    public bool IsMoving => this.Target is { Distance: > 3 };
+
+    public bool Knows(uint skill) => this.learned.Contains(skill);
+
+    public SkillFact? Fact(uint skill) => this.Rules.FactOf(skill);
+
+    public bool Has(uint effect) => this.Left(effect) > 0;
+
+    public double Left(uint effect) => Math.Max(0, this.effects.GetValueOrDefault(effect) - this.Now);
+
+    public int Stacks(uint effect) => this.Has(effect) ? this.stacks.GetValueOrDefault(effect, 1) : 0;
+
+    public void Give(uint effect, double length, int count = 1)
+    {
+        this.effects[effect] = this.Now + length;
+        this.stacks[effect] = count;
+    }
+
+    public void Take(uint effect) => this.effects.Remove(effect);
+
+    public void TakeOne(uint effect)
+    {
+        if (--this.stacks[effect] <= 0)
+            this.Take(effect);
+    }
+
+    public int MaxCharges(uint skill) => this.Rules.Charges(skill, this.Level);
+
+    public double WaitForAll(uint skill) => Math.Max(0, this.fullAt.GetValueOrDefault(this.Rules.CooldownOf(skill)) - this.Now);
+
+    public int Charges(uint skill)
+    {
+        var fact = this.Fact(skill);
+        if (fact is null || fact.Kind != SkillKind.Ability)
+            return this.TurnLeft <= 0 ? 1 : 0;
+        return this.MaxCharges(skill) - (int)Math.Ceiling(this.WaitForAll(skill) / fact.Recast - 1e-9);
+    }
+
+    public double Wait(uint skill)
+    {
+        var fact = this.Fact(skill);
+        if (fact is null || fact.Kind != SkillKind.Ability)
+            return this.TurnLeft;
+        return Math.Max(0, this.WaitForAll(skill) - fact.Recast * (this.MaxCharges(skill) - 1));
+    }
+
+    public bool IsInReach(uint skill, Dummy? enemy) =>
+        this.Fact(skill) is { } fact && (fact.Range == 0 ? fact.Radius == 0 || enemy is null || enemy.Distance <= fact.Radius : enemy is not null && enemy.Distance <= fact.Range);
+
+    public IEnumerable<Dummy> HitBy(uint skill, Dummy? target)
+    {
+        if (this.Fact(skill) is not { } fact)
+            return [];
+        if (fact.Shape == SkillShape.One)
+            return target is { IsAlive: true } ? [target] : [];
+        return this.Alive.Where(x => fact.Range == 0 ? x.Distance <= fact.Radius : target is not null && Math.Abs(x.Distance - target.Distance) <= fact.Radius);
+    }
+
+    /// <summary>What the rotation wants. True if the game would have done it.</summary>
+    public bool Use(uint skill, Dummy? target)
+    {
+        if (skill == 0 || !this.Knows(skill) || this.Fact(skill) is not { } fact || this.Now < this.LockEnd || this.Now < this.CastEnd)
+            return false;
+        if (this.Rules.Now(this, skill) != skill || !this.Rules.IsAllowed(this, skill) || this.Mana < this.Rules.ManaFor(skill))
+            return false;
+        if (fact.Range > 0 && (target is not { IsAlive: true } || target.Distance > fact.Range))
+            return false;
+
+        if (fact.Kind == SkillKind.Ability)
+        {
+            if (this.Charges(skill) < 1)
+                return false;
+            var group = this.Rules.CooldownOf(skill);
+            this.fullAt[group] = Math.Max(this.Now, this.fullAt.GetValueOrDefault(group)) + fact.Recast;
+            this.Woven.Add(skill);
+            this.LockEnd = this.Now + this.Rules.LockOf(skill) + Delay;
+            this.Apply(skill, target);
+            return true;
+        }
+
+        if (this.TurnLeft > 0)
+            return false;
+        var cast = this.Rules.CastOf(this, skill);
+        if (cast > 0 && this.IsMoving)
+            return false;
+        if (this.InFight)
+            this.Idle += Math.Max(0, this.Now - Math.Max(this.TurnEnd, this.FightStart));
+        this.Woven.Clear();
+        this.TurnEnd = this.Now + 2.5;
+        if (cast > 0)
+        {
+            this.CastEnd = this.Now + cast;
+            this.casting = (skill, target);
+        }
+        else
+        {
+            this.LockEnd = this.Now + this.Rules.LockOf(skill) + Delay;
+            this.Apply(skill, target);
+        }
+
+        return true;
+    }
+
+    /// <summary>Hits everything the skill reaches.</summary>
+    /// <param name="others">What part of it the enemies behind the first one get.</param>
+    public void Hit(uint skill, Dummy? target, double potency, double others = 1, double factor = 1)
+    {
+        foreach (var enemy in this.HitBy(skill, target).ToArray())
+            this.Hurt(enemy, (enemy == target || target is null || !this.HitBy(skill, target).Contains(target) ? potency : potency * others) * this.Rules.Power(this) * factor);
+    }
+
+    public void Burn(uint effect, Dummy? target, double potency, double length)
+    {
+        if (target is not { IsAlive: true })
+            return;
+        target.Effects[effect] = this.Now + length;
+        target.Burning[effect] = potency * this.Rules.Power(this);
+    }
+
+    /// <summary>One step of the clock.</summary>
+    /// <param name="friends">What the others in the group do in a second.</param>
+    /// <param name="friendsHitAll">They hit everything, not only the target.</param>
+    public void Move(double friends, bool friendsHitAll)
+    {
+        this.Now += Step;
+        if (this.casting is { } cast && this.Now >= this.CastEnd)
+        {
+            this.casting = null;
+            this.LockEnd = this.Now + 0.1;
+            this.Apply(cast.Skill, cast.Target);
+        }
+
+        if (this.Now >= this.ComboEnd)
+            this.Combo = 0;
+        this.Rules.Pass(this);
+        foreach (var enemy in this.Alive.Where(x => x.Distance > 2))
+            enemy.Distance = Math.Max(2, enemy.Distance - Speed * Step);
+
+        if (this.Now >= this.nextTick)
+        {
+            this.nextTick += 3;
+            this.Mana = Math.Min(10000, this.Mana + 200);
+            foreach (var enemy in this.Alive.ToArray())
+            {
+                foreach (var (effect, potency) in enemy.Burning)
+                {
+                    if (enemy.Effects[effect] >= this.Now)
+                        this.Hurt(enemy, potency);
+                }
+            }
+        }
+
+        this.Suffer();
+        if (this.InFight && this.Target is { IsAlive: true, Distance: <= 3 } target)
+        {
+            if (this.Now >= this.nextAuto && this.casting is null)
+            {
+                this.nextAuto = this.Now + this.Rules.AutoDelay;
+                this.Hurt(target, 90 * this.Rules.AutoDelay / 3 * this.Rules.Power(this));
+                this.Rules.OnAuto(this);
+            }
+
+            if (friends > 0)
+            {
+                var hit = friendsHitAll ? this.Alive.ToArray() : [target];
+                foreach (var enemy in hit)
+                    enemy.Health -= friends * Step / hit.Length;
+            }
+        }
+    }
+
+    /// <summary>The enemies hit back, one after the other, each of them every three seconds.</summary>
+    private void Suffer()
+    {
+        this.HealthShare = Math.Min(1, this.HealthShare + this.Healing * Step);
+        if (this.EnemyHit <= 0)
+            return;
+        foreach (var enemy in this.Alive.Where(x => x.Distance <= 3))
+        {
+            enemy.NextHit -= Step * (this.Rules.Slows(this) ? 1 / 1.2 : 1);
+            if (enemy.NextHit > 0)
+                continue;
+            enemy.NextHit += 3;
+            this.Take(this.EnemyHit * this.Rules.Weakened(this, enemy));
+        }
+    }
+
+    /// <summary>The character loses health.</summary>
+    /// <param name="part">Of all health, before the own defence.</param>
+    public void Take(double part)
+    {
+        part *= this.Rules.Defence(this);
+        this.Suffered += part;
+        this.HealthShare -= part;
+        this.LowestHealth = Math.Min(this.LowestHealth, this.HealthShare);
+        if (this.HealthShare > 0)
+            return;
+        this.Deaths++;
+        this.HealthShare = 1;
+    }
+
+    private void Hurt(Dummy enemy, double potency)
+    {
+        // What goes beyond the last bit of health is no gain.
+        this.Damage += Math.Min(Math.Max(0, enemy.Health), potency);
+        enemy.Health -= potency;
+    }
+
+    private void Apply(uint skill, Dummy? target)
+    {
+        this.Used[skill] = this.Now;
+        this.Log.Add((this.Now, skill));
+        this.Mana -= this.Rules.ManaFor(skill);
+        this.Rules.Apply(this, skill, target);
+    }
+
+    public void SetCombo(uint skill)
+    {
+        this.Combo = skill;
+        this.ComboEnd = this.Now + 30;
+    }
+}
+
+/// <summary>What the skills of one job do.</summary>
+public abstract class JobRules(SkillFact[] facts)
+{
+    private readonly Dictionary<uint, SkillFact> byId = facts.ToDictionary(x => x.Id);
+
+    public SkillFact[] Facts => facts;
+
+    public abstract double AutoDelay { get; }
+
+    public SkillFact? FactOf(uint skill) => this.byId.GetValueOrDefault(skill);
+
+    public virtual void Start(World w)
+    {
+    }
+
+    public virtual int Charges(uint skill, int level) => this.byId[skill].Charges;
+
+    /// <summary>Skills that share a recast time.</summary>
+    public virtual uint CooldownOf(uint skill) => skill;
+
+    public virtual uint Now(World w, uint skill) => skill;
+
+    public virtual bool IsAllowed(World w, uint skill) => true;
+
+    public virtual int ManaFor(uint skill) => 0;
+
+    public virtual double CastOf(World w, uint skill) => this.byId[skill].Cast;
+
+    public virtual double LockOf(uint skill) => 0.6;
+
+    public abstract double Buffs(World w);
+
+    /// <summary>Part of all hits that are critical, without buffs.</summary>
+    public static double CriticalRate(int level) => 0.05 + 0.15 * level / 100;
+
+    public static double CriticalStrength(int level) => 1.4 + 0.2 * level / 100;
+
+    public virtual double CriticalBonus(World w) => 0;
+
+    /// <summary>How much one potency does now, with the average luck.</summary>
+    public double Power(World w) => this.Buffs(w) * (1 + (CriticalRate(w.Level) + this.CriticalBonus(w)) * (CriticalStrength(w.Level) - 1));
+
+    /// <summary>Which part of a hit gets through.</summary>
+    public virtual double Defence(World w) => 1;
+
+    public virtual double Weakened(World w, Dummy enemy) => 1;
+
+    public virtual bool Slows(World w) => false;
+
+    public virtual void OnAuto(World w)
+    {
+    }
+
+    public virtual void Pass(World w)
+    {
+    }
+
+    public abstract void Apply(World w, uint skill, Dummy? target);
+}

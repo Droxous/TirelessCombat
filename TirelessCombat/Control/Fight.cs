@@ -10,7 +10,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TirelessCombat.Core;
+using TirelessCombat.Core.Jobs;
 using WrathCombo.AutoRotation;
+using WrathCombo.Combos.PvE;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
 using WrathCombo.Services;
@@ -28,6 +30,8 @@ internal static unsafe class Fight
     /// <summary>The sign of the game at each place of its list: attack 1 to 5, bind 1 to 3, ignore 1 and 2, four shapes, attack 6 to 8.</summary>
     private static readonly int[] Signs = [1, 2, 3, 4, 5, 0, 0, 0, -1, -1, 0, 0, 0, 0, 6, 7, 8];
 
+    private static readonly uint[] Stances = [PLD.Buffs.IronWill, WAR.Buffs.Defiance, DRK.Buffs.Grit, GNB.Buffs.RoyalGuard];
+
     private static readonly Selection Selection = new();
     private static readonly Approach Approach = new();
     private static readonly FightWatch Watch = new();
@@ -38,6 +42,26 @@ internal static unsafe class Fight
     private static bool bossMoves;
     private static bool canWalk;
     private static bool othersWalk;
+    private static uint powerKey;
+    private static readonly HealthWatch MyHealth = new();
+
+    /// <summary>How long everybody will live.</summary>
+    public static LifeWatch Lives { get; } = new();
+
+    /// <summary>What the character has to expect.</summary>
+    public static Threat Threat { get; private set; } = new() { Health = 1, BigHitIn = float.PositiveInfinity, HitForAllIn = float.PositiveInfinity };
+
+    /// <summary>The group, and the people of the story who are attacked.</summary>
+    public static IReadOnlyList<Ally> Allies { get; private set; } = [];
+
+    public static bool HasHealer { get; private set; }
+
+    public static bool OtherTankHasStance { get; private set; }
+
+    public static bool InDuty { get; private set; }
+
+    /// <summary>The plugin presses the buttons itself.</summary>
+    public static bool Presses { get; private set; }
 
     public static TargetRules Rules { get; private set; } = new();
 
@@ -70,8 +94,10 @@ internal static unsafe class Fight
         if (now - looked < Every && now >= looked && !lostTarget)
             return;
         looked = now;
+        Presses = presses;
 
         Look(settings);
+        Measure();
         Choice = TargetPicker.Pick(enemies.Values, Rules);
         if (presses)
             Select(settings);
@@ -81,6 +107,7 @@ internal static unsafe class Fight
 
     public static void Stop()
     {
+        Presses = false;
         Walker.Stop();
         Choice = TargetChoice.None;
         enemies = [];
@@ -102,6 +129,9 @@ internal static unsafe class Fight
         Selection.SetHere(target.GameObjectId);
         Svc.Targets.Target = target;
     }
+
+    /// <summary>It already fights with the player, the group or an ally.</summary>
+    public static bool IsFighting(ulong enemy) => enemies.TryGetValue(enemy, out var known) && known.IsFighting;
 
     /// <summary>A skill that hits several enemies would also hit one that doesn't fight yet, and that isn't allowed.</summary>
     public static bool WouldPull(uint skill, IGameObject? target) =>
@@ -159,6 +189,10 @@ internal static unsafe class Fight
         }
 
         enemies = found;
+        InDuty = inDuty;
+        HasHealer = party.Any(x => !x.IsDead && x.GetRole() == CombatRole.Healer);
+        OtherTankHasStance = party.Any(x => !x.IsDead && Stances.Any(stance => x.HasStatus(stance, true)));
+        Allies = AlliesOf(party, found, me);
         AlliesNeedHelp = inDuty && party.Length == 0 && found.Values.Any(x => x is { IsFighting: true, Aim: Aim.Friend });
         var selected = Svc.Targets.Target;
         var demanded = BossCalls.DemandedTarget;
@@ -184,6 +218,59 @@ internal static unsafe class Fight
             CanWalk = canWalk || bossMoves,
             FightsBack = settings.FightsBack,
         };
+    }
+
+    private static Ally[] AlliesOf(IBattleChara[] party, Dictionary<ulong, Enemy> found, IBattleChara me)
+    {
+        // Whoever is attacked and isn't an enemy belongs to us, also when it is somebody of the story outside of the group.
+        var attacked = found.Values.Where(x => x is { IsFighting: true, Aim: Aim.Friend or Aim.Tank })
+            .Select(x => (((ulong?)x.Id).GetObject() as IBattleChara)?.TargetObject).OfType<IBattleChara>().Where(x => x.GameObjectId != me.GameObjectId)
+            .DistinctBy(x => x.GameObjectId).ToDictionary(x => x.GameObjectId);
+        return [.. party.Concat(attacked.Values).DistinctBy(x => x.GameObjectId).Where(x => !x.IsDead && x.MaxHp > 0)
+            .Select(x => new Ally(x.GameObjectId, (float)x.CurrentHp / x.MaxHp, attacked.ContainsKey(x.GameObjectId)))];
+    }
+
+    /// <summary>How fast everybody loses health.</summary>
+    private static void Measure()
+    {
+        var at = Environment.TickCount64 / 1000.0;
+        var me = Player.Object!;
+        MyHealth.Look(at, me.MaxHp == 0 ? 1 : (double)me.CurrentHp / me.MaxHp);
+        var hasBoss = Guard.Boss == Partnership.Agreed;
+        var bigHit = hasBoss ? BossCalls.BigHitIn : float.PositiveInfinity;
+        var hitForAll = hasBoss ? BossCalls.HitForAllIn : float.PositiveInfinity;
+        // Without Tireless Boss only what can be seen in the game.
+        if (bigHit > 3 && HasIncomingTankBusterEffect())
+            bigHit = 2;
+        if (hitForAll > 3 && GroupDamageIncoming())
+            hitForAll = 2;
+        Threat = new Threat
+        {
+            Health = me.MaxHp == 0 ? 1 : (float)me.CurrentHp / me.MaxHp,
+            Loss = MyHealth.Loss,
+            Attackers = enemies.Values.Count(x => x is { IsFighting: true, Aim: Aim.Me }),
+            BigHitIn = bigHit,
+            HitForAllIn = hitForAll,
+        };
+
+        // How strong the group is depends on who is there.
+        var key = (uint)Player.Job * 10000 + (uint)Player.Level / 10 * 100 + (uint)Math.Min(Allies.Count, 99);
+        var usual = Service.Configuration.RotationConfig.UsualPower;
+        if (key != powerKey && Watch.State != FightState.Fighting)
+        {
+            powerKey = key;
+            Lives.Usual = usual.GetValueOrDefault(key);
+        }
+
+        var before = Lives.Usual;
+        // A training dummy doesn't die.
+        Lives.Look(at, enemies.Values.Where(x => x.IsFighting && x.Aim is Aim.Me or Aim.Tank or Aim.Friend && ((ulong?)x.Id).GetObject() is { } enemy && !IsDummy(enemy)).Select(x => (x.Id, (double)x.Health)),
+            // Many enemies only leave for a while, and that isn't our work.
+            x => ((ulong?)x).GetObject() is IBattleChara { IsDead: true } or IBattleChara { CurrentHp: 0 });
+        if (Lives.Usual == before)
+            return;
+        usual[powerKey] = Lives.Usual;
+        Service.Configuration.Save();
     }
 
     private static Aim AimOf(IBattleChara enemy, IBattleChara me, HashSet<ulong> friends, IBattleChara? tank, bool inDuty)

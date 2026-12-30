@@ -43,6 +43,9 @@ internal static class OverviewPage
             if (reason is HoldReason.None && Fight.Target is { } target)
             {
                 Widgets.TextWrapped($"{target.Name.TextValue}: {TargetsPage.Explain(Fight.Choice.Reason)}", Theme.Colors.Text);
+                var last = AutoRotationController.Suggestion;
+                if (Environment.TickCount64 - last.At < 5000 && OwnRotation.WhyOf(last.Action) is { } why)
+                    Widgets.TextWrapped($"{last.Action.ActionName()}: {why}", Theme.Colors.Muted);
                 if (TargetsPage.Explain(Fight.Walk) is { } walk)
                     Widgets.TextWrapped(walk, Fight.Walk == Walk.Impossible ? Theme.Warning : Theme.Colors.Muted);
             }
@@ -56,6 +59,8 @@ internal static class OverviewPage
         ImGui.TextUnformatted($"{Player.Job.Name()}, level {Player.Level}");
         ImGui.SameLine();
         ImGui.TextColored(Theme.Colors.Muted, isReady ? $"{P.IPCSearch.ActiveJobPresets} features on" : "no feature is on for this job");
+        if (SkillCheck.Changes.Length > 0)
+            Widgets.TextWrapped("A game patch has changed skills of this job. See Rotations.", Theme.Warning);
         if (isReady)
             return;
         Widgets.TextWrapped("Without a feature it doesn't know which skills to use.", Theme.Colors.Muted);

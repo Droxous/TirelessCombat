@@ -1,4 +1,6 @@
+using TirelessCombat.Control;
 using TirelessCombat.Core;
+using TirelessCombat.Core.Jobs;
 using WrathCombo.Extensions;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 
@@ -54,6 +56,7 @@ internal partial class DRG
     }
 
     private static bool IsDisembowelPath() =>
+        OwnRotation.IsPlaying ? Dragoon.WantsDisembowel(OwnRotation.Battle) :
         ActionLearned(Disembowel) &&
         (ActionLearned(ChaosThrust) && ChaosDebuff is null &&
          CurrentTarget.CanApplyStatus(ChaoticList[OriginalHook(ChaosThrust)]) ||

@@ -1,0 +1,71 @@
+using ECommons.ExcelServices;
+using ECommons.GameHelpers;
+using Genesis;
+using WrathCombo.Extensions;
+using TirelessCombat.Control;
+using WrathCombo.Services;
+
+namespace TirelessCombat.UI;
+
+/// <summary>Who plays the simple mode, and where the rotation of the job comes from.</summary>
+internal static class RotationsPage
+{
+    public static void Draw()
+    {
+        var config = Service.Configuration.RotationConfig;
+        var changed = false;
+        if (Player.Available)
+            DrawState();
+
+        Widgets.Section("Simple mode");
+        var who = config.PlaysOwnRotations ? 0 : 1;
+        Widgets.Segments("whoplays", ["Tireless Combat", "Wrath Combo"], ref who);
+        if (who == 0 != config.PlaysOwnRotations)
+        {
+            config.PlaysOwnRotations = who == 0;
+            changed = true;
+        }
+
+        Widgets.TextWrapped("Tireless Combat has its own rotations for Dragoon, Lancer, Paladin and Gladiator so far. All other jobs, and the detailed mode of every job, play those of Wrath Combo.", Theme.Colors.Muted);
+
+        Widgets.Section("In a duty");
+        changed |= Widgets.CheckRow("Keep the tank stance on", ref config.KeepsStance, "Unless another tank already has it. Only when it fights for you.");
+        changed |= Widgets.CheckRow("Protect allies", ref config.ProtectsAllies, "Paladin: Cover, Intervention, Divine Veil, and Clemency when there is no healer. Only when it fights for you.");
+        if (changed)
+            Service.Configuration.Save();
+
+        if (OwnRotation.Knowledge is not var (sources, _))
+            return;
+        Widgets.Section("Where it comes from");
+        Widgets.TextWrapped($"{sources.Job}, checked with patch {sources.Patch}.", Theme.Colors.Text);
+        foreach (var source in sources.From)
+            Widgets.TextWrapped(source, Theme.Colors.Muted);
+        Widgets.Section("Where they disagree");
+        foreach (var note in sources.Notes)
+            Widgets.TextWrapped(note, Theme.Colors.Muted);
+    }
+
+    private static void DrawState()
+    {
+        using var card = Widgets.Card();
+        ImGui.TextUnformatted($"{Player.Job.Name()}, level {Player.Level}");
+        if (!OwnRotation.IsPlaying)
+        {
+            Widgets.TextWrapped("Plays the rotation of Wrath Combo.", Theme.Colors.Muted);
+            return;
+        }
+
+        var group = OwnRotation.GroupNow;
+        Widgets.TextWrapped(group > 20 ? "Plays the rotation of Tireless Combat. There is no skill for groups yet." : $"Plays the rotation of Tireless Combat. Hits groups all at once from {group} enemies on, unless you set another number under Automatic.", Theme.Colors.Muted);
+        var changes = SkillCheck.Changes;
+        if (changes.Length == 0)
+        {
+            Widgets.TextWrapped("All its skills are as expected.", Theme.Colors.Muted);
+            return;
+        }
+
+        Widgets.TextWrapped("A game patch has changed these skills. The rotation may play wrong until it is updated:", Theme.Warning);
+        foreach (var change in changes)
+            Widgets.TextWrapped(change, Theme.Warning);
+    }
+}

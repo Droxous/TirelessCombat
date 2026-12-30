@@ -326,6 +326,10 @@ internal unsafe class AutoRotationController
             }
         }
 
+        // Tank stance, and skills for allies
+        if (OwnRotation.Support() is var (support, friend) && Press(support, friend))
+            return;
+
         // SGE Kardia logic
         if (Player.Job is Job.SGE && cfg.HealerSettings.ManageKardia)
             UpdateKardiaTarget();
@@ -908,7 +912,7 @@ internal unsafe class AutoRotationController
                     if (singleTargetModeTarget >= maxHit)
                         target = st;
 
-                    if (cfg.DPSSettings.DPSAoETargets == null || maxHit < cfg.DPSSettings.DPSAoETargets)
+                    if (cfg.DPSSettings.DPSAoETargets == null || maxHit < (OwnRotation.GroupFrom(preset) ?? cfg.DPSSettings.DPSAoETargets))
                         return false;
 
                     if (Fight.WouldPull(OriginalHook(gameAct), target))
@@ -995,6 +999,12 @@ internal unsafe class AutoRotationController
 
             OverrideTarget = target ?? OverrideTarget;
             var outAct = OriginalHook(InvokeCombo(preset, attributes, ref gameAct, target));
+            if (attributes.AutoAction!.IsHeal is false && OwnRotation.Other is { } other)
+            {
+                target = other;
+                targetId = other.GameObjectId;
+            }
+
             if (outAct >= All.Items)
             {
                 Svc.Log.Debug($"Using item {outAct.ActionName()}");

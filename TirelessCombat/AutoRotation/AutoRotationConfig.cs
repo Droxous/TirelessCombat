@@ -31,6 +31,18 @@ public class AutoRotationConfig
     /// <summary>Attack back when nothing is selected, also when the player or another plugin does the choosing.</summary>
     public bool FightsBack = true;
 
+    /// <summary>The simple mode plays the rotations of Tireless Combat where there is one. Otherwise those of Wrath Combo.</summary>
+    public bool PlaysOwnRotations = true;
+
+    /// <summary>A tank keeps the stance on in duties, unless another tank has it.</summary>
+    public bool KeepsStance = true;
+
+    /// <summary>Skills that help others, also without being a healer.</summary>
+    public bool ProtectsAllies = true;
+
+    /// <summary>How much health enemies lose in a second, learned from fights. The key is made of job, level and group.</summary>
+    public Dictionary<uint, double> UsualPower = [];
+
     /// <summary>The good defaults of 0.2 were put in place once.</summary>
     public bool HasNewDefaults;
 

@@ -53,6 +53,12 @@ internal sealed class BossCalls : IBossCalls
     /// <summary>Whether the character has to leave the place where it stands.</summary>
     public static bool IsInDanger => First<(int Level, float, float, bool, bool, float)>("Survival.GetDanger") is { Level: >= 3 };
 
+    /// <summary>Seconds until a big hit at a tank. Infinite if none is known.</summary>
+    public static float BigHitIn => First<float>("Hints.NextTankbusterDamageIn") ?? float.PositiveInfinity;
+
+    /// <summary>Seconds until a hit at everybody. Infinite if none is known.</summary>
+    public static float HitForAllIn => First<float>("Hints.NextRaidwideDamageIn") ?? float.PositiveInfinity;
+
     /// <summary>0 if the skill may be used now. It is held back when the character would be caught by something.</summary>
     public static int ShouldHold(uint skill, ulong target, float castTime) => First<uint, ulong, float, int>("Survival.ShouldHold", skill, target, castTime) ?? 0;
 

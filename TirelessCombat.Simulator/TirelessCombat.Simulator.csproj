@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plays the rotations against enemies made of numbers. Not part of the plugin. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Platforms>x64;AnyCPU</Platforms>
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414;CS8632;CS1574;CS1734</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TirelessCombat.Core\TirelessCombat.Core.csproj" />
+    <InternalsVisibleTo Include="TirelessCombat.Core.Tests" />
+  </ItemGroup>
+  <!-- The rotations of Wrath Combo, the very files of the plugin, played as the opponent. -->
+  <ItemGroup>
+    <Compile Include="..\TirelessCombat\Combos\PvE\DRG\DRG_Simple.cs" Link="Old\DRG_Simple.cs" />
+    <Compile Include="..\TirelessCombat\Combos\PvE\DRG\DRG_Helper.cs" Link="Old\DRG_Helper.cs" />
+    <Compile Include="..\TirelessCombat\Combos\PvE\PLD\PLD_Simple.cs" Link="Old\PLD_Simple.cs" />
+    <Compile Include="..\TirelessCombat\Combos\PvE\PLD\PLD_Helper.cs" Link="Old\PLD_Helper.cs" />
+  </ItemGroup>
+</Project>

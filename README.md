@@ -4,13 +4,16 @@ A Dalamud plugin for FFXIV that fights for you, or puts a whole rotation on one 
 
 > **New, and not tested in the running game yet.** Everything that touches the game only compiles against the current Dalamud so far. Start at a training dummy.
 
-The choice of enemies and the automatic mode are its own. The rotations are still those of Wrath Combo. What comes next is in the [comparison list](docs/COMPARISON.md).
+The choice of enemies and the automatic mode are its own. Dragoon and Paladin have their own rotations, the other jobs still play those of Wrath Combo. What comes next is in the [comparison list](docs/COMPARISON.md).
 
 ## What it does
 
 - **Every combat job**, the base classes and the limited jobs: attacks, heals, shields, defensive skills, interrupts, cleansing and raising.
 - **Automatic**, **one button** for playing by hand, or **only suggestions** in a small window. Against other players there is only the one-button mode.
 - **Works right away.** A job without any chosen skills gets the simple mode the first time it fights.
+- **Own rotations for Dragoon and Paladin**, with Lancer and Gladiator, from level 1 to 100. How they compare with the old ones, and where they are worse, is in the [results](docs/ROTATIONS.md).
+- **Says why** it chose a skill, and warns when a game patch has changed one of the skills.
+- **Defends itself.** Paladins use one strong skill after the other instead of all at once, keep the tank stance on in duties, and protect allies.
 - **Picks enemies by role.** Tanks take enemies off the others, everybody else helps the tank or protects allies, also in story fights. When one enemy dies, the next one follows at once.
 - **Fights back**, also while you or another plugin choose the enemies.
 - **Never pulls more** than what already fights, unless you allow it. Lists for enemies to attack first and never, and signs over enemies count.

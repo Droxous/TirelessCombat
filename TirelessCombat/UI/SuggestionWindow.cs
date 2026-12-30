@@ -46,6 +46,8 @@ internal sealed class SuggestionWindow : Window
         ImGui.SameLine();
         using var group = Dalamud.Interface.Utility.Raii.ImRaii.Group();
         ImGui.TextUnformatted(skill.Name.ExtractText());
+        if (OwnRotation.WhyOf(action) is { } why)
+            ImGui.TextColored(Theme.Colors.Muted, why);
         // Only worth saying when it isn't the one that is selected anyway.
         if (target != Svc.Targets.Target?.GameObjectId && ((ulong?)target).GetObject() is { } other)
             ImGui.TextColored(Theme.Colors.Muted, other.GameObjectId == Svc.Objects.LocalPlayer?.GameObjectId ? "on yourself" : $"on {other.Name.TextValue}");
