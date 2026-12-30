@@ -69,6 +69,19 @@ public class HealingTest
     }
 
     [Theory]
+    [InlineData(10000, 1, true)]
+    [InlineData(5000, 1, false)]
+    [InlineData(5000, 0.4f, true)]
+    public void A_barrier_for_everybody_waits_if_mana_is_short(int mana, float health, bool isWanted)
+    {
+        // At this level there is no ability yet that protects everybody.
+        var (world, healer) = Ready(Played.Scholar, 38);
+        world.Mana = mana;
+        var help = Healing.Next(new SimBattle(world), new Ward([Somebody(1, health, isMe: true), Somebody(10, 1, isTank: true), Somebody(11, 1), Somebody(12, 1)]) { HitForAllIn = 3 }, healer);
+        Assert.Equal(isWanted, help.Choice.Skill == Scholar.Succor);
+    }
+
+    [Theory]
     [MemberData(nameof(Healers))]
     public void Not_more_people_die_than_with_the_old_one(Played job)
     {

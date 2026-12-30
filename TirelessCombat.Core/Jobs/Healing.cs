@@ -98,6 +98,9 @@ public static class Healing
     /// <summary>With less mana than this attacks have to wait as long as somebody is hurt.</summary>
     private const int LastMana = 1400;
 
+    /// <summary>With less mana than this a barrier for everybody has to wait until somebody needs it.</summary>
+    private const int PlentyOfMana = 7000;
+
     /// <summary>The next heal needs the mana that an attack would cost.</summary>
     public static bool KeepsMana(IBattle b, Ward ward) => b.Mana < LastMana && ward.Patients.Any(x => x.Health < 0.7f && x.Loss > 0 || x.Health < 0.45f);
 
@@ -242,8 +245,8 @@ public static class Healing
 
         float Expected(Patient p) => p.Health + p.Shield * 0.7f - (p.Loss - Regrowth(known, p)) * (b.TurnLeft + b.Turn + 1);
 
-        // A barrier before a hit that can be seen coming is worth an attack.
-        if (ward.HitForAllIn < 5 && !patients.Any(x => x.Loss > 0.02f && Expected(x) < Hurt) && !IsGuarded(known, ward.Patients.Where(x => x.IsNear), true)
+        // A barrier before a hit that can be seen coming is worth an attack. The one for everybody costs so much mana that it is missing later.
+        if (ward.HitForAllIn < 5 && (b.Mana >= PlentyOfMana || patients.Any(x => x.Health < Hurt)) && !patients.Any(x => x.Loss > 0.02f && Expected(x) < Hurt) && !IsGuarded(known, ward.Patients.Where(x => x.IsNear), true)
             && spells.FirstOrDefault(x => x is { ForAll: true, Barrier: > 0 }) is { } wide)
             return Cast(b, wide, "A hit for everybody is coming", 0);
         if (ward.BigHitIn < 4 && patients.FirstOrDefault(x => ward.BigHitAt != 0 ? x.Id == ward.BigHitAt : x.IsTank) is { } next && !IsGuarded(known, [next], false)
