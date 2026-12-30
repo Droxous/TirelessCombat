@@ -163,7 +163,14 @@ public interface IRotation
 /// <summary>All jobs that have a rotation of their own.</summary>
 public static class Rotations
 {
-    public static readonly IRotation[] All = [new Paladin(), new Warrior(), new DarkKnight(), new Gunbreaker(), new Dragoon()];
+    public static readonly IRotation[] All =
+    [
+        new Paladin(),
+        new Warrior(),
+        new DarkKnight(),
+        new Gunbreaker(),
+        new Dragoon(),
+    ];
 
     /// <param name="job">The number of a job or class.</param>
     public static IRotation? Of(uint job) => All.FirstOrDefault(x => x.Numbers.Job == job || x.Numbers.Class == job && job != 0);
