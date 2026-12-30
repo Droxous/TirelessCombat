@@ -40,8 +40,15 @@ internal static class OverviewPage
             }
 
             Widgets.TextWrapped(StateText(reason), reason is HoldReason.None or HoldReason.Off ? Theme.Colors.Muted : Theme.Warning);
+            if (reason is HoldReason.None && Fight.Target is { } target)
+            {
+                Widgets.TextWrapped($"{target.Name.TextValue}: {TargetsPage.Explain(Fight.Choice.Reason)}", Theme.Colors.Text);
+                if (TargetsPage.Explain(Fight.Walk) is { } walk)
+                    Widgets.TextWrapped(walk, Fight.Walk == Walk.Impossible ? Theme.Warning : Theme.Colors.Muted);
+            }
         }
 
+        DrawByHand();
         if (!Player.Available)
             return;
         Widgets.Section("Now");
@@ -52,14 +59,43 @@ internal static class OverviewPage
         if (isReady)
             return;
         Widgets.TextWrapped("Without a feature it doesn't know which skills to use.", Theme.Colors.Muted);
-        if (ImGui.Button("Choose the skills of this job"))
+        if (JobSetup.IsFighter(Player.Job) && Widgets.PrimaryButton("Use the simple mode"))
+            JobSetup.UseSimpleMode();
+        ImGui.SameLine();
+        if (ImGui.Button("Choose the skills myself"))
             P.HandleOpenCommand([Player.Job.Shorthand()], forceOpen: true);
+    }
+
+    private static void DrawByHand()
+    {
+        Widgets.Section("When you press the buttons");
+        var config = Service.Configuration.RotationConfig;
+        var style = (int)config.ByHand;
+        Widgets.Segments("byhand", ["One button", "Only suggestions"], ref style);
+        if (style != (int)config.ByHand)
+        {
+            config.ByHand = (PlayStyle)style;
+            // For suggestions the buttons stay as they are.
+            Service.Configuration.SetActionChanging(config.ByHand == PlayStyle.OneButton);
+            Service.Configuration.Save();
+        }
+
+        Widgets.TextWrapped(config.ByHand == PlayStyle.OneButton
+            ? "Your main button turns into the right skill, over and over. You press it."
+            : "A small window shows the next skill. Your buttons stay as they are.", Theme.Colors.Muted);
     }
 
     private static string StateText(HoldReason reason) => reason switch
     {
         HoldReason.None when AutoRotationController.Paused => "Paused. It goes on after this fight.",
-        HoldReason.None => "Ready. It fights as soon as there is something to attack.",
+        HoldReason.None => Fight.State switch
+        {
+            FightState.Fighting => $"Fighting for {Fight.Length.TotalSeconds:0} s.",
+            FightState.Won => $"The last fight is over: won after {Fight.Length.TotalSeconds:0} s.",
+            FightState.Lost => "The last fight is over: you died.",
+            FightState.BrokenOff => "The last fight is over, but not all enemies are defeated.",
+            _ => "Ready. It fights as soon as there is something to attack.",
+        },
         HoldReason.OtherPlayers => "Off while you fight other players. Your one-button features for that still work.",
         HoldReason.OtherPlugin => $"{Guard.Rival?.Name} is running. Two plugins must never press buttons at once, so this one waits until you switch the other one off in the plugin list (/xlplugins).",
         HoldReason.BossRotation => "The rotation of your boss plugin is on. Two plugins must never press buttons at once, so this one waits until you switch that rotation off.",
@@ -102,8 +138,11 @@ internal static class OverviewPage
             Partnership.Refused => "another plugin already does the fighting there",
             _ when Svc.PluginInterface.InstalledPlugins.Any(x => x.IsLoaded && x.InternalName is "TirelessBoss" or "BossMod" or "BossModReborn") =>
                 "is running. They arrange who does what as soon as Tireless Combat fights",
-            _ => "isn't running. Nobody walks up to enemies or dodges for you",
+            _ => "isn't running. Nobody dodges for you",
         });
+        Row("Tireless Navigation", Walker.IsInstalled
+            ? "walks up to enemies when Tireless Boss doesn't"
+            : "isn't running. Without it, only Tireless Boss can walk up to enemies");
         Row("Plugins made for Wrath Combo", Guard.HasWrathCombo
             ? "reach Wrath Combo, because it is installed. Remove it, and they reach Tireless Combat"
             : "reach Tireless Combat, because Wrath Combo isn't installed");

@@ -428,6 +428,9 @@ public partial class Configuration : IPluginConfiguration
 
     public Dictionary<uint, uint> IgnoredNPCs { get; set; } = new();
 
+    /// <summary>Enemies that are attacked before all others: their kind and the number of their name.</summary>
+    public Dictionary<uint, uint> FirstNPCs { get; set; } = new();
+
     #endregion
 
     public CustomActionSettings CustomActionSettings { get; set; } = new();

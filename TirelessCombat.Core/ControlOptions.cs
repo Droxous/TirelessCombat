@@ -44,6 +44,9 @@ public enum DPSRotationMode
     Tank_Target = 5,
     Nearest = 6,
     Furthest = 7,
+
+    /// <summary>The choice of Tireless Combat itself. Wrath Combo doesn't know this one.</summary>
+    Smart = 100,
 }
 
 /// <summary>Who is healed first.</summary>

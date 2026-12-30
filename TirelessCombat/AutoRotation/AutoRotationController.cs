@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using TirelessCombat.Control;
 using TirelessCombat.Core;
 using WrathCombo.Combos.PvE;
 using WrathCombo.Combos.PvE.Enums;
@@ -163,13 +164,41 @@ internal unsafe class AutoRotationController
         }
     }
 
-    static bool CombatBypass => DPSTargeting.BaseSelection.Any(x => (cfg.BypassQuest && IsQuestMob(x)) || (cfg.BypassFATE && x.Struct()->FateId != 0 && InFATE()));
+    static bool CombatBypass => Fight.AlliesNeedHelp || DPSTargeting.BaseSelection.Any(x => (cfg.BypassQuest && IsQuestMob(x)) || (cfg.BypassFATE && x.Struct()->FateId != 0 && InFATE()));
     static bool NotInCombat => !GetPartyMembers().Any(x => x.BattleChara is not null && x.BattleChara.Struct()->InCombat && !x.IsOutOfPartyNPC) || PartyEngageDuration().TotalSeconds < cfg.CombatDelay;
+
+    /// <summary>Only shows the next skill. Nothing is pressed, selected or cancelled then.</summary>
+    public static bool OnlySuggests { get; private set; }
+
+    /// <summary>The next skill and whom it is for, and when that was found out.</summary>
+    public static (uint Action, ulong Target, long At) Suggestion { get; private set; }
+
+    private static bool hasSuggested;
+
+    /// <summary>The one place where skills are used, or only shown.</summary>
+    /// <param name="button">The skill on the bar that turns into this one.</param>
+    private static bool Press(uint action, ulong target = 0xE0000000, uint? button = null, uint extraParam = 0)
+    {
+        // The first one in every round is what would really be pressed.
+        if (!OnlySuggests || !hasSuggested)
+            Suggestion = (action, target, Environment.TickCount64);
+        hasSuggested = true;
+        if (OnlySuggests)
+            return true;
+        if (ShouldHold(action, target))
+            return false;
+        return ActionManager.Instance()->UseAction(ActionType.Action, Service.Configuration.ActionChanging && button is { } b ? b : action, target, extraParam);
+    }
+
+    /// <summary>Tireless Boss says that the character would be caught by something while it uses this skill.</summary>
+    private static bool ShouldHold(uint action, ulong target) =>
+        !OnlySuggests && Guard.Boss == Partnership.Agreed &&
+        BossCalls.ShouldHold(action, target, ActionManager.GetAdjustedCastTime(ActionType.Action, action) / 1000f) != 0;
 
     private static bool ShouldSkipAutorotation()
     {
         // The one place that keeps it from pressing anything: other players, other plugins that fight, or switched off.
-        return Guard.Check(cfg.Enabled) is not HoldReason.None
+        return (OnlySuggests ? Svc.ClientState.IsPvP : Guard.Check(cfg.Enabled) is not HoldReason.None)
                || !Player.Available
                || Player.Object.IsDead
                || IsOccupied()
@@ -186,12 +215,14 @@ internal unsafe class AutoRotationController
 
         if (!cfg.Enabled)
             OverrideTarget = null;
+        OnlySuggests = !cfg.Enabled && Service.Configuration.RotationConfig.ByHand == PlayStyle.Suggestions;
 
         // Early exit for all conditions that should prevent autorotation
         if (ShouldSkipAutorotation())
             return;
 
         uint _ = 0;
+        hasSuggested = false;
 
         // Pre-emptive HoT/Shield for healers
         if (cfg.HealerSettings.PreEmptiveHoT && Player.Job is Job.CNJ or Job.WHM or Job.AST)
@@ -201,18 +232,18 @@ internal unsafe class AutoRotationController
             PreEmptiveShield();
 
         // Bypass buffs logic
-        if (cfg.BypassBuffs && NotInCombat)
+        if (cfg.BypassBuffs && NotInCombat && !OnlySuggests)
         {
             if (ProcessAutoActions(ref _, false, true))
                 return;
         }
 
         // Only run in combat if required
-        if (cfg.InCombatOnly && NotInCombat && !CombatBypass)
+        if (cfg.InCombatOnly && NotInCombat && !CombatBypass && !OnlySuggests)
             return;
 
         // Check for Pyretic / Reasons to stop
-        if (cfg.DPSSettings.UnTargetAndDisableForPenalty && PlayerHasActionPenalty(true))
+        if (!OnlySuggests && cfg.DPSSettings.UnTargetAndDisableForPenalty && PlayerHasActionPenalty(true))
             return;
 
         // Healer logic
@@ -281,8 +312,7 @@ internal unsafe class AutoRotationController
             OccultCrescent.CanPhantomRaise() ||
             Variant.CanRaise())
         {
-            if (ActionManager.Instance()->QueuedActionId == RoleActions.Healer.Esuna ||
-                ActionManager.Instance()->QueuedActionId == BLU.Exuviation)
+            if (!OnlySuggests && ActionManager.Instance()->QueuedActionId is RoleActions.Healer.Esuna or BLU.Exuviation)
                 ActionManager.Instance()->QueuedActionId = 0;
 
             if ((!needsHeal || GetPartyMembers().Any(x => x.BattleChara.HasCleansableDoom)) && WrathOpener.CurrentOpener?.CurrentState is not
@@ -342,7 +372,7 @@ internal unsafe class AutoRotationController
                 if (act == AST.Bole) act = AST.Play2;
                 if (act == AST.Spire) act = AST.Play3;
                 WouldLikeToGroundTarget = ActionSheet.TryGetValue(act, out var s) && s.TargetArea;
-                ActionManager.Instance()->UseAction(ActionType.Action, act is SGE.Eukrasia ? act.Retarget(SimpleTarget.Self) : act.Retarget(safeGameObjectId.GetObject()), safeGameObjectId!.Value);
+                Press(act is SGE.Eukrasia ? act.Retarget(SimpleTarget.Self) : act.Retarget(safeGameObjectId.GetObject()), safeGameObjectId!.Value);
                 WouldLikeToGroundTarget = false;
                 if (act != SGE.Eukrasia)
                     TankbusterHandled = true;
@@ -409,7 +439,7 @@ internal unsafe class AutoRotationController
             if (AbleToCast(spell))
             {
                 WouldLikeToGroundTarget = ActionSheet.TryGetValue(spell, out var s) && s.TargetArea;
-                ActionManager.Instance()->UseAction(ActionType.Action, spell);
+                Press(spell);
                 WouldLikeToGroundTarget = false;
                 return;
             }
@@ -518,7 +548,7 @@ internal unsafe class AutoRotationController
 
                 if (Player.Object is not null && ActionManager.CanUseActionOnTarget(spell, SimpleTarget.FocusTarget.GameObject()) && !OutOfRange(spell, Player.Object, SimpleTarget.FocusTarget) && ActionManager.Instance()->GetActionStatus(ActionType.Action, spell) == 0)
                 {
-                    ActionManager.Instance()->UseAction(ActionType.Action, regenSpell, SimpleTarget.FocusTarget.GameObjectId);
+                    Press(regenSpell, SimpleTarget.FocusTarget.GameObjectId);
                     return;
                 }
             }
@@ -561,7 +591,7 @@ internal unsafe class AutoRotationController
 
                 if (ActionManager.Instance()->GetActionStatus(ActionType.Action, spell) == 0)
                 {
-                    ActionManager.Instance()->UseAction(ActionType.Action, prepSpell);
+                    Press(prepSpell);
                     return;
                 }
             }
@@ -583,7 +613,7 @@ internal unsafe class AutoRotationController
 
                 if (Player.Object is not null && ActionManager.CanUseActionOnTarget(spell, SimpleTarget.FocusTarget.GameObject()) && !OutOfRange(spell, Player.Object, SimpleTarget.FocusTarget) && ActionManager.Instance()->GetActionStatus(ActionType.Action, spell) == 0)
                 {
-                    ActionManager.Instance()->UseAction(ActionType.Action, spell, SimpleTarget.FocusTarget.GameObjectId);
+                    Press(spell, SimpleTarget.FocusTarget.GameObjectId);
                     return;
                 }
             }
@@ -631,7 +661,7 @@ internal unsafe class AutoRotationController
             deadPeople = deadPeople.Where(x => x.GetRole() is CombatRole.Healer || x.RealJob?.GetJob() is Job.SMN or Job.RDM);
         }
 
-        if (ActionManager.Instance()->QueuedActionId == resSpell)
+        if (!OnlySuggests && ActionManager.Instance()->QueuedActionId == resSpell)
             ActionManager.Instance()->QueuedActionId = 0;
 
         if (Player.Object.CurrentMp >= GetResourceCost(resSpell) && ActionReady(resSpell))
@@ -640,11 +670,13 @@ internal unsafe class AutoRotationController
             if ((timeSinceLastRez != -1f && timeSinceLastRez < 4f) || Player.Object.IsCasting())
                 return;
 
-            if (deadPeople.Where(CheckRezTarget).FindFirst(x => x is not null, out var member))
+            if (deadPeople.Where(CheckRezTarget)
+                    .OrderBy(x => RaiseOrder.Of(x.GetRole() is CombatRole.Healer, x.GetRole() is CombatRole.Tank, x.RealJob?.GetJob() is Job.SMN or Job.RDM or Job.ACN))
+                    .FindFirst(x => x is not null, out var member))
             {
                 if (resSpell == OccultCrescent.Revive || resSpell == OccultCrescent.OccultRaise)
                 {
-                    ActionManager.Instance()->UseAction(ActionType.Action, resSpell, member.BattleChara.GameObjectId);
+                    Press(resSpell, member.BattleChara.GameObjectId);
                     return;
                 }
 
@@ -657,7 +689,7 @@ internal unsafe class AutoRotationController
                         {
                             if (ActionManager.Instance()->GetActionStatus(ActionType.Action, RoleActions.Magic.Swiftcast) == 0)
                             {
-                                ActionManager.Instance()->UseAction(ActionType.Action, RoleActions.Magic.Swiftcast);
+                                Press(RoleActions.Magic.Swiftcast);
                                 return;
                             }
                         }
@@ -665,7 +697,7 @@ internal unsafe class AutoRotationController
 
                     if (LocalPlayer.HasStatus(RoleActions.Magic.Buffs.Swiftcast) || LocalPlayer.HasStatus(RDM.Buffs.Dualcast) || !IsMoving())
                     {
-                        ActionManager.Instance()->UseAction(ActionType.Action, resSpell, member.BattleChara.GameObjectId);
+                        Press(resSpell, member.BattleChara.GameObjectId);
                         return;
                     }
                 }
@@ -674,13 +706,13 @@ internal unsafe class AutoRotationController
                 {
                     if (ActionReady(RoleActions.Magic.Swiftcast) && !LocalPlayer.HasStatus(RDM.Buffs.Dualcast))
                     {
-                        ActionManager.Instance()->UseAction(ActionType.Action, RoleActions.Magic.Swiftcast);
+                        Press(RoleActions.Magic.Swiftcast);
                         return;
                     }
 
                     if (ActionManager.GetAdjustedCastTime(ActionType.Action, resSpell) == 0)
                     {
-                        ActionManager.Instance()->UseAction(ActionType.Action, resSpell, member.BattleChara.GameObjectId);
+                        Press(resSpell, member.BattleChara.GameObjectId);
                     }
 
                 }
@@ -690,7 +722,7 @@ internal unsafe class AutoRotationController
                     {
                         if (ActionManager.Instance()->GetActionStatus(ActionType.Action, RoleActions.Magic.Swiftcast) == 0)
                         {
-                            ActionManager.Instance()->UseAction(ActionType.Action, RoleActions.Magic.Swiftcast);
+                            Press(RoleActions.Magic.Swiftcast);
                             return;
                         }
                     }
@@ -700,7 +732,7 @@ internal unsafe class AutoRotationController
 
                         if ((cfg is not null) && ((cfg.HealerSettings.AutoRezRequireSwift && ActionManager.GetAdjustedCastTime(ActionType.Action, resSpell) == 0) || !cfg.HealerSettings.AutoRezRequireSwift))
                         {
-                            ActionManager.Instance()->UseAction(ActionType.Action, resSpell, member.BattleChara.GameObjectId);
+                            Press(resSpell, member.BattleChara.GameObjectId);
                         }
                     }
                 }
@@ -722,7 +754,7 @@ internal unsafe class AutoRotationController
             if (res is 0 or 565)
             {
                 Svc.Log.Debug($"Cleansing {memberBC.Name}");
-                ActionManager.Instance()->UseAction(ActionType.Action, cleanseSpell.Retarget(memberBC), memberBC.GameObjectId);
+                Press(cleanseSpell.Retarget(memberBC), memberBC.GameObjectId);
             }
         }
     }
@@ -742,7 +774,7 @@ internal unsafe class AutoRotationController
             var enemiesTargeting = Svc.Objects.GetBattleCharas().Count(x => x.IsTargetable && x.IsHostile() && x.TargetObjectId == member.BattleChara.GameObjectId);
             if (enemiesTargeting > 0 && !member.BattleChara.HasStatus(SGE.Buffs.Kardion))
             {
-                ActionManager.Instance()->UseAction(ActionType.Action, SGE.Kardia.Retarget(member.BattleChara), member.BattleChara.GameObjectId);
+                Press(SGE.Kardia.Retarget(member.BattleChara), member.BattleChara.GameObjectId);
                 return;
             }
         }
@@ -797,42 +829,8 @@ internal unsafe class AutoRotationController
     {
         public static IBattleChara? GetSingleTarget(Enum rotationMode)
         {
-            if (rotationMode is DPSRotationMode dpsmode)
-            {
-                if (Player.Object?.Role is CombatRole.Tank ||
-                    (Player.Job is Job.BLU && BLU.HasTankMimicry))
-                {
-                    IBattleChara? target = dpsmode switch
-                    {
-                        DPSRotationMode.Manual => SimpleTarget.HardTarget,
-                        DPSRotationMode.Highest_Max => TankTargeting.GetHighestMaxTarget(),
-                        DPSRotationMode.Lowest_Max => TankTargeting.GetLowestMaxTarget(),
-                        DPSRotationMode.Highest_Current => TankTargeting.GetHighestCurrentTarget(),
-                        DPSRotationMode.Lowest_Current => TankTargeting.GetLowestCurrentTarget(),
-                        DPSRotationMode.Tank_Target => SimpleTarget.HardTarget,
-                        DPSRotationMode.Nearest => DPSTargeting.GetNearestTarget(),
-                        DPSRotationMode.Furthest => DPSTargeting.GetFurthestTarget(),
-                        _ => SimpleTarget.HardTarget,
-                    };
-                    return target;
-                }
-                else
-                {
-                    IBattleChara? target = dpsmode switch
-                    {
-                        DPSRotationMode.Manual => SimpleTarget.HardTarget,
-                        DPSRotationMode.Highest_Max => DPSTargeting.GetHighestMaxTarget(),
-                        DPSRotationMode.Lowest_Max => DPSTargeting.GetLowestMaxTarget(),
-                        DPSRotationMode.Highest_Current => DPSTargeting.GetHighestCurrentTarget(),
-                        DPSRotationMode.Lowest_Current => DPSTargeting.GetLowestCurrentTarget(),
-                        DPSRotationMode.Tank_Target => DPSTargeting.GetTankTarget(),
-                        DPSRotationMode.Nearest => DPSTargeting.GetNearestTarget(),
-                        DPSRotationMode.Furthest => DPSTargeting.GetFurthestTarget(),
-                        _ => SimpleTarget.HardTarget,
-                    };
-                    return target;
-                }
-            }
+            if (rotationMode is DPSRotationMode)
+                return Fight.Target;
             if (rotationMode is HealerRotationMode healermode)
             {
                 if (Player.Object?.Role != CombatRole.Healer &&
@@ -879,7 +877,7 @@ internal unsafe class AutoRotationController
                 if (!ActionReady(outAct))
                     return false;
 
-                var canQueue = outAct.ActionAttackType() is { } type && (type is ActionAttackType.Ability || type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow);
+                var canQueue = outAct.ActionAttackType() is { } type && (OnlySuggests || type is ActionAttackType.Ability || type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow);
                 if (!canQueue)
                     return false;
 
@@ -887,13 +885,13 @@ internal unsafe class AutoRotationController
                 {
                     var castTime = ActionManager.GetAdjustedCastTime(ActionType.Action, outAct);
                     bool orbwalking = cfg.OrbwalkerIntegration && OrbwalkerIPC.CanOrbwalk;
-                    if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking)
+                    if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking && !OnlySuggests)
                         return false;
 
                     var targetId = player.GameObjectId;
                     var changed = CheckForChangedTarget(gameAct, ref targetId, out var replacedWith);
                     WouldLikeToGroundTarget = ActionSheet.TryGetValue(outAct, out var s) && s.TargetArea;
-                    var ret = ActionManager.Instance()->UseAction(ActionType.Action, Service.Configuration.ActionChanging ? gameAct : outAct, targetId);
+                    var ret = Press(outAct, targetId, gameAct);
                     WouldLikeToGroundTarget = false;
 
                     return true;
@@ -913,6 +911,9 @@ internal unsafe class AutoRotationController
                     if (cfg.DPSSettings.DPSAoETargets == null || maxHit < cfg.DPSSettings.DPSAoETargets)
                         return false;
 
+                    if (Fight.WouldPull(OriginalHook(gameAct), target))
+                        return false;
+
                 }
                 ulong targetId = target?.GameObjectId ?? 0;
                 var changed = CheckForChangedTarget(gameAct, ref targetId, out var replacedWith) && targetId != target?.GameObjectId;
@@ -924,8 +925,8 @@ internal unsafe class AutoRotationController
                 if (!ActionReady(outAct))
                     return false;
 
-                var canQueue = outAct.ActionAttackType() is { } type && ((type is ActionAttackType.Ability && AnimationLock <= cfg.QueueWindow) || (type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow));
-                if (!canQueue)
+                var canQueue = outAct.ActionAttackType() is { } type && (OnlySuggests || (type is ActionAttackType.Ability && AnimationLock <= cfg.QueueWindow) || (type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow));
+                if (!canQueue || ShouldHold(outAct, targetId))
                     return false;
 
                 var s = ActionSheet.TryGetValue(outAct, out var sheet);
@@ -934,18 +935,18 @@ internal unsafe class AutoRotationController
                 var castTime = ActionManager.GetAdjustedCastTime(ActionType.Action, outAct);
                 bool orbwalking = cfg.OrbwalkerIntegration && OrbwalkerIPC.CanOrbwalk;
 
-                if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking)
+                if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking && !OnlySuggests)
                     return false;
 
-                if (cfg.DPSSettings.DPSAlwaysHardTarget && OverrideTarget is not null)
-                    Svc.Targets.Target = OverrideTarget;
+                if (cfg.DPSSettings.DPSAlwaysHardTarget && !OnlySuggests)
+                    Fight.Select(OverrideTarget);
 
                 var canUseSelf = s && sheet.CanTargetSelf;
                 var areaTargeted = s && sheet.TargetArea;
                 var acRangeCheck = ActionManager.GetActionInRangeOrLoS(outAct, player.GameObject(), OverrideTarget is null ? player.GameObject() : OverrideTarget.Struct());
                 var inRange = acRangeCheck is 0 or 565 || canUseSelf || areaTargeted;
 
-                if (targetsHostile && OverrideTarget is not null)
+                if (targetsHostile && OverrideTarget is not null && !OnlySuggests)
                 {
                     Svc.GameConfig.TryGet(Dalamud.Game.Config.UiControlOption.AutoFaceTargetOnAction, out uint original);
                     Svc.GameConfig.Set(Dalamud.Game.Config.UiControlOption.AutoFaceTargetOnAction, 1);
@@ -954,10 +955,10 @@ internal unsafe class AutoRotationController
                     Svc.GameConfig.Set(Dalamud.Game.Config.UiControlOption.AutoFaceTargetOnAction, original);
                 }
 
-                if (inRange)
+                if (inRange || OnlySuggests)
                 {
                     WouldLikeToGroundTarget = areaTargeted;
-                    var ret = ActionManager.Instance()->UseAction(ActionType.Action, Service.Configuration.ActionChanging ? gameAct : outAct, targetId);
+                    var ret = Press(outAct, targetId, gameAct);
                     WouldLikeToGroundTarget = false;
                     if (NIN.MudraSigns.Contains(outAct))
                         _lockedAoE = true;
@@ -997,7 +998,7 @@ internal unsafe class AutoRotationController
             if (outAct >= All.Items)
             {
                 Svc.Log.Debug($"Using item {outAct.ActionName()}");
-                ActionManager.Instance()->UseAction(ActionType.Action, outAct, extraParam: 0xFFFF);
+                Press(outAct, extraParam: 0xFFFF);
                 return true;
             }
 
@@ -1015,7 +1016,7 @@ internal unsafe class AutoRotationController
 
             var blockedSelfBuffs = GetCooldown(outAct).CooldownTotal >= 5;
 
-            if (cfg.InCombatOnly && NotInCombat && !CombatBypass && !(canUseSelf && cfg.BypassBuffs && !blockedSelfBuffs))
+            if (cfg.InCombatOnly && NotInCombat && !CombatBypass && !(canUseSelf && cfg.BypassBuffs && !blockedSelfBuffs) && !OnlySuggests)
                 return false;
 
             if (target is null && !canUseSelf)
@@ -1027,26 +1028,27 @@ internal unsafe class AutoRotationController
             var acRangeCheck = ActionManager.GetActionInRangeOrLoS(outAct, player.GameObject(), target is null ? player.GameObject() : target.GameObject());
             var inRange = acRangeCheck is 0 or 565 || canUseSelf;
 
-            var canUse = (canUseSelf || canUseTarget || areaTargeted) && outAct.ActionAttackType() is { } type && ((type is ActionAttackType.Ability && AnimationLock <= cfg.QueueWindow) || (type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow));
+            var canUse = (canUseSelf || canUseTarget || areaTargeted) && outAct.ActionAttackType() is { } type && (OnlySuggests || (type is ActionAttackType.Ability && AnimationLock <= cfg.QueueWindow) || (type is not ActionAttackType.Ability && RemainingGCD <= cfg.QueueWindow));
             var isHeal = attributes.AutoAction!.IsHeal;
 
-            if (target is not null)
-            {
-                if ((!isHeal && cfg.DPSSettings.DPSAlwaysHardTarget && mode is not DPSRotationMode.Manual) || (isHeal && cfg.HealerSettings.HealerAlwaysHardTarget && mode is not HealerRotationMode.Manual))
-                    Svc.Targets.Target = target;
-            }
+            // Whom to attack is selected in one place for all skills.
+            if (isHeal && cfg.HealerSettings.HealerAlwaysHardTarget && mode is not HealerRotationMode.Manual && !OnlySuggests)
+                Fight.Select(target);
+
+            if (target is not null && WayFillers.Contains(outAct) && !Fight.IsFillerWorthIt(target, GetCooldown(outAct).CooldownTotal is > 0 and var turn ? turn : 2.5f))
+                return false;
 
             var castTime = ActionManager.GetAdjustedCastTime(ActionType.Action, outAct);
             bool orbwalking = cfg.OrbwalkerIntegration && OrbwalkerIPC.CanOrbwalk;
-            if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking)
+            if (TimeMoving.TotalMilliseconds > 0 && castTime > 0 && !orbwalking && !OnlySuggests)
                 return false;
 
-            if (canUse && (inRange || areaTargeted))
+            if (canUse && (inRange || areaTargeted || OnlySuggests) && !ShouldHold(outAct, targetId))
             {
                 WouldLikeToGroundTarget = areaTargeted;
                 if (changed)
                     Svc.Log.Debug($"Updated target to {target.Name} for {replacedWith.ActionName()}");
-                var ret = ActionManager.Instance()->UseAction(ActionType.Action, Service.Configuration.ActionChanging ? gameAct : outAct, targetId);
+                var ret = Press(outAct, targetId, gameAct);
                 WouldLikeToGroundTarget = false;
 
                 if (NIN.MudraSigns.Contains(outAct))
@@ -1059,6 +1061,12 @@ internal unsafe class AutoRotationController
 
             return false;
         }
+
+        /// <summary>What a melee job throws while it isn't there yet.</summary>
+        private static readonly uint[] WayFillers =
+        [
+            PLD.ShieldLob, WAR.Tomahawk, DRK.Unmend, GNB.LightningShot, DRG.PiercingTalon, NIN.ThrowingDaggers, SAM.Enpi, RPR.Harpe, VPR.WrithingSnap,
+        ];
 
         public static uint InvokeCombo(Preset preset, PresetStorage.PresetData attributes, ref uint originalAct, IGameObject? optionalTarget = null)
         {
@@ -1089,144 +1097,8 @@ internal unsafe class AutoRotationController
 
     public class DPSTargeting
     {
-        private static bool Query(IBattleChara chara) =>
-            !chara.IsDead &&
-            GetTargetCurrentHP(chara, true) > 0 &&
-            chara.IsTargetable &&
-            chara.IsHostile() &&
-            IsInRange(chara, InBossEncounter() && cfg.DPSSettings.IgnoreRangeInBoss ? 50f : cfg.DPSSettings.MaxDistance) &&
-            GetTargetHeightDifference(chara) <= (InBossEncounter() && cfg.DPSSettings.IgnoreRangeInBoss ? 100f : cfg.DPSSettings.MaxDistance) &&
-            !chara.IsInvincible &&
-            !Service.Configuration.IgnoredNPCs.ContainsKey(chara.BaseId) &&
-            ((cfg.DPSSettings.OnlyAttackInCombat && chara.Struct()->InCombat) || !cfg.DPSSettings.OnlyAttackInCombat) &&
-            IsInLineOfSight(chara);
-
-        public static IEnumerable<IBattleChara> BaseSelection
-        {
-            get
-            {
-                var validTargets = Svc.Objects.GetBattleCharas()
-                    .Where(Query)
-                    .ToList();
-
-                if (cfg.DPSSettings.FATEPriority || cfg.DPSSettings.QuestPriority)
-                {
-                    bool playerInFate = cfg.DPSSettings.FATEPriority && InFATE();
-
-                    var priorityMatches = validTargets
-                        .Where(x =>
-                            (playerInFate && x.Struct()->FateId != 0) ||
-                            (cfg.DPSSettings.QuestPriority && IsQuestMob(x)))
-                        .ToList();
-
-                    if (priorityMatches.Count > 0)
-                        validTargets = priorityMatches;
-                }
-
-                if (cfg.DPSSettings.TreasureHuntPriority)
-                    validTargets = RestrictToTreasureHuntKillOrder(validTargets);
-
-                return validTargets;
-            }
-        }
-
-        private static List<IBattleChara> RestrictToTreasureHuntKillOrder(List<IBattleChara> targets)
-        {
-            var minOrder = 0;
-            List<IBattleChara>? atMinOrder = null;
-
-            foreach (var target in targets)
-            {
-                var order = GetTreasureHuntOrder(target);
-                if (order == 0)
-                    continue;
-
-                if (minOrder == 0 || order < minOrder)
-                {
-                    minOrder = order;
-                    atMinOrder ??= new List<IBattleChara>(targets.Count);
-                    atMinOrder.Clear();
-                    atMinOrder.Add(target);
-                }
-                else if (order == minOrder)
-                {
-                    atMinOrder!.Add(target);
-                }
-            }
-
-            return minOrder == 0 ? targets : atMinOrder!;
-        }
-
-        public static bool IsCombatPriority(IBattleChara x)
-        {
-            if (!cfg.DPSSettings.PreferNonCombat) return true;
-            bool inCombat = cfg.DPSSettings.PreferNonCombat && !x.Struct()->InCombat;
-            return inCombat;
-        }
-
-        public static IBattleChara? GetTankTarget()
-        {
-            var tank = GetPartyMembers().FirstOrDefault(x => x.BattleChara?.GetRole() == CombatRole.Tank ||
-                x.BattleChara.HasStatus(1719, true) || // BLU Mighty Guard
-                x.BattleChara.HasStatus(3615, true));  // Duty Support Gosetsu Tank Stance
-            if (tank == null)
-                return null;
-
-            return tank.BattleChara.TargetObject as IBattleChara;
-        }
-
-        public static IBattleChara? GetNearestTarget()
-        {
-            return BaseSelection
-                .OrderByDescending(x => IsCombatPriority(x))
-                .ThenBy(x => GetTargetDistance(x))
-                .FirstOrDefault();
-        }
-
-        public static IBattleChara? GetFurthestTarget()
-        {
-            return BaseSelection
-                .OrderByDescending(x => IsCombatPriority(x))
-                .ThenByDescending(x => GetTargetDistance(x))
-                .FirstOrDefault();
-        }
-
-        public static IBattleChara? GetLowestCurrentTarget()
-        {
-            return BaseSelection
-                .OrderByDescending(x => IsCombatPriority(x))
-                .ThenBy(x => GetTargetCurrentHP(x))
-                .FirstOrDefault();
-        }
-
-        public static IBattleChara? GetHighestCurrentTarget()
-        {
-            return BaseSelection
-                .OrderByDescending(x => IsCombatPriority(x))
-                .ThenByDescending(x => GetTargetCurrentHP(x))
-                .FirstOrDefault();
-        }
-
-        public static IBattleChara? GetLowestMaxTarget()
-        {
-
-            return BaseSelection
-                .OrderByDescending(x => IsCombatPriority(x))
-                .ThenBy(x => GetTargetMaxHP(x))
-                .ThenBy(x => GetTargetHPPercent(x))
-                .ThenBy(x => GetTargetDistance(x))
-                .FirstOrDefault();
-        }
-
-        public static IBattleChara? GetHighestMaxTarget()
-        {
-            return BaseSelection
-                .OrderByDescending(x => IsCombatPriority(x))
-                .ThenByDescending(x => GetTargetMaxHP(x))
-                .ThenBy(x => GetTargetHPPercent(x))
-                .ThenBy(x => GetTargetDistance(x))
-                .FirstOrDefault();
-        }
+        /// <summary>Everything that may be attacked now.</summary>
+        public static IEnumerable<IBattleChara> BaseSelection => Fight.Attackable;
     }
 
     public static class HealerTargeting
@@ -1320,47 +1192,6 @@ internal unsafe class AutoRotationController
 
             return target.Status(GNB.Buffs.Superbolide).RemainingTimeOrZero() >= 5 ||
                    target.Status(PLD.Buffs.HallowedGround).RemainingTimeOrZero() >= 5;
-        }
-    }
-
-    public static class TankTargeting
-    {
-        public static IBattleChara? GetLowestCurrentTarget()
-        {
-            return DPSTargeting.BaseSelection
-                .OrderByDescending(x => DPSTargeting.IsCombatPriority(x))
-                .ThenByDescending(x => x.TargetObject?.GameObjectId != Player.Object?.GameObjectId)
-                .ThenBy(x => GetTargetCurrentHP(x))
-                .ThenBy(x => GetTargetHPPercent(x)).FirstOrDefault();
-        }
-
-        public static IBattleChara? GetHighestCurrentTarget()
-        {
-            return DPSTargeting.BaseSelection
-                .OrderByDescending(x => DPSTargeting.IsCombatPriority(x))
-                .ThenByDescending(x => x.TargetObject?.GameObjectId != Player.Object?.GameObjectId)
-                .ThenByDescending(x => GetTargetCurrentHP(x))
-                .ThenBy(x => GetTargetHPPercent(x)).FirstOrDefault();
-        }
-
-        public static IBattleChara? GetLowestMaxTarget()
-        {
-            var t = DPSTargeting.BaseSelection
-                .OrderByDescending(x => DPSTargeting.IsCombatPriority(x))
-                .ThenByDescending(x => x.TargetObject?.GameObjectId != Player.Object?.GameObjectId)
-                .ThenBy(x => GetTargetMaxHP(x))
-                .ThenBy(x => GetTargetHPPercent(x)).FirstOrDefault();
-
-            return t;
-        }
-
-        public static IBattleChara? GetHighestMaxTarget()
-        {
-            return DPSTargeting.BaseSelection
-                .OrderByDescending(x => DPSTargeting.IsCombatPriority(x))
-                .ThenByDescending(x => x.TargetObject?.GameObjectId != Player.Object?.GameObjectId)
-                .ThenByDescending(x => GetTargetMaxHP(x))
-                .ThenBy(x => GetTargetHPPercent(x)).FirstOrDefault();
         }
     }
 }

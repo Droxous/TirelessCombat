@@ -43,7 +43,7 @@ internal static class Guard
     {
         provider = calls;
         boss = new BossPartner(new BossCalls());
-        ownNames = Names(OwnName);
+        ownNames = [.. Names(OwnName), new(OwnName, null, typeof(FightCalls))];
         oldNames = Names(Rivals.WrathCombo);
         foreach (var names in ownNames)
             names.Register();

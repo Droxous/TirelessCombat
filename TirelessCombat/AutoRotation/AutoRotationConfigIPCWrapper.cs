@@ -103,6 +103,10 @@ public class AutoRotationConfigIPCWrapper(AutoRotationConfig? config)
 
     public bool PauseWhenNoTarget => config.PauseWhenNoTarget;
 
+    public bool WalksToEnemies => config.WalksToEnemies;
+
+    public bool FightsBack => config.FightsBack;
+
     #endregion
 }
 

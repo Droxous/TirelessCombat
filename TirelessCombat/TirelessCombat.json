@@ -4,7 +4,7 @@
   "InternalName": "TirelessCombat",
   "DalamudApiLevel": 15,
   "Punchline": "Fights for you: attacks, healing and defensive skills, for every combat job.",
-  "Description": "Fights for you, or puts a whole rotation on one button.\n\n- Every combat job, the base classes and the limited jobs.\n- Works with Tireless Boss, which moves the character and knows the mechanics.\n- Tireless and Tireless Duty can use it for their fights.\n\nThe rotations started from Wrath Combo by Team Wrath.\n\nThis version is new and has not been tested in the running game yet. Start at a training dummy.",
+  "Description": "Fights for you, or puts a whole rotation on one button.\n\n- Every combat job, the base classes and the limited jobs.\n- Picks enemies by role, fights back, and never pulls more unless you allow it.\n- Automatic, one button, or only suggestions.\n- Works with Tireless Boss, which moves the character and knows the mechanics.\n- Tireless and Tireless Duty can use it for their fights.\n\nThe rotations started from Wrath Combo by Team Wrath.\n\nThis version is new and has not been tested in the running game yet. Start at a training dummy.",
   "RepoUrl": "https://github.com/Droxous/TirelessCombat",
   "Tags": ["combat", "rotation", "combo", "auto", "tank", "healer", "dps"],
   "CategoryTags": ["jobs"]

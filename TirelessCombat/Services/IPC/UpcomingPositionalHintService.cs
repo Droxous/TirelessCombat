@@ -15,6 +15,8 @@ internal static class UpcomingPositionalHintService
     private static PositionalHint _current;
     private static long _lastReportTick;
 
+    internal static PositionalHint Current => IsExpired(_current) ? default : _current;
+
     internal static ICallGateProvider<object> OnUpcomingPositionalHintProvider { get; } =
         Svc.PluginInterface.GetIpcProvider<object>("OnUpcomingPositionalHint");
 

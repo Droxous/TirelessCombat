@@ -182,6 +182,12 @@ public partial class WrathCombo
             case "ignore":
                 HandleIgnoreCommand(); break;
 
+            case "first":
+                HandleIgnoreCommand(true); break;
+
+            case "enemies":
+                HandleOpenCommand(tab: OpenWindow.Targets, forceOpen: true); break;
+
             case "debug":
                 HandleDebugCommands(argumentParts); break;
 
@@ -602,7 +608,8 @@ public partial class WrathCombo
     /// <remarks>
     ///     Requires a target to be selected, and the target to be hostile.
     /// </remarks>
-    private void HandleIgnoreCommand()
+    /// <param name="first">Put it on the other list: always attack it first.</param>
+    private void HandleIgnoreCommand(bool first = false)
     {
         var target = Svc.Targets.Target;
 
@@ -618,21 +625,12 @@ public partial class WrathCombo
             return;
         }
 
-        if (Service.Configuration.IgnoredNPCs.Any(x => x.Key == target.BaseId))
-        {
-            DuoLog.Error(
-                $"{target.Name} (ID: {target.BaseId}) is already on the ignored list");
-            return;
-        }
-
-        if (Service.Configuration.IgnoredNPCs.All(x => x.Key != target.BaseId))
-        {
-            Service.Configuration.IgnoredNPCs.Add(target.BaseId, target.GetNameId());
-            Service.Configuration.Save();
-
-            DuoLog.Information(
-                $"Successfully added {target.Name} (ID: {target.BaseId}) to ignored list");
-        }
+        var (list, other) = first
+            ? (Service.Configuration.FirstNPCs, Service.Configuration.IgnoredNPCs)
+            : (Service.Configuration.IgnoredNPCs, Service.Configuration.FirstNPCs);
+        TargetsPage.Add(target, list, other);
+        Service.Configuration.Save();
+        DuoLog.Information(first ? $"{target.Name} is always attacked first now" : $"{target.Name} is never attacked now");
     }
 
     /// <summary>

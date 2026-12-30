@@ -23,7 +23,6 @@ namespace WrathCombo.Window.Tabs;
 
 internal class AutoRotationTab : ConfigWindow
 {
-    private static uint _selectedNpc = 0;
     internal new static void Draw()
     {
         ImGui.TextWrapped(AutoRotationUI.Info_Header);
@@ -99,16 +98,6 @@ internal class AutoRotationTab : ConfigWindow
 
         if (Look.Fold(AutoRotationUI.Label_DamageSettings))
         {
-            Look.Heading(AutoRotationUI.Label_DPSTargetingMode);
-
-            P.UIHelper.ShowIPCControlledIndicatorIfNeeded("DPSRotationMode");
-            changed |= P.UIHelper.ShowIPCControlledComboIfNeeded(
-                "###DPSTargetingMode", true, ref cfg.DPSRotationMode,
-                ref cfg.HealerRotationMode, "DPSRotationMode");
-
-            Look.HelpMarker(AutoRotationUI.HelpText_DPSTargettingMode);
-            ImGui.Spacing();
-
             if (cfg.DPSRotationMode is DPSRotationMode.Manual)
             {
                 ImGuiExtensions.Prefix(!cfg.DPSSettings.AoEIgnoreManual);
@@ -150,67 +139,9 @@ internal class AutoRotationTab : ConfigWindow
 
             Look.HelpMarker(AutoRotationUI.HelpText_IgnoreRangeInBoss);
 
-            P.UIHelper.ShowIPCControlledIndicatorIfNeeded("FATEPriority");
-            changed |= P.UIHelper.ShowIPCControlledCheckboxIfNeeded(
-                AutoRotationUI.Checkbox_FATEPriority, ref cfg.DPSSettings.FATEPriority, "FATEPriority");
-            P.UIHelper.ShowIPCControlledIndicatorIfNeeded("QuestPriority");
-            changed |= P.UIHelper.ShowIPCControlledCheckboxIfNeeded(
-                AutoRotationUI.Checkbox_QuestPriority, ref cfg.DPSSettings.QuestPriority, "QuestPriority");
-            changed |= Look.Checkbox(AutoRotationUI.Checkbox_TreasureHuntPriority, ref cfg.DPSSettings.TreasureHuntPriority);
-            Look.HelpMarker(AutoRotationUI.HelpText_TreasureHuntPriority);
-            changed |= Look.Checkbox(AutoRotationUI.Checkbox_PreferNonCombat, ref cfg.DPSSettings.PreferNonCombat);
-
-            if (cfg.DPSSettings.PreferNonCombat && changed)
-                cfg.DPSSettings.OnlyAttackInCombat = false;
-
-            changed |= P.UIHelper.ShowIPCControlledCheckboxIfNeeded(
-                AutoRotationUI.Checkbox_OnlyAttackInCombat, ref cfg.DPSSettings.OnlyAttackInCombat,
-                "OnlyAttackInCombat");
-
-            if (cfg.DPSSettings.OnlyAttackInCombat && changed)
-                cfg.DPSSettings.PreferNonCombat = false;
-
             changed |= P.UIHelper.ShowIPCControlledCheckboxIfNeeded(AutoRotationUI.Checkbox_DPSAlwaysHardTarget, ref cfg.DPSSettings.DPSAlwaysHardTarget, "DPSAlwaysHardTarget");
 
             Look.HelpMarker(AutoRotationUI.HelpText_DPSAlwaysHardTarget);
-
-            var npcs = Service.Configuration.IgnoredNPCs.ToList();
-            var selected = npcs.FirstOrNull(x => x.Key == _selectedNpc);
-            var prev = selected is null ? "" : $"{Svc.Data.Excel.GetSheet<BNpcName>().GetRow(selected.Value.Value).Singular} (ID: {selected.Value.Key})";
-            Look.Heading(AutoRotationUI.Label_IgnoredNPCs);
-            using (var combo = ImRaii.Combo("###Ignore", prev))
-            {
-                if (combo)
-                {
-                    if (ImGui.Selectable(""))
-                    {
-                        _selectedNpc = 0;
-                    }
-
-                    foreach (var npc in npcs)
-                    {
-                        var npcData = Svc.Data.Excel
-                            .GetSheet<BNpcName>().GetRow(npc.Value);
-                        if (ImGui.Selectable($"{npcData.Singular} (ID: {npc.Key})"))
-                        {
-                            _selectedNpc = npc.Key;
-                        }
-                    }
-                }
-            }
-            Look.HelpMarker(AutoRotationUI.HelpText_IgnoredNPCs);
-
-            if (_selectedNpc > 0)
-            {
-                if (ImGui.Button(AutoRotationUI.Button_DeleteFromIgnored))
-                {
-                    Service.Configuration.IgnoredNPCs.Remove(_selectedNpc);
-                    Service.Configuration.Save();
-
-                    _selectedNpc = 0;
-                }
-            }
-
         }
         ImGui.Spacing();
         if (Look.Fold(AutoRotationUI.Header_HealingSettings))

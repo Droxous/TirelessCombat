@@ -8,6 +8,7 @@ using ECommons;
 using ECommons.Automation.LegacyTaskManager;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
+using ECommons.Throttlers;
 using ECommons.GameHelpers;
 using ECommons.Logging;
 using Lumina.Excel.Sheets;
@@ -205,6 +206,8 @@ public sealed partial class WrathCombo : IDalamudPlugin
         ws = new();
         ws.AddWindow(ConfigWindow);
         ws.AddWindow(TargetHelper);
+        ws.AddWindow(new SuggestionWindow());
+        JobSetup.UpdateDefaults(Service.Configuration.RotationConfig);
 
         Configuration.ConfigChanged += DebugFile.LoggingConfigChanges;
 
@@ -320,6 +323,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
     private void ClientState_TerritoryChanged(uint territoryId)
     {
         UpdateCaches(false, true, false);
+        Fight.Leave();
         Task.Run(StancePartner.CheckForIPCControl);
     }
 
@@ -356,9 +360,12 @@ public sealed partial class WrathCombo : IDalamudPlugin
             TargetHelper.Draw();
 
             IPC.Leasing.Update();
+            UpdateFight();
             AutoRotationController.Run();
 
             UpcomingPositionalHintService.Tick();
+            if (EzThrottler.Throttle("TellSide", 200))
+                Fight.TellSide();
 
             if (Player.IsDead)
             {
@@ -416,6 +423,23 @@ public sealed partial class WrathCombo : IDalamudPlugin
         }
     }
 
+    private void UpdateFight()
+    {
+        if (Svc.ClientState.IsPvP)
+        {
+            Fight.Stop();
+            return;
+        }
+
+        var isOn = IPC.GetAutoRotationState();
+        var config = Service.Configuration.RotationConfig;
+        // Whoever leads makes the job ready themselves.
+        if ((config.Enabled || config.ByHand == AutoRotation.PlayStyle.Suggestions) && IPC.Leasing.Book.Leases.Count == 0 && EzThrottler.Throttle("JobSetup", 1000))
+            JobSetup.Update();
+        AutoRotationController.cfg ??= new(config);
+        Fight.Update(AutoRotationController.cfg, Guard.Check(isOn) is TirelessCombat.Core.HoldReason.None && !AutoRotationController.Paused && !Player.IsDead);
+    }
+
     private static void ResetFeatures()
     {
         // Enumerable.Range is a start and count, not a start and end.
@@ -451,6 +475,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
                 Configuration.ProcessSaveQueue();
             }
 
+        Fight.Stop();
         ws.RemoveAllWindows();
         Svc.DtrBar.Remove("Tireless Combat");
         Svc.DtrBar.Remove("Tireless Combat Opener");

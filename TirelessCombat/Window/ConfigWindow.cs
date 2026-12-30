@@ -122,6 +122,7 @@ internal class ConfigWindow : ThemedWindow
     [
         new("Fight", nameof(OpenWindow.Overview), "Overview", FontAwesomeIcon.Home),
         new("Fight", nameof(OpenWindow.AutoRotation), "Automatic", FontAwesomeIcon.Bolt),
+        new("Fight", nameof(OpenWindow.Targets), "Enemies", FontAwesomeIcon.Crosshairs),
         new("Skills", nameof(OpenWindow.PvE), "Jobs", FontAwesomeIcon.ShieldAlt),
         new("Skills", nameof(OpenWindow.PvP), "Against players", FontAwesomeIcon.Users),
         new("Skills", nameof(OpenWindow.CustomActions), "Extra buttons", FontAwesomeIcon.ThLarge),
@@ -201,6 +202,9 @@ internal class ConfigWindow : ThemedWindow
             case OpenWindow.Overview:
                 OverviewPage.Draw();
                 break;
+            case OpenWindow.Targets:
+                TargetsPage.Draw();
+                break;
             case OpenWindow.PvE:
                 PvEFeatures.Draw();
                 break;
@@ -237,4 +241,5 @@ public enum OpenWindow
     Debug = 6,
     CustomActions = 7,
     Overview = 8,
+    Targets = 9,
 }

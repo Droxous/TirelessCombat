@@ -3,7 +3,7 @@
 
     <!-- The fight logic started from Wrath Combo by Team Wrath, see CREDITS.md. Its code keeps its own namespace. -->
     <PropertyGroup>
-        <Version>0.1.0.0</Version>
+        <Version>0.2.0.0</Version>
         <Authors>Droxous</Authors>
         <Product>Tireless Combat</Product>
         <Description>Fights for you: attacks, healing and defensive skills, for every combat job.</Description>
