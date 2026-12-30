@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
@@ -112,8 +112,14 @@ internal class Settings : ConfigWindow
 
     internal new static void Draw()
     {
-        using (ImRaii.Child("main", new Vector2(0, 0), true))
+        using (ImRaii.Child("main", new Vector2(0, 0), false))
         {
+            if (Genesis.Widgets.ThemeDotsRight(x => x == Genesis.ThemeChoice.Dalamud ? "The colors of Dalamud" : "The colors of Tireless"))
+            {
+                Service.Configuration.Theme = Genesis.Theme.Choice;
+                Service.Configuration.Save();
+            }
+
             ImGui.Text(SettingsUI.Header_SettingsAbout);
 
             DrawSearchBar();
@@ -155,7 +161,7 @@ internal class Settings : ConfigWindow
                             Svc.Framework.RunOnTick(() =>
                                 DebugFile.MakeDebugFile()));
 
-                ImGuiComponents.HelpMarker(
+                Look.HelpMarker(
                     SettingsUI.HelpText_CreateDebug);
             }
 
@@ -230,7 +236,7 @@ internal class Settings : ConfigWindow
         {
             ImGuiEx.Spacing(new Vector2(0, 20));
 
-            ImGuiEx.TextUnderlined(
+            Look.Heading(
                 setting.CategoryName);
 
             _currentCategory = setting.Category;
@@ -291,9 +297,6 @@ internal class Settings : ConfigWindow
         {
             case Attributes.Setting.Type.Toggle:
                 {
-                    if (setting.FieldName == "AprilFools2026" && !IsAprilFools)
-                        return;
-
                     var value = (bool)setting.Value;
 
                     // Update group value if applicable
@@ -301,7 +304,7 @@ internal class Settings : ConfigWindow
                         _groupValues[setting.GroupNameSpace!][setting.GroupName!] =
                             value;
 
-                    changed = ImGui.Checkbox(label, ref value);
+                    changed = Look.Checkbox(label, ref value);
                     if (changed)
                     {
                         setting.Value = value;
@@ -438,7 +441,7 @@ internal class Settings : ConfigWindow
                     if (setting.ExtraText is not null)
                     {
                         ImGui.SameLine();
-                        ImGui.TextColored(ImGuiColors.DalamudGrey,
+                        ImGui.TextColored(Tint.DalamudGrey,
                             setting.ExtraText);
                     }
                     UserConfig.DrawCustomStackManager(
@@ -490,13 +493,13 @@ internal class Settings : ConfigWindow
         #region Help Marks
 
         if (setting.Type != Attributes.Setting.Type.Stack)
-            ImGuiComponents.HelpMarker(
+            Look.HelpMarker(
                 setting.HelpMark +
                 $"\n\n{SettingsUI.Text_RecommendedValue} {setting.RecommendedValue}\n" +
                 $"{SettingsUI.Text_DefaultValue} {setting.DefaultValue}"
             );
         if (setting.ExtraHelpMark is not null)
-            ImGuiComponents.HelpMarker(setting.ExtraHelpMark);
+            Look.HelpMarker(setting.ExtraHelpMark);
         if (setting.WarningMark is not null)
             WarningMarkerComponent.WarningMarker(setting.WarningMark);
 
@@ -515,7 +518,7 @@ internal class Settings : ConfigWindow
             setting.Type != Attributes.Setting.Type.Stack)
         {
             ImGui.SameLine();
-            ImGui.TextColored(ImGuiColors.DalamudGrey,
+            ImGui.TextColored(Tint.DalamudGrey,
                 setting.ExtraText);
         }
 
@@ -543,7 +546,7 @@ internal class Settings : ConfigWindow
                 ImGuiEx.Spacing(new Vector2(0, 10));
                 ImGui.TextUnformatted(SettingsUI.Label_HealStack);
 
-                ImGuiComponents.HelpMarker(SettingsUI.HelpText_HealStack);
+                Look.HelpMarker(SettingsUI.HelpText_HealStack);
 
                 if (!Service.Configuration.RetargetHealingActionsToStack)
                 {
@@ -551,7 +554,7 @@ internal class Settings : ConfigWindow
                 }
 
                 ImGuiEx.Spacing(new Vector2(10, 0));
-                ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+                ImGuiEx.TextWrapped(Tint.DalamudGrey,
                     Service.Configuration.UseCustomHealStack.DisplayStack());
             }
             if (groupName.Contains("Raise"))
@@ -559,11 +562,11 @@ internal class Settings : ConfigWindow
                 ImGuiEx.Spacing(new Vector2(0, 10));
                 ImGui.TextUnformatted(SettingsUI.Label_RaiseStack);
 
-                ImGuiComponents.HelpMarker(
+                Look.HelpMarker(
                     SettingsUI.HelpText_RaiseStack);
 
                 ImGuiEx.Spacing(new Vector2(10, 0));
-                ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+                ImGuiEx.TextWrapped(Tint.DalamudGrey,
                     Service.Configuration.RaiseStack.StackString(raiseStack: true));
             }
         }
@@ -585,7 +588,7 @@ internal class Settings : ConfigWindow
             new Vector2(ImGui.CalcTextSize(groupName).X * 2.2f, dynamicHeight),
             false,
             ImGuiWindowFlags.NoScrollbar);
-        UnCollapsedGroup[groupName] = ImGui.CollapsingHeader(groupName,
+        UnCollapsedGroup[groupName] = Look.Fold(groupName,
             ImGuiTreeNodeFlags.SpanAvailWidth);
         var collapsibleHeight = ImGui.GetItemRectSize().Y;
 

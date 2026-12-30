@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Colors;
+using Dalamud.Interface.Colors;
 using ECommons.ImGuiMethods;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
@@ -77,7 +77,7 @@ internal partial class RDM
                 case Preset.RDM_Balance_Opener:
                     DrawBossOnlyChoice(RDM_BalanceOpener_Content);
                     DrawOpenerPotionChoice(RDM_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(RDM_Opener_Selection, Generics.StandardOpener,
                         RDM_Config.RDMOpenerWarning, 0, descriptionAsTooltip: true);
@@ -100,7 +100,7 @@ internal partial class RDM
                     DrawSliderInt(0, 100, RDM_ST_Embolden_Threshold,
                         FormatAndCache(Generics.StopUsing0WhenBelowTargetHPPercentage, Embolden.ActionName()));
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(RDM_ST_Embolden_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(RDM_ST_Embolden_SubOption,
@@ -112,7 +112,7 @@ internal partial class RDM
                     DrawSliderInt(0, 100, RDM_ST_Manafication_Threshold,
                         FormatAndCache(Generics.StopUsing0WhenBelowTargetHPPercentage, Manafication.ActionName()));
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(RDM_ST_Manafication_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(RDM_ST_Manafication_SubOption,
@@ -124,8 +124,8 @@ internal partial class RDM
                     if (CustomComboFunctions.IsNotEnabled(Preset.RDM_ST_MeleeCombo_IncludeRiposte))
                     {
                         ImGui.Indent();
-                        ImGui.TextColored(ImGuiColors.DalamudRed, FormatAndCache(RDM_Config.AutoRotationWarning1, Riposte.ActionName()).ToUpper());
-                        ImGui.TextColored(ImGuiColors.DalamudRed, RDM_Config.AutoRotationWarning2);
+                        ImGui.TextColored(Tint.DalamudRed, FormatAndCache(RDM_Config.AutoRotationWarning1, Riposte.ActionName()).ToUpper());
+                        ImGui.TextColored(Tint.DalamudRed, RDM_Config.AutoRotationWarning2);
                         ImGui.Unindent();
                     }
                     break;
@@ -167,7 +167,7 @@ internal partial class RDM
                     DrawSliderInt(0, 100, RDM_AoE_Embolden_Threshold,
                         FormatAndCache(Generics.StopUsing0WhenBelowTargetHPPercentage, Embolden.ActionName()));
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(RDM_AoE_Embolden_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(RDM_AoE_Embolden_SubOption,
@@ -179,7 +179,7 @@ internal partial class RDM
                     DrawSliderInt(0, 100, RDM_AoE_Manafication_Threshold,
                        FormatAndCache(Generics.StopUsing0WhenBelowTargetHPPercentage, Manafication.ActionName()));
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(RDM_AoE_Manafication_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(RDM_AoE_Manafication_SubOption,

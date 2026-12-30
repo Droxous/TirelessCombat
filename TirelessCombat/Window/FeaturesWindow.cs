@@ -191,7 +191,7 @@ internal class FeaturesWindow : ConfigWindow
             ref Search, 30,
             ImGuiInputTextFlags.AutoSelectAll);
         ImGui.SameLine();
-        ImGui.Checkbox(searchDescriptionText, ref SearchDescription);
+        Look.Checkbox(searchDescriptionText, ref SearchDescription);
     }
 
     public static void SetCurrentTab(FeatureTab tab)

@@ -28,9 +28,9 @@ internal partial class DNC
 
             var color = GCDValue switch
             {
-                GCDRange.Perfect => ImGuiColors.HealerGreen,
-                GCDRange.NotGood => ImGuiColors.DalamudYellow,
-                _ => ImGuiColors.DalamudRed,
+                GCDRange.Perfect => Tint.HealerGreen,
+                GCDRange.NotGood => Tint.DalamudYellow,
+                _ => Tint.DalamudRed,
             };
             ImGui.SameLine();
             ImGui.Text("GCD: ");
@@ -81,12 +81,12 @@ internal partial class DNC
             var texSize = ImGui.CalcTextSize(texHold);
             ImGui.SetCursorPos(
                 t with { X = t.X + texSize.X + 110f.Scale(), Y = t.Y - texSize.Y - 2f.Scale() });
-            ImGui.TextColored(ImGuiColors.DalamudGrey, recTriple);
+            ImGui.TextColored(Tint.DalamudGrey, recTriple);
 
             // Set the position of (any) Hold recommendation text
             ImGui.SetCursorPos(
                 h with { X = h.X + texSize.X + 110f.Scale(), Y = h.Y - 2f.Scale() });
-            ImGui.TextColored(ImGuiColors.DalamudGrey, recHold);
+            ImGui.TextColored(Tint.DalamudGrey, recHold);
 
             // Reset to where the cursor was
             ImGui.SetCursorPos(pos);
@@ -96,7 +96,7 @@ internal partial class DNC
 
         private static void DrawPartnerInfo()
         {
-            ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+            ImGuiEx.TextWrapped(Tint.DalamudGrey,
                 "This will check through your party members, and select the most desirable Partner, based on The Balance's priority list as well as stuff like Rez Sickness and Damage Downs.");
         }
 
@@ -107,12 +107,12 @@ internal partial class DNC
                 case Preset.DNC_CustomDanceSteps:
                     ImGui.Indent(35f.Scale());
 
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudYellow);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudYellow);
                     ImGui.TextWrapped(
                         "NO SUPPORT is provided for setting up this feature!");
                     ImGui.PopStyleColor();
 
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudGrey);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudGrey);
                     ImGui.TextWrapped(
                         "\nYou can change the respective actions by inputting action IDs below for each dance step." +
                         "\nThe defaults are Cascade, Flourish, Fan Dance, and Fan Dance II." +
@@ -143,11 +143,11 @@ internal partial class DNC
 
                     ImGuiEx.Spacing(new Vector2(0, 12));
 
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudYellow);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudYellow);
                     ImGui.TextWrapped(
                         "This WILL let you set up a conflict!");
                     ImGui.PopStyleColor();
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudGrey);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudGrey);
                     ImGui.TextWrapped("Double check the actions you are setting do not conflict with other combos you are using, or enable the feature below!");
                     ImGui.PopStyleColor();
 
@@ -169,7 +169,7 @@ internal partial class DNC
                     DrawBossOnlyChoice(DNC_ST_OpenerDifficulty, "Select what kind of content to use this opener in:");
                     DrawOpenerPotionChoice(DNC_Opener_Potion);
 
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(DNC_ST_OpenerSelection,
                         "Standard: 15s Countdown",

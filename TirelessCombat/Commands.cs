@@ -10,7 +10,7 @@ using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.Attributes;
 using WrathCombo.AutoRotation;
 using WrathCombo.Core;
@@ -30,8 +30,7 @@ namespace WrathCombo;
 
 public partial class WrathCombo
 {
-    private const string Command = "/wrath";
-    private const string OldCommand = "/scombo";
+    private const string Command = "/tcombat";
 
     private static readonly Dictionary<Job, Preset[]> BurstPresetMap = new()
     {
@@ -127,11 +126,11 @@ public partial class WrathCombo
     private void RegisterCommands()
     {
         EzCmd.Add(Command, OnCommand,
-            "Open a window to edit custom combo settings.\n" +
-            $"{Command} auto → Toggle Auto-rotation on/off.\n" +
-            $"{Command} debug → Dumps a debug log onto your desktop for developers.\n" +
-            $"{OldCommand} → Old alias from XIVSlothCombo, still works!");
-        EzCmd.Add(OldCommand, OnCommand);
+            "Open the window of Tireless Combat.\n" +
+            $"{Command} auto → Fight on or off.\n" +
+            $"{Command} stop → Stop at once, and take control back from other plugins.\n" +
+            $"{Command} drg → Open the skills of a job, here Dragoon.\n" +
+            $"{Command} debug → Write a file for bug reports to your desktop.");
     }
 
     /// <summary>
@@ -175,6 +174,11 @@ public partial class WrathCombo
             case "auto":
                 HandleAutoCommands(argumentParts); break;
 
+            case "stop":
+                OverviewPage.TakeBack();
+                DuoLog.Information("Tireless Combat has stopped. No other plugin is in control.");
+                break;
+
             case "ignore":
                 HandleIgnoreCommand(); break;
 
@@ -205,11 +209,6 @@ public partial class WrathCombo
             case "dbg": // unlisted
             case "debugtab": // unlisted
                 HandleOpenCommand(tab: OpenWindow.Debug, forceOpen: true); break;
-
-            // "IPromiseIWillDoMyJobQuestsLater" will be accepted
-            // ReSharper disable once StringLiteralTypo
-            case "ipromiseiwilldomyjobquestslater": // unlisted
-                HandleJobStoneCheckCommand(); break;
 
             case "opener":
                 OutputOpenerStatus(); break;
@@ -577,7 +576,7 @@ public partial class WrathCombo
                         return;
                     }
                 default:
-                    DuoLog.Error("Usage: /wrath auto target <damage|healer> <mode>");
+                    DuoLog.Error("Usage: /tcombat auto target <damage|healer> <mode>");
                     return;
             }
         }
@@ -663,7 +662,7 @@ public partial class WrathCombo
                 if (argument[1] == "path")
                 {
                     DuoLog.Information(
-                        $"WrathDebug.txt should have been created at:\n" +
+                        $"TirelessCombatDebug.txt should have been created at:\n" +
                         $"{DebugFile.GetDebugFilePath()}");
                     return;
                 }
@@ -838,27 +837,6 @@ public partial class WrathCombo
         }
 
 
-    }
-
-    /// <summary>
-    ///     Disables job stone checking for the session.<br />
-    ///     This is used to allow the user to play classes without being
-    ///     prompted to use a job stone.<br />
-    ///     Disables <see cref="ActionReplacer.ClassLocked" />.
-    /// </summary>
-    private void HandleJobStoneCheckCommand()
-    {
-        if (ActionReplacer.DisableJobCheck)
-        {
-            DuoLog.Information("Job Stone Checking is already disabled.");
-            return;
-        }
-
-        ActionReplacer.DisableJobCheck = true;
-        DuoLog.Information("Job Stone Checking has been disabled for this session.");
-        DuoLog.Warning("Please do not play Classes with other people, " +
-                       "it is objectively worse in every way, and you will lack " +
-                       "a significant amount of functionality anyway.");
     }
 
     /// <summary>

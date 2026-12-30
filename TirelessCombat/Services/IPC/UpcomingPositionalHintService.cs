@@ -3,8 +3,7 @@ using Dalamud.Plugin.Ipc;
 using ECommons.DalamudServices;
 using ECommons.Throttlers;
 using System;
-using WrathCombo.API;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
 
@@ -13,7 +12,7 @@ namespace WrathCombo.Services.IPC;
 /// <summary> Upcoming one-button positional hints for external overlay plugins. </summary>
 internal static class UpcomingPositionalHintService
 {
-    private static PositionalHintSnapshot _current;
+    private static PositionalHint _current;
     private static long _lastReportTick;
 
     internal static ICallGateProvider<object> OnUpcomingPositionalHintProvider { get; } =
@@ -56,7 +55,7 @@ internal static class UpcomingPositionalHintService
         if (_current.Direction is PositionalDirection.None)
             return null;
 
-        return RefreshExpiry(_current).ToWire();
+        return RefreshExpiry(_current).ToNumbers();
     }
 
     internal static void Report(
@@ -80,7 +79,7 @@ internal static class UpcomingPositionalHintService
         var currentAngle = (byte)CustomComboFunctions.AngleToTarget(target);
         var requiredAngle = RequiredAngle(direction);
 
-        var snapshot = new PositionalHintSnapshot
+        var snapshot = new PositionalHint
         {
             Direction = direction,
             ActionId = actionId,
@@ -102,13 +101,13 @@ internal static class UpcomingPositionalHintService
         ApplySnapshot(snapshot, notify);
     }
 
-    private static bool IsSameHint(PositionalHintSnapshot a, PositionalHintSnapshot b) =>
+    private static bool IsSameHint(PositionalHint a, PositionalHint b) =>
         a.Direction == b.Direction &&
         a.ActionId == b.ActionId &&
         a.GcdsUntil == b.GcdsUntil &&
         a.TargetObjectId == b.TargetObjectId;
 
-    private static void ApplySnapshot(PositionalHintSnapshot snapshot, bool notify)
+    private static void ApplySnapshot(PositionalHint snapshot, bool notify)
     {
         _current = snapshot;
         _lastReportTick = Environment.TickCount64;
@@ -179,7 +178,7 @@ internal static class UpcomingPositionalHintService
             _ => (byte)CustomComboFunctions.AttackAngle.Unknown,
         };
 
-    private static bool IsExpired(PositionalHintSnapshot snapshot)
+    private static bool IsExpired(PositionalHint snapshot)
     {
         if (snapshot.ExpiresInMs <= 0)
             return true;
@@ -188,7 +187,7 @@ internal static class UpcomingPositionalHintService
         return elapsed >= snapshot.ExpiresInMs;
     }
 
-    private static PositionalHintSnapshot RefreshExpiry(PositionalHintSnapshot snapshot)
+    private static PositionalHint RefreshExpiry(PositionalHint snapshot)
     {
         var elapsed = Environment.TickCount64 - _lastReportTick;
         var remaining = Math.Max(0, snapshot.ExpiresInMs - (int)elapsed);

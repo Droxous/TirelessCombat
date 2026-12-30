@@ -23,11 +23,11 @@ using WrathCombo.Window.Tabs;
 using static WrathCombo.Core.PresetStorage;
 using static WrathCombo.CustomComboNS.Functions.Jobs;
 using Debug = WrathCombo.Window.Tabs.Debug;
-using PunishGui = PunishLib.ImGuiMethods;
+using Genesis;
 namespace WrathCombo.Window;
 
 /// <summary> Plugin configuration window. </summary>
-internal class ConfigWindow : Dalamud.Interface.Windowing.Window
+internal class ConfigWindow : ThemedWindow
 {
     /// <summary>
     /// Dictionary of top level presets grouped by job, ordered by role and then job order, with their preset data pre-cached for quick access.
@@ -116,54 +116,69 @@ internal class ConfigWindow : Dalamud.Interface.Windowing.Window
             ClearAnySearches();
             field = value;
         }
-    } = OpenWindow.PvE;
+    } = OpenWindow.Overview;
+
+    private static readonly MenuPage[] Pages =
+    [
+        new("Fight", nameof(OpenWindow.Overview), "Overview", FontAwesomeIcon.Home),
+        new("Fight", nameof(OpenWindow.AutoRotation), "Automatic", FontAwesomeIcon.Bolt),
+        new("Skills", nameof(OpenWindow.PvE), "Jobs", FontAwesomeIcon.ShieldAlt),
+        new("Skills", nameof(OpenWindow.PvP), "Against players", FontAwesomeIcon.Users),
+        new("Skills", nameof(OpenWindow.CustomActions), "Extra buttons", FontAwesomeIcon.ThLarge),
+        new("Plugin", nameof(OpenWindow.Settings), "Settings", FontAwesomeIcon.Cog),
+        new("Plugin", nameof(OpenWindow.About), "About", FontAwesomeIcon.InfoCircle),
+        new("Plugin", nameof(OpenWindow.Debug), "For developers", FontAwesomeIcon.Bug),
+    ];
+
+    private static readonly MenuTexts Texts = new("Tireless Combat", "Search", "Nothing found", "Fold the menu", "Unfold the menu");
+
+    private readonly SideMenu _menu = new("TirelessCombat");
 
     /// <summary> Initializes a new instance of the <see cref="ConfigWindow"/> class. </summary>
-    public ConfigWindow() : base($"{P.Name} {P.GetType().Assembly.GetName().Version}###WrathCombo")
+    public ConfigWindow() : base("Tireless Combat###TirelessCombat")
     {
         RespectCloseHotkey = true;
-
-        SetMinSize();
-
-        Svc.PluginInterface.UiBuilder.DefaultFontHandle.ImFontChanged += SetMinSize;
+        Size = new Vector2(820, 600);
+        SizeCondition = ImGuiCond.FirstUseEver;
+        SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(400, 400), MaximumSize = new Vector2(float.MaxValue) };
     }
 
-    private void SetMinSize(IFontHandle? fontHandle = null, ILockedImFont? lockedFont = null) =>
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(700, 100),
-        };
-
-    public override void Draw()
+    protected override void DrawContent()
     {
-        var region = ImGui.GetContentRegionAvail();
-        var topLeftSideHeight = region.Y;
-        var columns = 2;
-        var tableName = "###MainTable";
-        if (Service.Configuration.UILeftColumnCollapsed)
+        _menu.Collapsed = Service.Configuration.UILeftColumnCollapsed;
+        if (OpenWindow == OpenWindow.None)
+            OpenWindow = OpenWindow.Overview;
+
+        var page = OpenWindow.ToString();
+        var pages = Pages.Where(x => x.Id != nameof(OpenWindow.Debug) || ShowsDebug || OpenWindow == OpenWindow.Debug)
+            .Select(x => x.Id == nameof(OpenWindow.Overview) ? x with { Active = Guard.Check(P.IPC.GetAutoRotationState()) is TirelessCombat.Core.HoldReason.None } : x).ToArray();
+        _menu.Draw(pages, ref page, Texts, Logo);
+        if (page != OpenWindow.ToString())
+            OpenWindow = Enum.Parse<OpenWindow>(page);
+        if (_menu.Collapsed != Service.Configuration.UILeftColumnCollapsed)
         {
-            columns = 1;
-            tableName = "###NoSidebarMainTable";
+            Service.Configuration.UILeftColumnCollapsed = _menu.Collapsed;
+            Service.Configuration.Save();
         }
 
-        using var style = ImRaii.PushStyle(ImGuiStyleVar.CellPadding, new Vector2(4, 0).Scale());
-        using (var table = ImRaii.Table(tableName, columns, ImGuiTableFlags.Resizable))
+        using (var content = _menu.Page(pages.First(x => x.Id == page).Label, $"v{P.GetType().Assembly.GetName().Version}"))
         {
-            if (!table) return;
-
-            if (!Service.Configuration.UILeftColumnCollapsed)
-                DrawSidebar(topLeftSideHeight);
-            else
-                ImGui.Indent(45f.Scale());
-
-            DrawBody();
+            if (content.Visible)
+                DrawPage();
         }
-
-        DrawCollapseButton();
-
 
         Presets.DrawDragDrop();
     }
+
+    private static bool ShowsDebug =>
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    private static Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap? Logo =>
+        Svc.Texture.GetFromFile(Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources", "icon.png")).GetWrapOrDefault();
 
     public static void ClearAnySearches()
     {
@@ -179,110 +194,13 @@ internal class ConfigWindow : Dalamud.Interface.Windowing.Window
         base.OnClose();
     }
 
-    private void DrawSidebar(float topLeftSideHeight)
+    private void DrawPage()
     {
-        var imageSize = new Vector2(125).Scale();
-        var leftColumnFlags = ImGuiTableColumnFlags.WidthFixed;
-        if (lastLeftColumnWidth < imageSize.X)
-            leftColumnFlags |= ImGuiTableColumnFlags.NoResize;
-
-        ImGui.TableSetupColumn("##LeftColumn", leftColumnFlags, imageSize.X + 10f.Scale());
-        ImGui.TableNextColumn();
-
-        var regionSize = ImGui.GetContentRegionAvail();
-        lastLeftColumnWidth = regionSize.X;
-
-        using var alignText = ImRaii.PushStyle(ImGuiStyleVar.SelectableTextAlign, new Vector2(0.5f, 0.5f));
-
-        using var leftSide = (ImRaii.Child("###WrathLeftSide", regionSize with { Y = topLeftSideHeight }, false, ImGuiWindowFlags.NoDecoration));
-        if (!leftSide)
-        {
-            ImGui.Dummy(Vector2.Zero);
-            return;
-        }
-
-        string? imagePath;
-        try
-        {
-            // Use the local image over a remote one
-            imagePath = Path.Combine(
-                Svc.PluginInterface.AssemblyLocation.Directory?.FullName!,
-                "images\\wrathcombo.png");
-            if (EzThrottler.Throttle("logTypeOfWrathIconUsed", 45000))
-                PluginLog.Verbose("Using Local WrathCombo Icon");
-        }
-        catch (Exception)
-        {
-            // Fallback to the remote icon if there are any issues
-            imagePath = Svc.PluginInterface.Manifest.IconUrl ?? "";
-            if (EzThrottler.Throttle("logTypeOfWrathIconUsed", 45000))
-                PluginLog.Verbose(
-                    "Using Remote WrathCombo Icon\n             " +
-                    Svc.PluginInterface.AssemblyLocation.Directory?.FullName! +
-                    "images\\wrathcombo.png");
-        }
-
-        if (ThreadLoadImageHandler.TryGetTextureWrap(imagePath, out var logo))
-            ImGuiEx.LineCentered("###WrathLogo", () =>
-                ImGui.Image(logo.Handle, imageSize));
-
-        ImGui.Spacing();
-        ImGui.Separator();
-
-        ImGui.Spacing();
-        if (ImGui.Selectable(MainWindowUI.Button_PvEFeatures, OpenWindow == OpenWindow.PvE))
-            OpenWindow = OpenWindow.PvE;
-
-        ImGui.Spacing();
-        if (ImGui.Selectable(MainWindowUI.Button_PvPFeatures, OpenWindow == OpenWindow.PvP))
-            OpenWindow = OpenWindow.PvP;
-
-        ImGui.Spacing();
-        if (ImGui.Selectable(MainWindowUI.Button_AutoRotation, OpenWindow == OpenWindow.AutoRotation))
-            OpenWindow = OpenWindow.AutoRotation;
-
-        ImGui.Spacing();
-        if (ImGui.Selectable("Custom Actions", OpenWindow == OpenWindow.CustomActions))
-            OpenWindow = OpenWindow.CustomActions;
-
-        ImGui.Spacing();
-        ImGui.Spacing();
-
-        ImGui.Spacing();
-        if (ImGui.Selectable(MainWindowUI.Button_Settings, OpenWindow == OpenWindow.Settings))
-            OpenWindow = OpenWindow.Settings;
-
-        ImGui.Spacing();
-        if (ImGui.Selectable(MainWindowUI.Button_About, OpenWindow == OpenWindow.About))
-            OpenWindow = OpenWindow.About;
-
-#if DEBUG
-        ImGui.Spacing();
-        ImGui.Spacing();
-
-        ImGui.Spacing();
-        if (ImGui.Selectable("DEBUG", OpenWindow == OpenWindow.Debug))
-            OpenWindow = OpenWindow.Debug;
-
-        ImGui.Spacing();
-#endif
-
-        ConflictingPlugins.Draw();
-    }
-
-    private void DrawBody()
-    {
-        ImGui.TableSetupColumn("##RightColumn", ImGuiTableColumnFlags.WidthStretch);
-        ImGui.TableNextColumn();
-
-        using var rightChild = ImRaii.Child("###WrathRightSide", Vector2.Zero, false);
-        if (!rightChild) return;
-
-        if (OpenWindow == OpenWindow.None)
-            OpenWindow = OpenWindow.PvE;
-
         switch (OpenWindow)
         {
+            case OpenWindow.Overview:
+                OverviewPage.Draw();
+                break;
             case OpenWindow.PvE:
                 PvEFeatures.Draw();
                 break;
@@ -293,18 +211,7 @@ internal class ConfigWindow : Dalamud.Interface.Windowing.Window
                 Settings.Draw();
                 break;
             case OpenWindow.About:
-                PunishGui.AboutTab.Draw(P.Name);
-                ImGuiEx.LineCentered(() =>
-                {
-                    if (ImGuiEx.Button($"Additional custom action icons by alexisoffline"))
-                    {
-                        Process.Start(new ProcessStartInfo()
-                        {
-                            FileName = "https://ko-fi.com/alexisoffline/",
-                            UseShellExecute = true
-                        });
-                    }
-                });
+                AboutPage.Draw();
                 break;
             case OpenWindow.Debug:
                 Debug.Draw();
@@ -316,62 +223,6 @@ internal class ConfigWindow : Dalamud.Interface.Windowing.Window
                 CustomActions.Draw();
                 break;
         }
-        ;
-    }
-
-    private static void DrawCollapseButton()
-    {
-        var collapsed = Service.Configuration.UILeftColumnCollapsed;
-
-        // Go to the bottom of the window
-        ImGui.SetCursorPos(ImGui.GetCursorPos() with
-        {
-            X = 12f.Scale(),
-            Y = ImGui.GetContentRegionMax().Y - 45f.Scale(),
-        });
-
-        // Calculate the size needed for the button
-        var fPad = ImGui.GetStyle().FramePadding;
-        Vector2 faSz;
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            faSz = ImGui.CalcTextSize("\uF0D9");
-        }
-
-        // Draw a window for the button, so clicks don't leak behind it
-        using var overlay = ImRaii.Child("ButtonOverlay",
-            new Vector2(faSz.X * 2 + fPad.X * 2,
-                faSz.Y + 10f.Scale() + fPad.Y * 2),
-            false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoBackground);
-        if (!overlay) return;
-
-        // Set up how the button should display
-        var icon = FontAwesomeIcon.CaretLeft;
-        var hoverText = MainWindowUI.Button_CollapseSidebar;
-        ImGui.SetWindowFontScale(1.5f.Scale());
-        if (collapsed)
-        {
-            icon = FontAwesomeIcon.CaretRight;
-            hoverText = MainWindowUI.Button_ExpandSidebar;
-        }
-
-        // Draw the button
-        if (ImGuiEx.IconButton(icon, "CollapseButton"))
-        {
-            Service.Configuration.UILeftColumnCollapsed = !collapsed;
-            Service.Configuration.Save();
-        }
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip(hoverText);
-
-
-        ImGui.SetWindowFontScale(1f);
-    }
-
-
-    public void Dispose()
-    {
-        Svc.PluginInterface.UiBuilder.DefaultFontHandle.ImFontChanged -= SetMinSize;
     }
 }
 
@@ -385,4 +236,5 @@ public enum OpenWindow
     About = 5,
     Debug = 6,
     CustomActions = 7,
+    Overview = 8,
 }

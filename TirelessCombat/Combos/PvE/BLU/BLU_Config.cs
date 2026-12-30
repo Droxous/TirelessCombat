@@ -27,7 +27,7 @@ internal partial class BLU
             {
                 case Preset.BLU_ST_DPS_Opener:
                     DrawBossOnlyChoice(BLU_Balance_Content);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(BLU_SelectedOpener,
                         "Winged Opener",
@@ -50,7 +50,7 @@ internal partial class BLU
                     break;
 
                 case Preset.BLU_PrimalCombo:
-                    ImGuiEx.TextUnderlined("Primals to use on this button");
+                    Look.Heading("Primals to use on this button");
                     DrawHorizontalMultiChoice(BLU_PrimalCombo_Spells, FeatherRain.ActionName(), "Use Feather Rain.", 5, 0);
                     DrawHorizontalMultiChoice(BLU_PrimalCombo_Spells, Eruption.ActionName(), "Use Eruption.", 5, 1);
                     DrawHorizontalMultiChoice(BLU_PrimalCombo_Spells, ShockStrike.ActionName(), "Use Shock Strike.", 5, 2);

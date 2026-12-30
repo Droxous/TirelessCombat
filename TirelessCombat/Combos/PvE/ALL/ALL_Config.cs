@@ -39,7 +39,7 @@ internal partial class All
 
                 case Preset.ALL_Healer_RescueRetargeting:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, Generics.AllHealerRetargetting);
+                    ImGuiEx.TextWrapped(Tint.DalamudYellow, Generics.AllHealerRetargetting);
                     ImGui.Unindent();
                     UserConfig.DrawHorizontalMultiChoice(AllHealerRescueRetargetingOptions, Generics.FieldMouseover, string.Format(Generics.WillAdd_0_ToThePriorityStack, Generics.FieldMouseover), 3, 0);
                     UserConfig.DrawHorizontalMultiChoice(AllHealerRescueRetargetingOptions, Generics.FocusTarget, string.Format(Generics.WillAdd_0_ToThePriorityStack, Generics.FocusTarget), 3, 1);

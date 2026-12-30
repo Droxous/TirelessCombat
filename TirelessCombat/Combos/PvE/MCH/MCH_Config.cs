@@ -21,7 +21,7 @@ internal partial class MCH
                 case Preset.MCH_ST_Adv_Opener:
                     DrawBossOnlyChoice(MCH_Balance_Content);
                     DrawOpenerPotionChoice(MCH_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(MCH_SelectedOpener,
                         Generics.StandardOpener,
@@ -48,7 +48,7 @@ internal partial class MCH
                             Generics.StopEnemyHpPercent);
 
                         ImGui.Indent();
-                        ImGui.TextColored(ImGuiColors.DalamudYellow,
+                        ImGui.TextColored(Tint.DalamudYellow,
                             Generics.EnemyTypeCheck);
 
                         DrawHorizontalRadioButton(MCH_ST_WildfireHPBossOption,
@@ -77,7 +77,7 @@ internal partial class MCH
                             Generics.StopEnemyHpPercent);
 
                         ImGui.Indent();
-                        ImGui.TextColored(ImGuiColors.DalamudYellow,
+                        ImGui.TextColored(Tint.DalamudYellow,
                             Generics.EnemyTypeCheck);
 
                         DrawHorizontalRadioButton(MCH_ST_BarrelStabilizerHPBossOption,
@@ -96,7 +96,7 @@ internal partial class MCH
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MCH_ST_HyperchargeHPBossOption,
@@ -118,7 +118,7 @@ internal partial class MCH
 
                     ImGui.Indent();
 
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MCH_ST_QueenHPBossOption,
@@ -162,7 +162,7 @@ internal partial class MCH
 
                     ImGui.Indent();
 
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MCH_ST_ReassembleHPBossOption,
@@ -186,7 +186,7 @@ internal partial class MCH
 
                     ImGui.Indent();
 
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MCH_ST_ToolsHPBossOption,

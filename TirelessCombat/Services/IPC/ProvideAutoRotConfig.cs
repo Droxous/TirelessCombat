@@ -1,10 +1,9 @@
-﻿#region
+#region
 
 using ECommons.EzIpcManager;
 using System;
-using WrathCombo.API.Enum;
-using WrathCombo.API.Extension;
-using arcOption = WrathCombo.API.Enum.AutoRotationConfigOption;
+using TirelessCombat.Core;
+using arcOption = TirelessCombat.Core.AutoRotationConfigOption;
 
 #endregion
 
@@ -33,10 +32,9 @@ public partial class Provider
             var checkControlled = Leasing.CheckAutoRotationConfigControlled(option);
             if (checkControlled is not null)
             {
-                var type = option.ValueType;
-                return type.IsEnum
+                return ControlOptions.TypeOf(option).IsEnum
                     ? checkControlled.Value
-                    : Convert.ChangeType(checkControlled.Value, type);
+                    : ControlOptions.ToValue(option, checkControlled.Value);
             }
         }
         catch (Exception)
@@ -80,6 +78,7 @@ public partial class Provider
                 arcOption.BypassFATE => arc.BypassFATE,
                 arcOption.IgnoreRangeInBoss => arcD.IgnoreRangeInBoss,
                 arcOption.UnTargetAndDisableForPenalty => arcD.UnTargetAndDisableForPenalty,
+                arcOption.IncludeShields => arcH.IncludeShields,
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(passedOption), passedOption, null),
             };
@@ -118,51 +117,6 @@ public partial class Provider
         if (Helper.CheckForBailConditionsAtSetTime(out var result, lease))
             return result;
 
-        // Try to cast the input to an Auto-Rotation Configuration option
-        arcOption option;
-        Type? type;
-        TypeCode? typeCode;
-        try
-        {
-            option = (arcOption)Convert.ToInt32(passedOption);
-
-            // Try to convert the value to the correct type
-            type = option.ValueType;
-            typeCode = Type.GetTypeCode(type);
-        }
-        catch (Exception)
-        {
-            Logging.Warn("Invalid or not-yet-implemented `option` of " +
-                          $"'{passedOption}'. Please refer to " +
-                          "WrathCombo.Services.IPC.AutoRotationConfigOption");
-            return SetResult.InvalidConfiguration;
-        }
-
-        object convertedValue;
-        try
-        {
-            // Handle enum values as any number type, and convert it to the real enum
-            if (type.IsEnum && typeCode is >= TypeCode.SByte and <= TypeCode.UInt64)
-                convertedValue = Enum.ToObject(type, value);
-            // Convert anything else directly
-            else
-                convertedValue = Convert.ChangeType(value, type);
-        }
-        catch (Exception e)
-        {
-            Logging.Error("Failed to convert value to correct type.\n" +
-                          "Value likely out of range for option that wanted an enum. " +
-                          $"Expected type: {type}.\n" +
-                          e.Message);
-            return SetResult.InvalidValue;
-        }
-
-        // Handle converting bool->int, which doesn't work for some reason, despite
-        // int->bool working fine.
-        if (type == typeof(bool))
-            convertedValue = (bool)convertedValue ? 1 : 0;
-
-        return Leasing.AddRegistrationForAutoRotationConfig(
-            lease, option, (int)convertedValue);
+        return Leasing.Book.SetOption(lease, passedOption, value);
     }
 }

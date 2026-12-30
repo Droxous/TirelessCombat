@@ -80,7 +80,7 @@ internal partial class NIN
                 case Preset.NIN_ST_AdvancedMode_BalanceOpener:
                     DrawBossOnlyChoice(NIN_Balance_Content);
                     DrawOpenerPotionChoice(NIN_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(NIN_Adv_Opener_Selection, $"Standard Opener - 4th GCD {KunaisBane.ActionName()}", "", 0, descriptionAsTooltip: true);
                     DrawRadioButton(NIN_Adv_Opener_Selection, $"Standard Opener - 3rd GCD {Dokumori.ActionName()}", "", 1, descriptionAsTooltip: true);
@@ -93,7 +93,7 @@ internal partial class NIN
                     DrawSliderInt(0, 100, NIN_ST_AdvancedMode_Mug_Threshold,
                         $"Stop using on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(NIN_ST_AdvancedMode_Mug_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(NIN_ST_AdvancedMode_Mug_SubOption,
@@ -105,7 +105,7 @@ internal partial class NIN
                     DrawSliderInt(0, 100, NIN_ST_AdvancedMode_TrickAttack_Threshold,
                         $"Stop using on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(NIN_ST_AdvancedMode_TrickAttack_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(NIN_ST_AdvancedMode_TrickAttack_SubOption,
@@ -182,7 +182,7 @@ internal partial class NIN
                     DrawSliderInt(0, 100, NIN_AoE_AdvancedMode_Mug_Threshold,
                         $"Stop using on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(NIN_AoE_AdvancedMode_Mug_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(NIN_AoE_AdvancedMode_Mug_SubOption,
@@ -194,7 +194,7 @@ internal partial class NIN
                     DrawSliderInt(0, 100, NIN_AoE_AdvancedMode_TrickAttack_Threshold,
                         $"Stop using on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(NIN_AoE_AdvancedMode_TrickAttack_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(NIN_AoE_AdvancedMode_TrickAttack_SubOption,

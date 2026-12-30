@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Game.ClientState.Objects.Types;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
 using ECommons.EzIpcManager;
@@ -56,11 +56,6 @@ public static class ActionRequestIPCProvider
     public static void ResetAllBlacklist()
     {
         ActionBlacklist.Clear();
-    }
-
-    public static void Initialize()
-    {
-        EzIPC.Init(typeof(ActionRequestIPCProvider), $"{Svc.PluginInterface.InternalName}.ActionRequest");
     }
 
     /// <summary>

@@ -1,9 +1,7 @@
-﻿using Dalamud.Game.Gui.Dtr;
-using Dalamud.Game.Text;
+using Dalamud.Game.Gui.Dtr;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface.Windowing;
-using Dalamud.Networking.Http;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using ECommons;
@@ -14,16 +12,14 @@ using ECommons.GameHelpers;
 using ECommons.Logging;
 using Lumina.Excel.Sheets;
 using Newtonsoft.Json.Linq;
-using PunishLib;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
-using WrathCombo.API.Enum;
+using TirelessCombat.Control;
+using TirelessCombat.Core;
 using WrathCombo.AutoRotation;
 using WrathCombo.Core;
 using WrathCombo.CustomComboNS;
@@ -48,16 +44,9 @@ public sealed partial class WrathCombo : IDalamudPlugin
 {
     internal static TaskManager? TM;
     internal readonly ConfigWindow ConfigWindow;
-    private readonly MajorChangesWindow _majorChangesWindow;
     private readonly TargetHelper TargetHelper;
     internal static WrathCombo? P;
     private readonly WindowSystem ws;
-    private static readonly SocketsHttpHandler httpHandler = new()
-    {
-        AutomaticDecompression = DecompressionMethods.All,
-        ConnectCallback = new HappyEyeballsCallback().ConnectCallback,
-    };
-    internal readonly HttpClient HTTPClient = new(httpHandler) { Timeout = TimeSpan.FromSeconds(5) };
     private readonly IDtrBarEntry DtrBarEntry;
     public readonly IDtrBarEntry OpenerDtr;
     internal Provider IPC;
@@ -68,9 +57,6 @@ public sealed partial class WrathCombo : IDalamudPlugin
     internal CustomActionSetup CustomActions;
     //private readonly CustomActionListAddon _listAddon;
 
-    internal static bool IsAprilFools => DateTime.UtcNow.Day == 1 && DateTime.UtcNow.Month == 4;
-
-    private readonly TextPayload starterMotd = new("[Wrath Message of the Day] ");
     private static Job? jobID;
     private static bool EnteringInstancedContent
     {
@@ -157,7 +143,6 @@ public sealed partial class WrathCombo : IDalamudPlugin
                 WrathOpener.SelectOpener();
                 Svc.Framework.RunOnTick(Provider.BuildCachesAction());
                 P.IPCSearch.UpdateActiveJobPresets();
-                P.IPC.Leasing.SuspendLeases(CancellationReason.JobChanged);
             }
 
             if (onTerritoryChange || firstRun)
@@ -181,8 +166,6 @@ public sealed partial class WrathCombo : IDalamudPlugin
         P = this;
         pluginInterface.Create<Service>();
         ECommonsMain.Init(pluginInterface, this, Module.All);
-        PunishLibMain.Init(pluginInterface, "Wrath Combo");
-        ActionRequestIPCProvider.Initialize();
 
         TM = new();
         RemoveNullAutos();
@@ -192,7 +175,6 @@ public sealed partial class WrathCombo : IDalamudPlugin
         MoveHook = new();
         CustomActions = new();
         PresetStorage.RemoveRedundantPresets();
-        OpCodeConfigHelper.UpdateOpCodes();
 
         Service.ComboCache = new CustomComboCache();
         Service.ActionReplacer = new ActionReplacer();
@@ -200,6 +182,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
         ActionRetargeting = new ActionRetargeting();
         ActionWatching.Enable();
         IPC = Provider.Init();
+        Guard.Start(IPC);
         PingPluginIPC.Init();
         ConflictingPluginsChecks.Begin();
 
@@ -214,13 +197,13 @@ public sealed partial class WrathCombo : IDalamudPlugin
             Text.OnLanguageChanged(Svc.PluginInterface.UiLanguage);
         }
 
+        Genesis.Theme.LoadTitleFont(pluginInterface.UiBuilder);
+        Genesis.Theme.Choice = Service.Configuration.Theme;
         ConfigWindow = new ConfigWindow();
         Settings.SanitiseSettings();
-        _majorChangesWindow = new MajorChangesWindow();
         TargetHelper = new();
         ws = new();
         ws.AddWindow(ConfigWindow);
-        ws.AddWindow(_majorChangesWindow);
         ws.AddWindow(TargetHelper);
 
         Configuration.ConfigChanged += DebugFile.LoggingConfigChanges;
@@ -231,7 +214,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
 
         RegisterCommands();
 
-        DtrBarEntry ??= Svc.DtrBar.Get("Wrath Combo");
+        DtrBarEntry ??= Svc.DtrBar.Get("Tireless Combat");
         DtrBarEntry.OnClick = (c) =>
         {
             if (c.ClickType == MouseClickType.Right)
@@ -240,11 +223,11 @@ public sealed partial class WrathCombo : IDalamudPlugin
                 AutoRotationController.ToggleAutoRotation(!Service.Configuration.RotationConfig.Enabled);
         };
         DtrBarEntry.Tooltip = new SeString(
-        new TextPayload("Left Click to toggle Wrath Combo's Auto-Rotation.\n"),
-        new TextPayload("Right Click to toggle Wrath Combo's UI.\n"),
+        new TextPayload("Left click: fight on or off.\n"),
+        new TextPayload("Right click: open the window.\n"),
         new TextPayload("Disable this icon in /xlsettings -> Server Info Bar"));
 
-        OpenerDtr ??= Svc.DtrBar.Get("Wrath Combo Opener");
+        OpenerDtr ??= Svc.DtrBar.Get("Tireless Combat Opener");
 
         OpenerDtr.OnClick += (_) =>
         {
@@ -341,7 +324,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
     }
 
     public const string OptionControlledByIPC =
-        "(being overwritten by another plugin, check the setting in /wrath)";
+        "(being overwritten by another plugin, check the setting in /tcombat)";
 
     private void OnFrameworkUpdate(IFramework framework)
     {
@@ -350,6 +333,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
             #region Checks that don't require the Player to be loaded
 
             Configuration.ProcessSaveQueue();
+            Guard.Update(IPC.GetAutoRotationState());
 
             //Hacky workaround to ensure it's always running
             CustomComboFunctions.IsMoving();
@@ -371,6 +355,7 @@ public sealed partial class WrathCombo : IDalamudPlugin
             BlueMageService.PopulateBLUSpells();
             TargetHelper.Draw();
 
+            IPC.Leasing.Update();
             AutoRotationController.Run();
 
             UpcomingPositionalHintService.Tick();
@@ -443,49 +428,9 @@ public sealed partial class WrathCombo : IDalamudPlugin
         Service.Configuration.ResetFeatures("1.0.4.21_SGERework", Enumerable.Range(14000, 100).ToArray());
     }
 
-    private void DrawUI()
-    {
-        _majorChangesWindow.Draw();
-        ConfigWindow.Draw();
-    }
-
     private void PrintLoginMessage()
     {
         Task.Delay(TimeSpan.FromSeconds(5)).ContinueWith(_ => ResetFeatures());
-
-        if (!Service.Configuration.HideMessageOfTheDay)
-            Task.Delay(TimeSpan.FromSeconds(3)).ContinueWith(_ => PrintMotD());
-    }
-
-    private void PrintMotD()
-    {
-        try
-        {
-            var basicMessage = $"Welcome to WrathCombo v{GetType().Assembly
-                .GetName().Version}!";
-            using var motd =
-                HTTPClient.GetAsync("https://raw.githubusercontent.com/PunishXIV/WrathCombo/main/res/motd.txt").Result;
-            motd.EnsureSuccessStatusCode();
-            var data = motd.Content.ReadAsStringAsync().Result;
-            List<Payload> payloads =
-            [
-                starterMotd,
-                EmphasisItalicPayload.ItalicsOn,
-                string.IsNullOrEmpty(data) ? new TextPayload(basicMessage) : new TextPayload(data.Trim()),
-                EmphasisItalicPayload.ItalicsOff
-            ];
-
-            Svc.Chat.Print(new XivChatEntry
-            {
-                Message = new SeString(payloads),
-                Type = XivChatType.Echo
-            });
-        }
-
-        catch (Exception ex)
-        {
-            Svc.Log.Error(ex, "Unable to retrieve MotD");
-        }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Used for non-static only window initialization")]
@@ -495,7 +440,6 @@ public sealed partial class WrathCombo : IDalamudPlugin
     public void Dispose()
     {
         ActionRetargeting.Dispose();
-        ConfigWindow.Dispose();
         Debug.Dispose();
 
         // Try to force a config save if there are some pending
@@ -508,19 +452,23 @@ public sealed partial class WrathCombo : IDalamudPlugin
             }
 
         ws.RemoveAllWindows();
-        Svc.DtrBar.Remove("Wrath Combo");
-        Svc.DtrBar.Remove("Wrath Combo Opener");
+        Svc.DtrBar.Remove("Tireless Combat");
+        Svc.DtrBar.Remove("Tireless Combat Opener");
         Configuration.ConfigChanged -= DebugFile.LoggingConfigChanges;
         Svc.Framework.Update -= OnFrameworkUpdate;
         Svc.ClientState.TerritoryChanged -= ClientState_TerritoryChanged;
         Svc.PluginInterface.UiBuilder.OpenConfigUi -= OnOpenConfigUi;
-        Svc.PluginInterface.UiBuilder.Draw -= DrawUI;
+        Svc.PluginInterface.UiBuilder.OpenMainUi -= OnOpenMainUi;
+        Svc.PluginInterface.UiBuilder.Draw -= ws.Draw;
+        Svc.PluginInterface.LanguageChanged -= Text.OnLanguageChanged;
+        Svc.Toasts.ErrorToast -= OnErrorToast;
 
         Service.ActionReplacer.Dispose();
         Service.ComboCache.Dispose();
         Service.AutoRotationController.Dispose();
         ActionWatching.Dispose();
         CustomComboFunctions.TimerDispose();
+        Guard.Stop();
         IPC.Dispose();
         MoveHook.Dispose();
         CustomActions.Dispose();

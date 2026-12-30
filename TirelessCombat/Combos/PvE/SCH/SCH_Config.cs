@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Colors;
+using Dalamud.Interface.Colors;
 using ECommons.ExcelServices;
 using ECommons.ImGuiMethods;
 using WrathCombo.Extensions;
@@ -22,7 +22,7 @@ internal partial class SCH
                 case Preset.SCH_ST_ADV_DPS_Balance_Opener:
                     DrawBossOnlyChoice(SCH_ST_DPS_OpenerContent);
                     DrawOpenerPotionChoice(SCH_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(SCH_ST_DPS_OpenerOption, "Dissipation First", "Uses Dissipation first, then Aetherflow", 0, descriptionAsTooltip: true);
                     DrawRadioButton(SCH_ST_DPS_OpenerOption, "Aetherflow First", "Uses Aetherflow first, then Dissipation", 1, descriptionAsTooltip: true);
@@ -31,11 +31,11 @@ internal partial class SCH
 
                 case Preset.SCH_ST_ADV_DPS:
                     DrawHorizontalRadioButton(SCH_ST_DPS_Adv_Actions, "On Ruin/Broils", "Apply options to Ruin and all Broils.", 0,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     DrawHorizontalRadioButton(SCH_ST_DPS_Adv_Actions, "On Bio/Bio II/Biolysis", "Apply options to Bio and Biolysis.", 1,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     DrawHorizontalRadioButton(SCH_ST_DPS_Adv_Actions, "On Broil II", "Apply options to Broil II.", 2,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     break;
 
                 case Preset.SCH_ST_ADV_DPS_Lucid:
@@ -58,7 +58,7 @@ internal partial class SCH
 
                     ImGui.Indent();
 
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(SCH_ST_DPS_ChainStratagemSubOption,
                         Generics.NonBosses, "Only applies the HP check above to non-bosses.\nAllows you to only stop DoTing early when it's not a boss.", 0);
@@ -89,7 +89,7 @@ internal partial class SCH
 
                     ImGui.Indent();
 
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(SCH_AoE_DPS_ChainStratagemSubOption,
                         Generics.NonBosses, "Only applies the HP check above to non-bosses.\nAllows you to only stop DoTing early when it's not a boss.", 0);

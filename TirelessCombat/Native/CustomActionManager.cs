@@ -424,9 +424,9 @@ public sealed unsafe class CustomActionSetup : IDisposable
         _aoeHeals = new(All.AoeHeals, "AoE Heals", "This is for the AoE Heal combos.", 1510, customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/AoEHeals.png"));
         _items = new(All.Items, "Item Not Found", "Users shouldn't see this", 1511);
         _newSavageBlade = new(All.Cease, "Cease!", "God says no! We don't want you to use actions currently.", 1512, customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/NewSavageBlade.png"));
-        _autoOn = new(All.AutoOn, "Auto-Rotation Enable", "Enables auto-rotation.", 1523, onClick: () => AutoRotationController.ToggleAutoRotation(true), customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/WrathAutoOn.png"));
-        _autoOff = new(All.AutoOff, "Auto-Rotation Disable", "Disables auto-rotation.", 1526, onClick: () => AutoRotationController.ToggleAutoRotation(false), customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/WrathAutoOff.png"));
-        _autoToggle = new(All.AutoToggle, "Auto-Rotation Toggle", "Switches between enabled and disabled for auto-rotation", 1527, customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/WrathAutoToggle.png"));
+        _autoOn = new(All.AutoOn, "Auto-Rotation Enable", "Enables auto-rotation.", 1523, onClick: () => AutoRotationController.ToggleAutoRotation(true), customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/AutoOn.png"));
+        _autoOff = new(All.AutoOff, "Auto-Rotation Disable", "Disables auto-rotation.", 1526, onClick: () => AutoRotationController.ToggleAutoRotation(false), customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/AutoOff.png"));
+        _autoToggle = new(All.AutoToggle, "Auto-Rotation Toggle", "Switches between enabled and disabled for auto-rotation", 1527, customIconPath: Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "Resources/AutoToggle.png"));
 
         Manager.Register(_singleTargetDPS, _aoeDPS, _singleTargeHeals, _aoeHeals, _items, _newSavageBlade, _autoOn, _autoOff, _autoToggle);
     }

@@ -172,7 +172,7 @@ internal partial class GNB
                 case Preset.GNB_ST_Opener:
                     DrawBossOnlyChoice(GNB_ST_Balance_Content);
                     DrawOpenerPotionChoice(GNB_Opener_Potion);
-                    ImGuiEx.TextUnderlined($"{NoMercy.ActionName()} Settings");
+                    Look.Heading($"{NoMercy.ActionName()} Settings");
                     ImGui.Spacing();
                     DrawRadioButton(GNB_Opener_NM,
                         $"Normal {NoMercy.ActionName()}", $"Uses {NoMercy.ActionName()} normally in all openers", 0, descriptionAsTooltip: true);
@@ -186,7 +186,7 @@ internal partial class GNB
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(GNB_ST_NM_BossOption,
@@ -409,11 +409,11 @@ internal partial class GNB
                         DrawHorizontalRadioButton(GNB_RetargetLightningShot_SmartTargeting,
                             Generics.FurthestOOR, 
                             FormatAndCache(Generics.FurthestOORRetarget, LightningShot.ActionName()), 0, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         DrawHorizontalRadioButton(GNB_RetargetLightningShot_SmartTargeting,
                             Generics.NearestOOR, 
                             FormatAndCache(Generics.NearestOORRetarget, LightningShot.ActionName()), 1, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         ImGuiEx.Spacing(new Vector2(0, 5));
                         ImGui.Unindent();
                         

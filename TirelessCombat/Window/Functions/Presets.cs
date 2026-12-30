@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.Config;
+using Dalamud.Game.Config;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
@@ -110,7 +110,7 @@ internal class Presets : ConfigWindow
                 ToggleAutoModeForPreset(preset);
             ImGui.SameLine();
             ImGui.Text(label);
-            ImGuiComponents.HelpMarker(FeaturesUI.Hover_AutoMode);
+            Look.HelpMarker(FeaturesUI.Hover_AutoMode);
             ImGui.Separator();
         }
 
@@ -141,7 +141,7 @@ internal class Presets : ConfigWindow
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - 8f.Scale());
 
         Vector2 length = new();
-        using (var styleCol = ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudGrey))
+        using (var styleCol = ImRaii.PushColor(ImGuiCol.Text, Tint.DalamudGrey))
         {
             if (FeaturesWindow.CurrentPreset != -1)
             {
@@ -179,14 +179,14 @@ internal class Presets : ConfigWindow
 
         if (conflicts.Length > 0)
         {
-            ImGui.TextColored(ImGuiColors.DalamudRed, FeaturesUI.Label_ConflictsWith);
+            ImGui.TextColored(Tint.DalamudRed, FeaturesUI.Label_ConflictsWith);
             ImGui.Indent();
             foreach (var conflict in conflicts)
                 ImGuiEx.Text(GradientColor.Get(
-                        ImGuiColors.DalamudRed,
+                        Tint.DalamudRed,
                         CustomComboFunctions.IsEnabled(conflict)
-                            ? ImGuiColors.HealerGreen
-                            : ImGuiColors.DalamudRed, 1500),
+                            ? Tint.HealerGreen
+                            : Tint.DalamudRed, 1500),
                     $"- {conflict.NameWithFullLineage(presetData.JobInfo.Job)}");
             ImGui.Unindent();
             ImGui.Spacing();
@@ -197,7 +197,7 @@ internal class Presets : ConfigWindow
             blueAttr.GetActions();
             if (blueAttr.Actions.Count > 0)
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, blueAttr.NoneSet ? ImGuiColors.DPSRed : ImGuiColors.DalamudOrange);
+                ImGui.PushStyleColor(ImGuiCol.Text, blueAttr.NoneSet ? Tint.DPSRed : Tint.DalamudOrange);
                 ImGui.Text($"{(blueAttr.NoneSet ? FeaturesUI.Warning_BLUNoSpells : FeaturesUI.Warning_BLUMissingSpells)}");
                 ImGui.PopStyleColor();
                 foreach (var act in blueAttr.Actions)
@@ -205,7 +205,7 @@ internal class Presets : ConfigWindow
                     var name = act.ActionName();
                     var idx = BlueMageService.GetBLUIndex(act);
                     string text = $"#{idx} {name}";
-                    using (ImRaii.PushColor(ImGuiCol.Text, !BlueMageService.SpellUnlocked(act) ? ImGuiColors.DPSRed : ImGuiColors.DalamudYellow))
+                    using (ImRaii.PushColor(ImGuiCol.Text, !BlueMageService.SpellUnlocked(act) ? Tint.DPSRed : Tint.DalamudYellow))
                     {
                         ImGui.Text($"- {text}");
                     }
@@ -231,7 +231,7 @@ internal class Presets : ConfigWindow
 
             else
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.HealerGreen);
+                ImGui.PushStyleColor(ImGuiCol.Text, Tint.HealerGreen);
                 ImGui.Text(FeaturesUI.Info_BLUAllGoodSpells);
                 ImGui.PopStyleColor();
             }
@@ -457,7 +457,7 @@ internal class Presets : ConfigWindow
 
         bool val = Service.Configuration.BurstPresets[presetData.Preset];
 
-        var colour = val ? ImGuiColors.HealerGreen : ImGuiColors.DalamudRed;
+        var colour = val ? Tint.HealerGreen : Tint.DalamudRed;
 
         ImGui.PushStyleColor(ImGuiCol.Button, colour);
         ImGui.PushStyleColor(ImGuiCol.ButtonHovered, colour);
@@ -592,8 +592,8 @@ internal class Presets : ConfigWindow
 
         // Color the icon for whether it is possibly or certainly retargeted
         var color = retargeted
-            ? ImGuiColors.ParsedGreen
-            : ImGuiColors.DalamudYellow;
+            ? Tint.ParsedGreen
+            : Tint.DalamudYellow;
 
         using var col = new ImRaii.ColorDisposable();
         col.Push(ImGuiCol.TextDisabled, color);

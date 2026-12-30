@@ -27,7 +27,7 @@ internal partial class RPR
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(RPR_ST_ArcaneCircleHPBossOption,

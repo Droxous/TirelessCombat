@@ -1,91 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Metadata -->
+    <!-- The fight logic started from Wrath Combo by Team Wrath, see CREDITS.md. Its code keeps its own namespace. -->
     <PropertyGroup>
-        <Authors>Team Wrath</Authors>
-        <Company>-</Company>
-        <Version>1.0.4.29</Version>
-        <!-- This is the version that will be used when pushing to the repo.-->
-        <Description>XIVCombo for very lazy players</Description>
-        <Copyright>Copyleft attick 2021 thanks attick UwU</Copyright>
-        <PackageProjectUrl>https://github.com/PunishXIV/WrathCombo</PackageProjectUrl>
-        <PackageId>WrathCombo</PackageId>
-        <Product>WrathCombo</Product>
+        <Version>0.1.0.0</Version>
+        <Authors>Droxous</Authors>
+        <Product>Tireless Combat</Product>
+        <Description>Fights for you: attacks, healing and defensive skills, for every combat job.</Description>
+        <Copyright>Copyright (c) 2026 Droxous. Parts Copyright (c) 2024 Puni.sh</Copyright>
+        <PackageProjectUrl>https://github.com/Droxous/TirelessCombat</PackageProjectUrl>
     </PropertyGroup>
 
-    <!-- Build Parameters -->
     <PropertyGroup>
-        <AssemblyName>WrathCombo</AssemblyName>
+        <AssemblyName>TirelessCombat</AssemblyName>
+        <RootNamespace>WrathCombo</RootNamespace>
         <TargetFramework>net10.0-windows</TargetFramework>
         <Configurations>Debug;Release</Configurations>
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
-        <!--<NoWarn>CS1591</NoWarn>-->
-		<NoWarn>PendingExcelSchema</NoWarn>
+        <NoWarn>PendingExcelSchema</NoWarn>
         <LangVersion>preview</LangVersion>
-
         <Platforms>x64</Platforms>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
         <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <OutputPath>bin/$(Configuration)/</OutputPath>
     </PropertyGroup>
+
     <ItemGroup>
-      <Compile Remove="Native\Icons\**" />
-      <EmbeddedResource Remove="Native\Icons\**" />
-      <None Remove="Native\Icons\**" />
-    </ItemGroup>
-    <!-- Styling Rules -->
-    <ItemGroup>
-        <None Include="..\.editorconfig" Link=".editorconfig" />
-    </ItemGroup>
-
-    <!-- Required Paths -->
-    <PropertyGroup>
-        <DalamudLibPath>$(appdata)\XIVLauncher\addon\Hooks\dev\</DalamudLibPath>
-        <DalamudDevPlugins>$(appdata)\XIVLauncher\devPlugins\WrathCombo\</DalamudDevPlugins>
-        <DalamudPluginPath>$(appdata)\XIVLauncher\installedPlugins\WrathCombo\$(version)</DalamudPluginPath>
-    </PropertyGroup>
-
-    <!-- Path Overrides for Linux -->
-    <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
-        <DalamudLibPath>$(HOME)/.xlcore/dalamud/Hooks/dev/</DalamudLibPath>
-        <DalamudDevPlugins>$(HOME)/.xlcore/devPlugins/</DalamudDevPlugins>
-    </PropertyGroup>
-
-    <!-- Path Overrides for Mac -->
-    <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-        <DalamudLibPath>$(HOME)/Library/Application Support/XIV on Mac/dalamud/Hooks/dev/</DalamudLibPath>
-        <DalamudDevPlugins>$(HOME)/Library/Application Support/XIV on Mac/devPlugins/</DalamudDevPlugins>
-    </PropertyGroup>
-
-    <!-- Build Parameter Overrides for Debug -->
-    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-        <OutputPath>$(DalamudDevPlugins)</OutputPath>
-    </PropertyGroup>
-
-    <!-- Build Parameter Overrides for Release -->
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <OutputPath>bin\Release</OutputPath>
-    </PropertyGroup>
-
-    <!-- Logo -->
-    <ItemGroup>
-        <Content Include="..\res\plugin\wrathcombo.png" Link="images\wrathcombo.png" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+        <None Include="../.editorconfig" Link=".editorconfig" />
+        <Compile Include="../lib/Genesis/*.cs" Link="Genesis/%(Filename)%(Extension)" />
+        <Content Include="images/icon.png" CopyToOutputDirectory="PreserveNewest" />
+        <!-- The packager leaves out the folder images, and the window shows the icon too. -->
+        <Content Include="images/icon.png" Link="Resources/icon.png" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="../LICENSE;../LICENSE.WrathCombo;../CREDITS.md" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="../lib/ECommons/LICENSE.md" Link="LICENSE.ECommons.md" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="../lib/Genesis/LICENSE" Link="LICENSE.Genesis" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="../lib/Genesis/THIRD-PARTY.md" Link="THIRD-PARTY.Genesis.md" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
-    <!-- Dalamud Packaging -->
     <ItemGroup>
         <PackageReference Include="DalamudPackager" Version="15.0.0" />
         <PackageReference Include="System.Speech" Version="10.0.5" />
     </ItemGroup>
 
-    <!-- Dependencies -->
     <ItemGroup>
-        <ProjectReference Include="..\ECommons\ECommons\ECommons.csproj" />
-        <ProjectReference Include="..\PunishLib\PunishLib\PunishLib.csproj" />
-        <ProjectReference Include="..\WrathCombo.API\WrathCombo.API.csproj" />
+        <ProjectReference Include="../TirelessCombat.Core/TirelessCombat.Core.csproj" />
+        <ProjectReference Include="../lib/ECommons/ECommons.csproj" />
     </ItemGroup>
 
     <!-- Dalamud Libraries -->
@@ -456,16 +418,16 @@
         <None Update="Resources\SingleTargetHeals.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Resources\WrathAutoOff.png">
+        <None Update="Resources\AutoOff.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Resources\WrathAutoOn.png">
+        <None Update="Resources\AutoOn.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Resources\WrathAutoToggle.png">
+        <None Update="Resources\AutoToggle.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="WrathCombo.json">
+        <None Update="TirelessCombat.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
     </ItemGroup>

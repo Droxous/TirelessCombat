@@ -18,7 +18,7 @@ internal partial class DRG
                 case Preset.DRG_ST_Opener:
                     DrawBossOnlyChoice(DRG_BalanceContent);
                     DrawOpenerPotionChoice(DRG_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(DRG_SelectedOpener,
                         Generics.StandardOpener, Generics.UsesStandardOpener, 0, descriptionAsTooltip: true);
@@ -33,7 +33,7 @@ internal partial class DRG
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(DRG_ST_BattleLitanyHPBossOption,
@@ -51,7 +51,7 @@ internal partial class DRG
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(DRG_ST_LanceChargeHPBossOption,
@@ -96,7 +96,7 @@ internal partial class DRG
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(DRG_ST_DragonfireDiveHPBossOption,

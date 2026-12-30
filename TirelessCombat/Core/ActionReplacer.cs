@@ -132,7 +132,7 @@ internal sealed class ActionReplacer : IDisposable
     {
         try
         {
-            if (ClassLocked() ||
+            if (Guard.LeavesButtonsAlone ||
                 (DisabledJobsPVE.Any(x => x == Player.Job) && !Svc.ClientState.IsPvP) ||
                 (DisabledJobsPVP.Any(x => x == Player.Job) && Svc.ClientState.IsPvP))
                 return OriginalHook(actionID);
@@ -160,39 +160,6 @@ internal sealed class ActionReplacer : IDisposable
             Svc.Log.Error(ex, "Preset error");
             return OriginalHook(actionID);
         }
-    }
-
-    internal static bool DisableJobCheck = false;
-
-    /// <summary>
-    ///     Checks if the player could be on a job instead of a class.
-    /// </summary>
-    /// <returns>
-    ///     <see langword="true" /> if the user could be on a job instead.
-    /// </returns>
-    public static unsafe bool ClassLocked()
-    {
-        if (DisableJobCheck) return false;
-
-        if (Player.Object is null) return false;
-
-        if (Player.Level <= 35) return false;
-
-        if (ContentCheck.IsInPOTD)
-            return false;
-
-        // DoL and higher except arcanist and rogue
-        if (Player.Job is >= Job.MIN and not (Job.ACN or Job.ROG))
-            return false;
-
-        if (!UIState.Instance()->IsUnlockLinkUnlockedOrQuestCompleted(66049))
-            return false;
-
-        if ((Player.Job is Job.GLA or Job.PGL or Job.MRD or Job.LNC or Job.ARC or Job.CNJ or Job.THM or Job.ACN or Job.ROG) &&
-            Svc.Condition[ConditionFlag.BoundByDuty56] && // in an instance duty
-            Player.Level > 35) return true;
-
-        return false;
     }
 
     private delegate bool IsActionReplaceableDelegate(uint actionID);

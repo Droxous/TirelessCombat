@@ -19,7 +19,7 @@ internal partial class BLM
                 case Preset.BLM_ST_Opener:
                     DrawBossOnlyChoice(BLM_Balance_Content);
                     DrawOpenerPotionChoice(BLM_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(BLM_SelectedOpener,
                         Generics.StandardOpener,

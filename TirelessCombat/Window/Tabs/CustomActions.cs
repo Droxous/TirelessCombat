@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.Config;
+using Dalamud.Game.Config;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.DalamudServices;
@@ -26,7 +26,7 @@ namespace WrathCombo.Window.Tabs
 
             ImGui.Separator();
 
-            ImGuiEx.TextUnderlined($"Rotation Buttons");
+            Look.Heading($"Rotation Buttons");
             ImGuiEx.TextWrapped($"These buttons replace the need to replace actions for all features marked as either Simple or Advanced. Enable the type of combo you're wanting to use custom actions for, and drag the icon to your hotbar.\n\n" +
                 $"This frees up the actions for manual use, for example, for downtime where you only want to use 1-2-3 combos, or for healers to always have access to basic healing actions.");
 
@@ -54,11 +54,11 @@ namespace WrathCombo.Window.Tabs
             if (ImGuiEx.CheckboxWrapped($"Don't Override Icons with Job Actions (drag action to hotbar again to take effect)", ref Service.Configuration.CustomActionSettings.AlwaysShowIcon))
                 Service.Configuration.Save();
 
-            ImGuiComponents.HelpMarker("This will hide all combo outputs on custom actions, leaving only these icons showing. This is not advised if you wish to see the real actions being output by the combos on your hotbar, and should only be used if you feel it's something you want.");
+            Look.HelpMarker("This will hide all combo outputs on custom actions, leaving only these icons showing. This is not advised if you wish to see the real actions being output by the combos on your hotbar, and should only be used if you feel it's something you want.");
 
             ImGui.Dummy(gap);
 
-            ImGuiEx.TextUnderlined("Utility Buttons");
+            Look.Heading("Utility Buttons");
             ImGuiEx.TextWrapped($"These are buttons which serve to control the plugin in some way. Just drag the icon to your hotbar to use them.");
 
             ImGui.Dummy(gap);
@@ -127,16 +127,16 @@ namespace WrathCombo.Window.Tabs
                     switch (type)
                     {
                         case CustomActionType.SingleTargetDPS:
-                            changed |= ImGui.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.SingleTargetDPS);
+                            changed |= Look.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.SingleTargetDPS);
                             break;
                         case CustomActionType.AoEDPS:
-                            changed |= ImGui.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.AoEDPS);
+                            changed |= Look.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.AoEDPS);
                             break;
                         case CustomActionType.SingleTargetHeals:
-                            changed |= ImGui.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.SingleTargetHeals);
+                            changed |= Look.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.SingleTargetHeals);
                             break;
                         case CustomActionType.AoEHeals:
-                            changed |= ImGui.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.AoEHeals);
+                            changed |= Look.Checkbox($"{act.Name}##Custom{act.Id}", ref Service.Configuration.CustomActionSettings.AoEHeals);
                             break;
 
                     }

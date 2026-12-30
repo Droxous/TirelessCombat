@@ -1,11 +1,11 @@
-﻿using ECommons;
+using ECommons;
 using ECommons.Logging;
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.Attributes;
 using WrathCombo.Extensions;
 using WrathCombo.Services;

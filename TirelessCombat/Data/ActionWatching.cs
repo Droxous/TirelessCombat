@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Hooking;
 using ECommons;
@@ -53,7 +53,6 @@ public static class ActionWatching
     internal readonly static List<uint> WeaveActions = [];
     internal readonly static List<(uint ActionID, ActionType ActionType)> CombatActions = [];
     internal readonly static HashSet<uint> BossesBaseIds = [.. Svc.Data.GetExcelSheet<BNpcBase>().Where(charaSheet => charaSheet.Rank is 2 or 6).Select(charaSheet => charaSheet.RowId)];
-    internal readonly static List<PendingHPChange> PendingHPChanges = [];
 
     // Delegates
     public delegate void LastActionChangeDelegate();
@@ -70,7 +69,6 @@ public static class ActionWatching
     private static readonly Hook<SendActionDelegate>? SendActionHook;
     public static readonly Hook<ActionManager.Delegates.IsActionOffCooldown> CanQueueAction;
     public static readonly Hook<PacketDispatcher.Delegates.HandleActorControlPacket> ActorControlPacketHook;
-    public static readonly Hook<PacketDispatcher.Delegates.OnReceivePacket> OnRecievePacketHook;
 
     private static Task UpdateActionTask = null!;
     private static CancellationTokenSource source = new CancellationTokenSource();
@@ -88,7 +86,6 @@ public static class ActionWatching
         UseActionLocHook ??= Svc.Hook.HookFromAddress<ActionManager.Delegates.UseActionLocation>(ActionManager.Addresses.UseActionLocation.Value, UseActionLocationDetour);
         CanQueueAction ??= Svc.Hook.HookFromAddress<ActionManager.Delegates.IsActionOffCooldown>(ActionManager.Addresses.IsActionOffCooldown.Value, CanQueueActionDetour);
         ActorControlPacketHook ??= Svc.Hook.HookFromAddress<PacketDispatcher.Delegates.HandleActorControlPacket>(PacketDispatcher.Addresses.HandleActorControlPacket.Value, ActorControlDetour);
-        OnRecievePacketHook ??= Svc.Hook.HookFromAddress<PacketDispatcher.Delegates.OnReceivePacket>((nint)PacketDispatcher.StaticVirtualTablePointer->OnReceivePacket, OnReceivePacketDetour);
         OnCastInterrupted += CancelPendingLastActionUpdate;
         OnGCDRoll += UpdateWeaves;
     }
@@ -99,79 +96,6 @@ public static class ActionWatching
             WeaveActions.Clear();
 
         _gcdRolling = rolling;
-    }
-
-    private static unsafe void OnReceivePacketDetour(PacketDispatcher* thisPtr, uint targetId, nint packet)
-    {
-        OnRecievePacketHook.Original(thisPtr, targetId, packet);
-        var opCode = *(ushort*)(packet + 2);
-        var tar = ((ulong)targetId).GetObject();
-
-        if (Service.Configuration.OpCodes is { } codes && codes.GameVersion == Framework.Instance()->GameVersionString)
-        {
-            var opCodeName = GetOpCodeName(codes.RetailVersion, opCode);
-
-            if (!string.IsNullOrEmpty(opCodeName))
-                Svc.Log.Verbose($"[OpCodeVerboseAf] Found {opCodeName} on {tar?.Name}");
-
-            if (opCodeName == "UpdateHpMpTp")
-            {
-                var newHealth = *(uint*)(packet + 16);
-                var newMp = *(ushort*)(packet + 20);
-                Svc.Log.Verbose($"[OpCode] Natty Regen on {tar?.Name} with new health {newHealth} and MP {newMp}");
-                SimpleTargetState.UpdateNaturalRegenTick(targetId, newHealth);
-            }
-
-            // The server batches results, so as well as EffectResult / EffectResultBasic there are
-            // EffectResult4/8/16 and EffectResultBasic4/8/16/32/64, all sharing one layout:
-            // a byte entry count, 3 bytes of padding, then that many fixed-size entries.
-            if (opCodeName.StartsWith("EffectResult", StringComparison.Ordinal))
-            {
-                var basic = opCodeName.StartsWith("EffectResultBasic", StringComparison.Ordinal);
-                var entrySize = basic ? 0x10 : 0x58;
-                var suffix = opCodeName[(basic ? "EffectResultBasic" : "EffectResult").Length..];
-                var maxEntries = suffix.Length == 0 ? 1 : int.TryParse(suffix, out var n) ? n : 1;
-                var count = Math.Min(*(byte*)(packet + 16), maxEntries);
-
-                for (var i = 0; i < count; i++)
-                {
-                    var entry = packet + 20 + i * entrySize;
-                    var globalSequence = *(uint*)entry;
-                    var newHealth = *(uint*)(entry + 8);
-                    Svc.Log.Verbose($"[OpCode] Effect Resolved on {tar?.Name} with GS {globalSequence}.");
-
-                    // A result only resolves this actor's share of the action. Other targets of the
-                    // same AoE (and the caster, for lifesteal) share the sequence but get their own result.
-                    PendingHPChanges.RemoveAll(x => x.globalSequence == globalSequence && x.gameObjectId == targetId);
-                    SimpleTargetState.UpdateNaturalRegenTick(targetId, newHealth);
-                }
-            }
-
-            // Effects that never get a result (e.g. a heal that doesn't change HP) are
-            // timed out in SimpleTargetState.UpdatePendingHP.
-        }
-    }
-
-    private static Dictionary<int, string>? _opCodeNames;
-    private static string? _opCodeNamesVersion;
-
-    /// <summary> Gets the name of a server zone opcode for the given retail version, or an empty string if unknown. </summary>
-    private static string GetOpCodeName(string retailVersion, int opCode)
-    {
-        if (_opCodeNames is null || _opCodeNamesVersion != retailVersion)
-        {
-            var names = new Dictionary<int, string>();
-            var list = Service.Configuration.OpCodesBackup.FirstOrDefault(x => x.Version == retailVersion)?.Lists?.ServerZoneIpcType;
-            if (list is not null)
-                foreach (var code in list)
-                    if (code?.Name is not null)
-                        names.TryAdd(code.Opcode, code.Name);
-
-            _opCodeNames = names;
-            _opCodeNamesVersion = retailVersion;
-        }
-
-        return _opCodeNames.TryGetValue(opCode, out var name) ? name : "";
     }
 
     private static void ActorControlDetour(uint entityId, uint category, uint arg1, uint arg2, uint arg3, uint arg4, uint arg5, uint arg6, uint arg7, uint arg8, GameObjectId targetId, bool isRecorded)
@@ -226,7 +150,6 @@ public static class ActionWatching
         UseActionLocHook?.Enable();
         CanQueueAction?.Enable();
         ActorControlPacketHook?.Enable();
-        OnRecievePacketHook?.Enable();
         Svc.Condition.ConditionChange += ResetActions;
     }
 
@@ -240,7 +163,6 @@ public static class ActionWatching
         UseActionLocHook?.Dispose();
         CanQueueAction?.Dispose();
         ActorControlPacketHook?.Dispose();
-        OnRecievePacketHook?.Dispose();
         OnCastInterrupted -= CancelPendingLastActionUpdate;
         OnGCDRoll -= UpdateWeaves;
     }
@@ -319,8 +241,6 @@ public static class ActionWatching
                             Svc.Framework.RunOnTick(() => member.HPUpdatePending = false, TimeSpan.FromSeconds(1.5));
                         }
 
-                        if (Service.Configuration.OpCodes is { } codes && codes.GameVersion == Framework.Instance()->GameVersionString)
-                            PendingHPChanges.Add(new PendingHPChange(effObjectId, eff.DamageHealValue, isHeal, header->GlobalSequence, currentTick));
                     }
 
                     // Event: MP Gain or MP Loss
@@ -535,7 +455,7 @@ public static class ActionWatching
 
             if (!recastGroupDetail->IsActive) return additionalRecastRemaining;
 
-            var charges = actionType == ActionType.Action ? ActionManager.GetMaxCharges(actionID, Player.MaxLevel) : 1;
+            var charges = actionType == ActionType.Action ? ActionManager.GetMaxCharges(actionID, (uint)Player.MaxLevel) : 1;
             var recastRemaining = recastGroupDetail->Total / charges - recastGroupDetail->Elapsed;
             return recastRemaining > additionalRecastRemaining ? recastRemaining : additionalRecastRemaining;
         }
@@ -786,7 +706,6 @@ public static class ActionWatching
         UseActionLocHook?.Disable();
         CanQueueAction?.Disable();
         ActorControlPacketHook?.Disable();
-        OnRecievePacketHook?.Disable();
         Svc.Condition.ConditionChange -= ResetActions;
     }
 
@@ -816,5 +735,4 @@ public static class ActionWatching
         Ability = 4,
     }
 
-    public record struct PendingHPChange(ulong gameObjectId, int value, bool positiveChange, uint globalSequence = 0, long createdTick = 0);
 }

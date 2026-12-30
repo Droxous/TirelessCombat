@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using Dalamud.Interface.Colors;
 using ECommons.DalamudServices;
@@ -9,8 +9,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using WrathCombo.API.Attribute;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.Extensions;
 
 // ReSharper disable VariableHidesOuterVariable
@@ -47,14 +46,14 @@ public class UIHelper(Leasing leasing)
             return null;
 
         // Re-populate the cache with the current state, slowest
-        var controllers = _leasing.Registrations.Values
-            .Where(l => l.AutoRotationControlled.Count != 0)
+        var controllers = _leasing.Book.Leases.Values
+            .Where(l => l.State is not null)
             .OrderByDescending(l => l.LastUpdated)
             .ToList();
         var controllingLeases = controllers
-            .Select(l => l.PluginName);
+            .Select(l => l.Name);
         var controlledState = controllers
-            .First().AutoRotationControlled[0];
+            .First().State ?? false;
         AutoRotationControlled =
             (string.Join(", ", controllingLeases), controlledState);
         _autoRotationUpdated = _leasing.AutoRotationStateUpdated;
@@ -248,9 +247,9 @@ public class UIHelper(Leasing leasing)
 
     #region Style Variables
 
-    private readonly Vector4 _backgroundColor = new(0.68f, 0.77f, 0.80f, 1);
-    private readonly Vector4 _hoverColor = new(0.84f, 0.92f, 0.96f, 1);
-    private readonly Vector4 _textColor = new(0.05f, 0.05f, 0.05f, 1);
+    private static Vector4 _backgroundColor => Genesis.Theme.Colors.Control;
+    private static Vector4 _hoverColor => Genesis.Theme.Colors.ControlHover;
+    private static Vector4 _textColor => Genesis.Theme.Colors.Accent.Main;
     private readonly Vector2 _padding = new(14f.Scale(), 2f);
     private readonly Vector2 _spacing = new(0, 0);
     private readonly float _rounding = 8f;
@@ -271,11 +270,11 @@ public class UIHelper(Leasing leasing)
 
     #endregion
 
-    internal int ShowNumberOfLeasees() => _leasing.Registrations.Count;
+    internal int ShowNumberOfLeasees() => _leasing.Book.Leases.Count;
 
     internal (string pluginName, int configurationsCount)[] ShowLeasees() =>
-        _leasing.Registrations.Values
-            .Select(l => (l.PluginName, l.SetsLeased))
+        _leasing.Book.Leases.Values
+            .Select(l => (l.Name, l.Count))
             .ToArray();
 
     // Method to display the controlled indicator, which lists the plugins
@@ -392,7 +391,7 @@ public class UIHelper(Leasing leasing)
     {
         bool DefaultUI(string label, ref bool backupVar)
         {
-            return ImGui.Checkbox(label, ref backupVar);
+            return Look.Checkbox(label, ref backupVar);
         }
 
         (string controllers, bool state)? controlled = null;
@@ -450,20 +449,20 @@ public class UIHelper(Leasing leasing)
         var _ = controlled.Value.state;
         if (forPreset is null)
         {
-            ImGui.Checkbox("", ref _);
+            Look.Checkbox("", ref _);
         }
         else if (label.StartsWith('#'))
-            hold = ImGui.Checkbox(label, ref _);
+            hold = Look.Checkbox(label, ref _);
         else
-            hold = ImGui.Checkbox("", ref _);
+            hold = Look.Checkbox("", ref _);
 
         ImGui.EndDisabled();
         ImGui.SameLine();
 
         if (forPreset is null)
-            ImGui.TextColoredWrapped(ImGuiColors.DalamudGrey, label.Split('#')[0]);
+            ImGui.TextColoredWrapped(Tint.DalamudGrey, label.Split('#')[0]);
         else
-            ImGui.TextColoredWrapped(ImGuiColors.DalamudGrey,
+            ImGui.TextColoredWrapped(Tint.DalamudGrey,
                 label.Contains("Auto") ? "" : label.Split('#')[0]);
 
         ImGui.PopStyleColor(2);
@@ -510,7 +509,7 @@ public class UIHelper(Leasing leasing)
         ImGui.BeginGroup();
         ImGui.PushStyleColor(ImGuiCol.FrameBg, _backgroundColor);
         ImGui.PushStyleColor(ImGuiCol.Text, _textColor);
-        ImGui.PushStyleColor(ImGuiCol.SliderGrab, _backgroundColor);
+        ImGui.PushStyleColor(ImGuiCol.SliderGrab, _textColor);
 
         var _ = controlled.Value.state;
         ImGui.BeginDisabled();
@@ -519,7 +518,7 @@ public class UIHelper(Leasing leasing)
         ImGui.EndDisabled();
 
         ImGui.SameLine();
-        ImGui.TextColoredWrapped(ImGuiColors.DalamudGrey, label);
+        ImGui.TextColoredWrapped(Tint.DalamudGrey, label);
 
         ImGui.PopStyleColor(3);
         ImGui.EndGroup();
@@ -571,11 +570,7 @@ public class UIHelper(Leasing leasing)
         ImGui.PushStyleColor(ImGuiCol.Text, _textColor);
 
         var option = Enum.Parse<AutoRotationConfigOption>(forAutoRotationConfig!);
-        var valueType = option.GetType()
-            .GetField(option.ToString())
-            .GetCustomAttributes(typeof(ConfigValueTypeAttribute), false)
-            .Cast<ConfigValueTypeAttribute>()
-            .First().ValueType;
+        var valueType = ControlOptions.TypeOf(option);
         var value =
             Enum.Parse(valueType, controlled.Value.state.ToString());
         string valueString = value.ToString()!.Replace("_", " ");
@@ -649,13 +644,12 @@ public class UIHelper(Leasing leasing)
     private void RevokeControl(string controllers)
     {
         var controllerNames = controllers.Split(", ");
-        var leases = _leasing.Registrations.Values
-            .Where(l => controllerNames.Contains(l.PluginName))
-            .Select(l => l.ID)
+        var leases = _leasing.Book.Leases.Values
+            .Where(l => controllerNames.Contains(l.Name))
+            .Select(l => l.Id)
             .ToList();
         foreach (var lease in leases)
-            _leasing.RemoveRegistration(
-                lease, CancellationReason.WrathUserManuallyCancelled);
+            _leasing.Book.Revoke(lease);
     }
 
     #region Actual UI Method overloads

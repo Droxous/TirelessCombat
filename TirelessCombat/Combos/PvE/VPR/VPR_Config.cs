@@ -29,7 +29,7 @@ internal partial class VPR
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(VPR_ST_SerpentsIreHPBossOption,

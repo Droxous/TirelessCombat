@@ -96,12 +96,12 @@ internal partial class PLD
                 case Preset.PLD_ST_AdvancedMode_BalanceOpener:
                     DrawBossOnlyChoice(PLD_Balance_Content);
                     DrawOpenerPotionChoice(PLD_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(PLD_SelectedOpener, Generics.StandardOpener, "", 0, descriptionAsTooltip: true);
                     DrawRadioButton(PLD_SelectedOpener, "Early Buff Opener",
                         "Moves the buff window forward about 1 GCD.", 1, descriptionAsTooltip: true);
-                    ImGuiEx.TextUnderlined($"{Intervene.ActionName()} Settings");
+                    Look.Heading($"{Intervene.ActionName()} Settings");
                     ImGui.Spacing();
                     DrawRadioButton(PLD_ST_AdvancedMode_BalanceOpener_Intervene,
                         FormatAndCache(Generics.Use0, Intervene.ActionName()),
@@ -122,7 +122,7 @@ internal partial class PLD
                 case Preset.PLD_ST_AdvancedMode_FoF: 
                     DrawSliderInt(0, 50, PLD_ST_FoF_HPOption, Generics.StopEnemyHpPercent);
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(PLD_ST_FoF_BossOption, Generics.NonBosses, Generics.HPCheckNonBosses, 0);
                     DrawHorizontalRadioButton(PLD_ST_FoF_BossOption, Generics.AllEnemies, Generics.HPCheckAllEnemies, 1);
@@ -173,7 +173,7 @@ internal partial class PLD
                 case Preset.PLD_AoE_AdvancedMode_FoF:
                     DrawSliderInt(0, 50, PLD_AoE_FoF_HPOption, Generics.StopEnemyHpPercent, 200);
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(PLD_AoE_FoF_BossOption, Generics.NonBosses, Generics.HPCheckNonBosses, 0);
                     DrawHorizontalRadioButton(PLD_AoE_FoF_BossOption, Generics.AllEnemies, Generics.HPCheckAllEnemies, 1);
                     ImGui.Unindent();
@@ -241,11 +241,11 @@ internal partial class PLD
                         DrawHorizontalRadioButton(PLD_ShieldLob_Feature_SmartTargeting,
                             Generics.FurthestOOR, 
                             FormatAndCache(Generics.FurthestOORRetarget, ShieldLob.ActionName()), 0, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         DrawHorizontalRadioButton(PLD_ShieldLob_Feature_SmartTargeting,
                             Generics.NearestOOR, 
                             FormatAndCache(Generics.NearestOORRetarget, ShieldLob.ActionName()), 1, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         ImGuiEx.Spacing(new Vector2(0, 5));
                         ImGui.Unindent();
                         
@@ -278,7 +278,7 @@ internal partial class PLD
                     break;
                 
                 case Preset.PLD_RetargetSheltron_TT:
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey, Generics.PLDSheltronWarning);
+                    ImGuiEx.TextWrapped(Tint.DalamudGrey, Generics.PLDSheltronWarning);
                     break;
 
                 case Preset.PLD_ST_BasicCombo:

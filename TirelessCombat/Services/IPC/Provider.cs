@@ -14,8 +14,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using WrathCombo.API.Enum;
-using WrathCombo.API.Extension;
+using TirelessCombat.Core;
 using EZ = ECommons.Throttlers.EzThrottler;
 using TS = System.TimeSpan;
 
@@ -80,7 +79,6 @@ public partial class Provider : IDisposable
         Provider output = new();
 
         // Initiate the IPC and helper services
-        EzIPC.Init(output, prefix: "WrathCombo");
         P.IPCSearch = new Search(output.Leasing);
         P.UIHelper = new UIHelper(output.Leasing);
 
@@ -131,9 +129,6 @@ public partial class Provider : IDisposable
             return;
         }
 
-        // Getting the IPC status early
-        Task.Run(() => P.IPC.Helper.IPCEnabled);
-
         // Build job-specific combo state caches
         // ReSharper disable once ReturnValueOfPureMethodIsNotUsed
         P.IPCSearch.ComboStatesByJob.TryGetValue(Player.Job, out _);
@@ -153,7 +148,7 @@ public partial class Provider : IDisposable
     public void Dispose()
     {
         ActionToken.Cancel();
-        Leasing.SuspendLeases(CancellationReason.WrathPluginDisabled);
+        Leasing.Dispose();
     }
 
     #endregion
@@ -352,7 +347,7 @@ public partial class Provider : IDisposable
         if (Helper.CheckForBailConditionsAtSetTime(out var result, lease))
             return result;
 
-        return Leasing.AddRegistrationForAutoRotation(lease, enabled);
+        return Leasing.Book.SetState(lease, enabled);
     }
 
     /// <summary>
@@ -364,6 +359,8 @@ public partial class Provider : IDisposable
     ///     The state of the last <see cref="IsCurrentJobAutoRotationReady" /> check.
     /// </summary>
     private bool _lastJobReady;
+
+    private Job _lastJobReadyJob;
 
     /// <summary>
     ///     Checks if the current job has a Single and Multi-Target combo configured
@@ -377,7 +374,8 @@ public partial class Provider : IDisposable
     [EzIPC]
     public bool IsCurrentJobAutoRotationReady()
     {
-        if (File.GetLastWriteTime(P.IPCSearch.ConfigFilePath) <= _lastJobReadyCheck &&
+        if (_lastJobReadyJob == Player.Job &&
+            File.GetLastWriteTime(P.IPCSearch.ConfigFilePath) <= _lastJobReadyCheck &&
             (Leasing.CombosUpdated ?? DateTime.MinValue) <= _lastJobReadyCheck &&
             !EZ.Throttle("ipcJobReadyCheck", TS.FromSeconds(30)))
             return _lastJobReady;
@@ -399,6 +397,7 @@ public partial class Provider : IDisposable
                 $"jobAutoOn: {JsonConvert.SerializeObject(jobAutoOn)}"
             );
 
+        _lastJobReadyJob = Player.Job;
         _lastJobReadyCheck = DateTime.Now;
         _lastJobReady = allGood;
         return allGood;
@@ -450,11 +449,11 @@ public partial class Provider : IDisposable
         // Bail if the lease does not exist
         if (!Leasing.CheckLeaseExists(lease))
         {
-            Logging.Warn(BailMessage.InvalidLease.Description);
+            Logging.Warn("Unknown lease");
             return;
         }
 
-        Leasing.RemoveRegistration(lease, CancellationReason.LeaseeReleased);
+        Leasing.Book.Release(lease);
     }
 
     #endregion
@@ -670,10 +669,10 @@ public partial class Provider : IDisposable
             return new Dictionary<ComboStateKeys, bool>
             {
                 {
-                    ComboStateKeys.Enabled, checkLeasing.Value.enabled
+                    ComboStateKeys.Enabled, checkLeasing.Value.Enabled
                 },
                 {
-                    ComboStateKeys.AutoMode, checkLeasing.Value.autoMode
+                    ComboStateKeys.AutoMode, checkLeasing.Value.AutoMode
                 }
             };
         }

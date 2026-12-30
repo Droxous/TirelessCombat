@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface;
+using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
@@ -23,7 +23,7 @@ internal class PvPFeatures : FeaturesWindow
 {
     internal static new void Draw()
     {
-        using (ImRaii.Child("scrolling", new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y), true))
+        using (ImRaii.Child("scrolling", new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y), false))
         {
             var openPvPJob = OpenPvPJob; // Cache because back button will set it to null while running
 
@@ -38,13 +38,13 @@ internal class PvPFeatures : FeaturesWindow
                     ImGuiEx.LineCentered($"pvpWarning", () =>
                     {
                         ImGui.PushFont(UiBuilder.IconFont);
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
+                        ImGuiEx.TextWrapped(Tint.DalamudYellow, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
                         ImGui.PopFont();
                         ImGui.SameLine();
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, FeaturesUI.Info_pvpAutoRotationWarning);
+                        ImGuiEx.TextWrapped(Tint.DalamudYellow, FeaturesUI.Info_pvpAutoRotationWarning);
                         ImGui.SameLine();
                         ImGui.PushFont(UiBuilder.IconFont);
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
+                        ImGuiEx.TextWrapped(Tint.DalamudYellow, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
                         ImGui.PopFont();
                     });
                     userwarned = true;
@@ -56,13 +56,13 @@ internal class PvPFeatures : FeaturesWindow
                     ImGuiEx.LineCentered($"pvpWarning2", () =>
                     {
                         ImGui.PushFont(UiBuilder.IconFont);
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
+                        ImGuiEx.TextWrapped(Tint.DalamudRed, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
                         ImGui.PopFont();
                         ImGui.SameLine();
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, FeaturesUI.Info_pvpActionReplacingWarning);
+                        ImGuiEx.TextWrapped(Tint.DalamudRed, FeaturesUI.Info_pvpActionReplacingWarning);
                         ImGui.SameLine();
                         ImGui.PushFont(UiBuilder.IconFont);
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
+                        ImGuiEx.TextWrapped(Tint.DalamudRed, $"{FontAwesomeIcon.ExclamationTriangle.ToIconString()}");
                         ImGui.PopFont();
                     });
                     userwarned = true;
@@ -83,10 +83,7 @@ internal class PvPFeatures : FeaturesWindow
                     ImGui.TextWrapped($"{FontAwesomeIcon.SkullCrossbones.ToIconString()}");
                     ImGui.PopFont();
                 });
-                ImGuiEx.LineCentered($"pvpDesc2", () =>
-                {
-                    ImGuiEx.TextUnderlined(FeaturesUI.Info_SelectAJob);
-                });
+                Look.Heading(FeaturesUI.Info_SelectAJob);
                 ImGui.Spacing();
 
                 ColCount = Math.Max(1, (int)(ImGui.GetContentRegionAvail().X / 200f.Scale()));
@@ -154,7 +151,7 @@ internal class PvPFeatures : FeaturesWindow
                 {
                     if (ImGui.BeginTabBar($"subTab{openPvPJob.Value.Name()}", ImGuiTabBarFlags.Reorderable | ImGuiTabBarFlags.AutoSelectNewTabs))
                     {
-                        if (ImGui.BeginTabItem(MiscUI.Normal))
+                        if (Look.BeginTab(MiscUI.Normal))
                         {
                             DrawHeadingContents(openPvPJob.Value);
                             ImGui.EndTabItem();

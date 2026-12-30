@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Colors;
+using Dalamud.Interface.Colors;
 using ECommons.ImGuiMethods;
 using System.Linq;
 using WrathCombo.CustomComboNS.Functions;
@@ -125,7 +125,7 @@ internal partial class AST
                 case Preset.AST_ST_DPS_Opener:
                     DrawBossOnlyChoice(AST_ST_DPS_Balance_Content);
                     DrawOpenerPotionChoice(AST_Opener_Potion);
-                    ImGuiEx.TextUnderlined($"{EarthlyStar.ActionName()} Settings");
+                    Look.Heading($"{EarthlyStar.ActionName()} Settings");
                     ImGui.Spacing();
                     DrawRadioButton(AST_ST_DPS_Opener_SkipStar, Text.FormatAndCache(Generics.Use0, EarthlyStar.ActionName()), Text.FormatAndCache(AST_Config.PlacesEarthlyStarInTheOpener, EarthlyStar.ActionName()), 0, descriptionAsTooltip: true);
                     DrawRadioButton(AST_ST_DPS_Opener_SkipStar, Text.FormatAndCache(Generics.DontUse0, EarthlyStar.ActionName()), Text.FormatAndCache(AST_Config.DoesNotUseEarthlyStarInTheOpener, EarthlyStar.ActionName()), 1, descriptionAsTooltip: true);
@@ -156,7 +156,7 @@ internal partial class AST
                 case Preset.AST_DPS_Divination:
                     DrawSliderInt(0, 100, AST_ST_DPS_DivinationOption, Generics.StopEnemyHpPercent);
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(AST_ST_DPS_DivinationSubOption,
                         Generics.NonBosses, Generics.HPCheckNonBosses, 0);
                     DrawHorizontalRadioButton(AST_ST_DPS_DivinationSubOption,
@@ -197,7 +197,7 @@ internal partial class AST
                 case Preset.AST_AOE_Divination:
                     DrawSliderInt(0, 100, AST_AOE_DivinationOption, Generics.StopEnemyHpPercent);
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(AST_AOE_DivinationSubOption,
                         Generics.NonBosses, Generics.HPCheckNonBosses, 0);
                     DrawHorizontalRadioButton(AST_AOE_DivinationSubOption,
@@ -435,7 +435,7 @@ internal partial class AST
 
                 case Preset.AST_Retargets_EarthlyStar:
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudGrey, Text.FormatAndCache(AST_Config.OptionsToTryToRetarget0ToBeforeSelf, EarthlyStar.ActionName()));
+                    ImGui.TextColored(Tint.DalamudGrey, Text.FormatAndCache(AST_Config.OptionsToTryToRetarget0ToBeforeSelf, EarthlyStar.ActionName()));
                     ImGui.Unindent();
                     DrawHorizontalMultiChoice(AST_EarthlyStarOptions,
                         Generics.EnemyHardTarget, AST_Config.WillPlaceAtHardTargetIfEnemy, 2, 0);

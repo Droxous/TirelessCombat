@@ -193,7 +193,7 @@ internal partial class DRK
                 case Preset.DRK_ST_BalanceOpener:
                     DrawBossOnlyChoice(DRK_ST_OpenerDifficulty);
                     DrawOpenerPotionChoice(DRK_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(DRK_SelectedOpener,
                         "Standard opener",
@@ -206,7 +206,7 @@ internal partial class DRK
                         outputValue: 1,
                         descriptionAsTooltip: true);
                     ImGui.Spacing();
-                    ImGuiEx.TextUnderlined("Select Pull Action");
+                    Look.Heading("Select Pull Action");
                     ImGui.Spacing();
                     DrawRadioButton(DRK_ST_OpenerAction,
                         "Unmend (Standard)",
@@ -279,7 +279,7 @@ internal partial class DRK
                         "Send on Cooldown",
                         "Will use Delirium usages on cooldown. Recommended.",
                         outputValue: (int)LSTieIn.Off,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     UserConfig.DrawHorizontalRadioButton(
                         DRK_ST_DeliriumTieToLS,
                         "Tie to Living Shadow " +
@@ -290,7 +290,7 @@ internal partial class DRK
                         "ONLY recommended if you want more manual control.\n" +
                         "(Does not apply to Blood Weapon)",
                         outputValue: (int)LSTieIn.On,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
 
                     break;
 
@@ -303,7 +303,7 @@ internal partial class DRK
                         "Salted Earth's duration, after more important oGCDs.\n" +
                         "Recommended.",
                         outputValue: (int)SaltAndDarknessInstant.Off,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     UserConfig.DrawHorizontalRadioButton(
                         DRK_ST_DarknessInstant,
                         "Use Instantly (for heavy movement)",
@@ -312,7 +312,7 @@ internal partial class DRK
                         "Only Recommended for heavy movement fights, " +
                         "and only if you know you can fit your other oGCDs in.",
                         outputValue: (int)SaltAndDarknessInstant.On,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
 
                     UserConfig.DrawDifficultyMultiChoice(
                         DRK_ST_DarknessInstantDifficulty,
@@ -399,13 +399,13 @@ internal partial class DRK
                         "Salted Earth's duration, after more important oGCDs.\n" +
                         "Recommended.",
                         outputValue: (int)SaltAndDarknessInstant.Off,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     UserConfig.DrawHorizontalRadioButton(
                         DRK_AoE_DarknessInstant,
                         "Use Instantly (for heavy movement)",
                         "Will use Salt and Darkness as soon as possible.",
                         outputValue: (int)SaltAndDarknessInstant.On,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
 
                     UserConfig.DrawDifficultyMultiChoice(
                         DRK_AoE_DarknessInstantDifficulty,
@@ -551,7 +551,7 @@ internal partial class DRK
 
                 case Preset.DRK_Retarget_TBN_TT:
                     ImGui.Indent(34f.Scale());
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+                    ImGuiEx.TextWrapped(Tint.DalamudGrey,
                         "Note: If you are Off-Tanking, and want to use this ability on yourself, the expectation would be that you do so via the One-Button Mitigation Feature or the Mitigation options in your rotation.\n" +
                         "If you don't, it would go to the main tank.\n" +
                         "If you don't use those Features for your personal mitigation, you may not want to enable this.");
@@ -560,7 +560,7 @@ internal partial class DRK
 
                 case Preset.DRK_Retarget_Oblation_TT:
                     ImGui.Indent(34f.Scale());
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+                    ImGuiEx.TextWrapped(Tint.DalamudGrey,
                         "Note: If you are Off-Tanking, and want to use this ability on yourself, the expectation would be that you do so via the One-Button Mitigation Feature or the Mitigation options in your rotation.\n" +
                         "If you don't, it would go to the main tank.\n" +
                         "If you don't use those Features for your personal mitigation, you may not want to enable this.");
@@ -582,11 +582,11 @@ internal partial class DRK
                         DrawHorizontalRadioButton(DRK_Retarget_Unmend_SmartTargeting,
                             Generics.FurthestOOR, 
                             FormatAndCache(Generics.FurthestOORRetarget, Unmend.ActionName()), 0, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         DrawHorizontalRadioButton(DRK_Retarget_Unmend_SmartTargeting,
                             Generics.NearestOOR, 
                             FormatAndCache(Generics.NearestOORRetarget, Unmend.ActionName()), 1, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         ImGuiEx.Spacing(new Vector2(0, 5));
                         ImGui.Unindent();
                         

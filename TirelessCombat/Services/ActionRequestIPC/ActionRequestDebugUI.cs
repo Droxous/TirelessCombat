@@ -1,4 +1,4 @@
-﻿using ECommons;
+using ECommons;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
 using ECommons.GameHelpers;
@@ -73,7 +73,7 @@ public static class ActionRequestDebugUI
                     processRequest(new(ActionType.Action, Ref<uint>.Get($"action{listName}")), time);
                 }
             });
-            if(ImGui.CollapsingHeader($"{listName} ({list.Count} requests)###ac{listName}"))
+            if(Look.Fold($"{listName} ({list.Count} requests)###ac{listName}"))
             {
                 if(ImGuiEx.BeginDefaultTable(listName, ["~Action", "Time Rem", "Art. cool.", "##control"]))
                 {

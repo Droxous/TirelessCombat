@@ -1,4 +1,4 @@
-﻿using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 
 namespace WrathCombo.AutoRotation;
 

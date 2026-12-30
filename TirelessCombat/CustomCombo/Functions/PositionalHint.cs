@@ -2,7 +2,7 @@ using System;
 using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.Combos.PvE;
 using WrathCombo.Combos.PvE.Enums;
 using WrathCombo.CustomComboNS;

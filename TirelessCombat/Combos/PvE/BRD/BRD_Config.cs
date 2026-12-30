@@ -55,7 +55,7 @@ internal partial class BRD
                 case Preset.BRD_ST_Adv_Balance_Standard:
                     DrawBossOnlyChoice(BRD_Balance_Content);
                     DrawOpenerPotionChoice(BRD_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(BRD_Adv_Opener_Selection, Generics.StandardOpener, "", 0, descriptionAsTooltip: true);
                     DrawRadioButton(BRD_Adv_Opener_Selection, "2.48 Adjusted Standard Opener", "", 1, descriptionAsTooltip: true);
@@ -84,7 +84,7 @@ internal partial class BRD
                     DrawSliderInt(0, 100, BRD_Adv_Buffs_Threshold,
                        $"Stop using Buffs on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(BRD_Adv_Buffs_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(BRD_Adv_Buffs_SubOption,
@@ -111,7 +111,7 @@ internal partial class BRD
                     DrawSliderInt(0, 100, BRD_AoE_Adv_Buffs_Threshold,
                         $"Stop using Buffs on targets below this HP % (0 = always use, 100 = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(BRD_AoE_Adv_Buffs_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(BRD_AoE_Adv_Buffs_SubOption,

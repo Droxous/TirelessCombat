@@ -1,4 +1,4 @@
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using static WrathCombo.Combos.PvE.NIN.Config;
 using static WrathCombo.CustomComboNS.Functions.CustomComboFunctions;
 

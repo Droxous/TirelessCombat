@@ -61,7 +61,7 @@ internal partial class PCT
                 case Preset.PCT_ST_Advanced_Openers:
                     DrawBossOnlyChoice(PCT_Balance_Content);
                     DrawOpenerPotionChoice(PCT_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(PCT_Opener_Choice, $"2nd GCD {StarryMuse.ActionName()}",
                         "Opener Failure Timeout (in Settings Tab) Must be set to 5+ seconds for opener to function due to long initial spell cast.", 0, descriptionAsTooltip: true);
@@ -81,7 +81,7 @@ internal partial class PCT
                     DrawSliderInt(0, 100, PCT_ST_AdvancedMode_ScenicMuse_Threshold,
                         "Stop using Scenic Muse on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(PCT_ST_AdvancedMode_ScenicMuse_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(PCT_ST_AdvancedMode_ScenicMuse_SubOption,
@@ -95,7 +95,7 @@ internal partial class PCT
                     DrawSliderInt(0, 100, PCT_AoE_AdvancedMode_ScenicMuse_Threshold,
                         "Stop using Scenic Muse on targets below this HP % (0% = always use, 100% = never use).");
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     DrawHorizontalRadioButton(PCT_AoE_AdvancedMode_ScenicMuse_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
                     DrawHorizontalRadioButton(PCT_AoE_AdvancedMode_ScenicMuse_SubOption,

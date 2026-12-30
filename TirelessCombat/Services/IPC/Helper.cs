@@ -1,25 +1,18 @@
 #region
 
-using Dalamud.Networking.Http;
 using ECommons;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Logging;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
-using WrathCombo.API.Enum;
-using WrathCombo.API.Extension;
+using TirelessCombat.Core;
 using WrathCombo.Attributes;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
-using EZ = ECommons.Throttlers.EzThrottler;
-using TS = System.TimeSpan;
 
 #endregion
 
@@ -42,29 +35,12 @@ public partial class Helper(ref Leasing leasing)
     internal bool CheckForBailConditionsAtSetTime
         (out SetResult result, Guid? lease = null)
     {
-        // Bail if IPC is disabled
-        if (!IPCEnabled)
-        {
-            Logging.Warn(BailMessage.LiveDisabled.Description);
-            result = SetResult.IPCDisabled;
-            return true;
-        }
-
         // Bail if the lease is not valid
         if (lease is not null &&
             !_leasing.CheckLeaseExists(lease.Value))
         {
-            Logging.Warn(BailMessage.InvalidLease.Description);
+            Logging.Warn("Unknown lease");
             result = SetResult.InvalidLease;
-            return true;
-        }
-
-        // Bail if the lease is blacklisted
-        if (lease is not null &&
-            _leasing.CheckBlacklist(lease.Value))
-        {
-            Logging.Warn(BailMessage.BlacklistedLease.Description);
-            result = SetResult.BlacklistedLease;
             return true;
         }
 
@@ -233,7 +209,7 @@ public partial class Helper(ref Leasing leasing)
     /// <summary>
     ///     Cache of the combos to set the current job to be Auto-Rotation ready.
     /// </summary>
-    private static readonly Dictionary<Job, List<string>>
+    private static readonly Dictionary<(Job Job, bool WithOptions), List<string>>
         CombosForARCache = new();
 
     /// <summary>
@@ -250,7 +226,7 @@ public partial class Helper(ref Leasing leasing)
     internal static List<string>? GetCombosToSetJobAutoRotationReady
         (Job job, bool includeOptions = true)
     {
-        if (CombosForARCache.TryGetValue(job, out var value))
+        if (CombosForARCache.TryGetValue((job, includeOptions), out var value))
             return value;
 
         if (!P.IPCSearch.CurrentJobComboStatesCategorized.TryGetValue(job, out var comboStates))
@@ -267,8 +243,7 @@ public partial class Helper(ref Leasing leasing)
             AddComboForTargetType(combos, comboStates, job, ComboTargetTypeKeys.AoEHeals, includeOptions);
         }
 
-        if (includeOptions)
-            CombosForARCache[job] = combos;
+        CombosForARCache[(job, includeOptions)] = combos;
         return combos;
     }
 
@@ -358,84 +333,6 @@ public partial class Helper(ref Leasing leasing)
 
     #endregion
 
-    #region Checking the repo for live IPC status
-
-    /// Dalamud's happy eyeballs handler, which handles IPv6, among other things.
-    // ReSharper disable once InconsistentNaming
-    private static readonly SocketsHttpHandler _httpHandler = new()
-    {
-        AutomaticDecompression = DecompressionMethods.All,
-        ConnectCallback = new HappyEyeballsCallback().ConnectCallback,
-    };
-
-    /// The HTTP client, setup with a short timeout and Dalamud's happy handler.
-    private readonly HttpClient _httpClient = new(_httpHandler)
-        { Timeout = TS.FromSeconds(5) };
-
-    /// <summary>
-    ///     The endpoint for checking the IPC status straight from the repo,
-    ///     so it can be disabled without a plugin update if for some reason
-    ///     necessary.
-    /// </summary>
-    private const string IPCStatusEndpoint =
-        "https://raw.githubusercontent.com/PunishXIV/WrathCombo/main/res/ipc_status.txt";
-
-    /// <summary>
-    ///     The cached backing field for the IPC status.
-    /// </summary>
-    /// <seealso cref="IPCEnabled" />
-    private bool? _ipcEnabled;
-
-    /// <summary>
-    ///     The lightly-cached live IPC status.<br />
-    ///     Backed by <see cref="_ipcEnabled" />.
-    /// </summary>
-    /// <seealso cref="IPCStatusEndpoint" />
-    /// <seealso cref="_ipcEnabled" />
-    public bool IPCEnabled
-    {
-        get
-        {
-            // If the IPC status was checked within the last 45 minutes:
-            // return the cached value
-            if (_ipcEnabled is not null &&
-                !EZ.Throttle("ipcLastStatusChecked", TS.FromMinutes(45)))
-                return _ipcEnabled!.Value;
-
-            // Otherwise, check the status and cache the result
-            string data;
-            // Check the status
-            try
-            {
-                using var ipcStatusQuery =
-                    _httpClient.GetAsync(IPCStatusEndpoint).Result;
-                ipcStatusQuery.EnsureSuccessStatusCode();
-                data = ipcStatusQuery.Content.ReadAsStringAsync()
-                    .Result.Trim().ToLower();
-            }
-            catch (Exception e)
-            {
-                data = "enabled";
-                Logging.Error(
-                    "Failed to check IPC status. Assuming it is enabled.\n" +
-                    e.Message
-                );
-            }
-
-            // Read the status
-            var ipcStatus = data.StartsWith("enabled");
-            // Cache the status
-            _ipcEnabled = ipcStatus;
-
-            // Handle suspended status
-            if (!ipcStatus)
-                _leasing.SuspendLeases();
-
-            return ipcStatus;
-        }
-    }
-
-    #endregion
 }
 
 /// <summary>
@@ -443,7 +340,7 @@ public partial class Helper(ref Leasing leasing)
 /// </summary>
 internal static class Logging
 {
-    private const string Prefix = "[Wrath IPC] ";
+    private const string Prefix = "[Calls] ";
 
     private static StackTrace StackTrace => new();
 

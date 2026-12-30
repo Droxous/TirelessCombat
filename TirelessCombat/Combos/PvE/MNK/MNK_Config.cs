@@ -20,7 +20,7 @@ internal partial class MNK
                 case Preset.MNK_STUseOpener:
                     DrawBossOnlyChoice(MNK_Balance_Content);
                     DrawOpenerPotionChoice(MNK_Opener_Potion);
-                    ImGuiEx.TextUnderlined("Select Opener");
+                    Look.Heading("Select Opener");
                     ImGui.Spacing();
                     DrawRadioButton(MNK_SelectedOpener,
                         MNK_Config.DoubleLunarOpener,
@@ -37,7 +37,7 @@ internal partial class MNK
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MNK_ST_BHHPBossOption,
@@ -56,7 +56,7 @@ internal partial class MNK
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MNK_ST_RoFHPBossOption,
@@ -75,7 +75,7 @@ internal partial class MNK
                         Generics.StopEnemyHpPercent);
 
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    ImGui.TextColored(Tint.DalamudYellow,
                         Generics.EnemyTypeCheck);
 
                     DrawHorizontalRadioButton(MNK_ST_RoWHPBossOption,

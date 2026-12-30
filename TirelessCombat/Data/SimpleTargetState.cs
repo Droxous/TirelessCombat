@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Game.ClientState.Objects.Types;
 using ECommons;
 using ECommons.DalamudServices;
 using System;
@@ -36,37 +36,16 @@ namespace WrathCombo.Data
                 TargetStates.Add(target);
             }
             TargetStates.RemoveAll(x => !Svc.Objects.Any(y => y.GameObjectId == x.GameObjectID));
-            UpdatePendingHP();
+            UpdateHP();
         }
 
-        public static void UpdateNaturalRegenTick(ulong gameObjectId, uint newHealth)
+        public unsafe static void UpdateHP()
         {
-            if (TargetStates.TryGetFirst(x => x.GameObjectID == gameObjectId, out var p))
-            {
-                p.CurrentHP = newHealth;
-            }
-
-        }
-
-        // How long an effect may stay pending without the server resolving it,
-        // e.g. a heal that doesn't change HP never gets a result.
-        private const long PendingTimeoutMs = 1500;
-
-        public unsafe static void UpdatePendingHP()
-        {
-            var now = Environment.TickCount64;
-            ActionWatching.PendingHPChanges.RemoveAll(x => now - x.createdTick > PendingTimeoutMs);
-
             foreach (var o in TargetStates)
             {
                 if (o.GameObjectID.GetObject() is IBattleChara t)
                 {
-                    int hpDelta = ActionWatching.PendingHPChanges
-                                .Where(x => x.gameObjectId == o.GameObjectID)
-                                .Sum(x => x.positiveChange ? x.value : -x.value);
-
-                    long currentHp = t.CurrentHp;
-                    o.CurrentHP = (uint)Math.Clamp(currentHp + hpDelta, 0L, (long)t.MaxHp);
+                    o.CurrentHP = t.CurrentHp;
                     if (t.NameId == 541 && o.CurrentHP == 0)
                         o.CurrentHP = o.MaxHP;
                 }
@@ -78,7 +57,6 @@ namespace WrathCombo.Data
             Svc.Framework.RunOnTick(() =>
             {
                 TargetStates.ForEach(x => { if (x.GameObjectID == entityId) x.CurrentHP = x.MaxHP; });
-                ActionWatching.PendingHPChanges.RemoveAll(x => x.gameObjectId == entityId);
             }, TimeSpan.FromTicks(100));
         }
 

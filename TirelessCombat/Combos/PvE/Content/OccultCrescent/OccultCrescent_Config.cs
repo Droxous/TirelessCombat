@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Colors;
+using Dalamud.Interface.Colors;
 using ECommons.ImGuiMethods;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
@@ -157,14 +157,14 @@ internal partial class OccultCrescent
 
                 case Preset.Phantom_Samurai_Zeninage:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, Resources
+                    ImGuiEx.TextWrapped(Tint.DalamudRed, Resources
                         .Localization.Content.OccultCrescent.Costly);
                     ImGui.Unindent();
                     break;
 
                 case Preset.Phantom_Chemist_OccultPotion:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, Resources
+                    ImGuiEx.TextWrapped(Tint.DalamudRed, Resources
                         .Localization.Content.OccultCrescent.Costly);
                     ImGui.Unindent();
                     DrawSliderInt(1, 100, Phantom_Chemist_OccultPotion_Health,
@@ -175,7 +175,7 @@ internal partial class OccultCrescent
 
                 case Preset.Phantom_Chemist_OccultEther:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, Resources
+                    ImGuiEx.TextWrapped(Tint.DalamudRed, Resources
                         .Localization.Content.OccultCrescent.Costly);
                     ImGui.Unindent();
                     DrawSliderInt(1, 10000, Phantom_Chemist_OccultEther_MP,
@@ -186,15 +186,15 @@ internal partial class OccultCrescent
 
                 case Preset.Phantom_Chemist_OccultElixir:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, Resources.Localization.Content.OccultCrescent.VeryCostly);
+                    ImGuiEx.TextWrapped(Tint.DalamudRed, Resources.Localization.Content.OccultCrescent.VeryCostly);
                     ImGui.Unindent();
                     DrawSliderInt(1, 100, Phantom_Chemist_OccultElixir_HP,
                         Resources.Localization.Content.OccultCrescent.AveragePartyHPLessOrEqual, 200);
                     DrawAdditionalBoolChoice(Phantom_Chemist_OccultElixir_RequireParty,
                         Resources.Localization.Content.OccultCrescent.AtLeast1PartyMember, "");
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, Resources.Localization.Content.OccultCrescent.NotAdvised);
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, Resources.Localization.Content.OccultCrescent.SliderShouldBeLow);
+                    ImGuiEx.TextWrapped(Tint.DalamudYellow, Resources.Localization.Content.OccultCrescent.NotAdvised);
+                    ImGuiEx.TextWrapped(Tint.DalamudYellow, Resources.Localization.Content.OccultCrescent.SliderShouldBeLow);
                     ImGui.Unindent();
                     break;
 
@@ -213,11 +213,11 @@ internal partial class OccultCrescent
 
                 case Preset.Phantom_RestrictToBuff:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow,
+                    ImGuiEx.TextWrapped(Tint.DalamudYellow,
                         Resources.Localization.Content.OccultCrescent.BuffOnlyNotRecommended);
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudRed,
+                    ImGuiEx.TextWrapped(Tint.DalamudRed,
                         Resources.Localization.Content.OccultCrescent.BuffOnlyDont);
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+                    ImGuiEx.TextWrapped(Tint.DalamudGrey,
                         Resources.Localization.Content.OccultCrescent.BuffOnlyList);
                     ImGui.Unindent();
                     break;

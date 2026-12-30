@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Statuses;
@@ -15,7 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.Combos.PvE;
 using WrathCombo.Combos.PvE.Enums;
 using WrathCombo.Core;
@@ -168,7 +168,8 @@ internal unsafe class AutoRotationController
 
     private static bool ShouldSkipAutorotation()
     {
-        return !cfg.Enabled
+        // The one place that keeps it from pressing anything: other players, other plugins that fight, or switched off.
+        return Guard.Check(cfg.Enabled) is not HoldReason.None
                || !Player.Available
                || Player.Object.IsDead
                || IsOccupied()

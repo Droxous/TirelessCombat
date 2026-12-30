@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Numerics;
@@ -8,9 +8,8 @@ namespace WrathCombo.Window;
 
 internal class InfoBox
 {
-    private static StyleModelV1 DalamudStyle => StyleModelV1.Get();
     
-    public Vector4 Color { get; set; } = DalamudStyle.Colors[nameof(ImGuiCol.Border)];
+    public Vector4 Color { get; set; } = Genesis.Theme.Colors.PanelBorder;
     
     public Action ContentsAction { get; set; } = null!;
     public Func<bool> ContentsFunc { get; set; } = null!;

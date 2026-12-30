@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="TirelessCombat/TirelessCombat.csproj" />
+  <Project Path="TirelessCombat.Core/TirelessCombat.Core.csproj" />
+  <Project Path="TirelessCombat.Core.Tests/TirelessCombat.Core.Tests.csproj" />
+  <Project Path="lib/ECommons/ECommons.csproj" />
+</Solution>

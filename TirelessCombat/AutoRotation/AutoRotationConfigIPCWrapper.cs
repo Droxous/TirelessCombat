@@ -1,7 +1,7 @@
-﻿#region
+#region
 
 using System;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 
 #endregion
 
@@ -320,12 +320,18 @@ public class HealerSettingsIPCWrapper(HealerSettings settings)
 
     public bool PreEmptiveHoT => settings.PreEmptiveHoT;
 
-    public bool AutoRezDPSJobsHealersOnly => settings.AutoRezDPSJobsHealersOnly;
+    public bool AutoRezDPSJobsHealersOnly =>
+        P.UIHelper.AutoRotationConfigControlled("AutoRezDPSJobsHealersOnly") is { } autoRezDPSJobsHealersOnly
+            ? autoRezDPSJobsHealersOnly.state == 1
+            : settings.AutoRezDPSJobsHealersOnly;
 
     public bool HandleRaidwides => settings.HandleRaidwides;
 
     public bool HandleTankbusters => settings.HandleTankbusters;
 
-    public bool IncludeShields => settings.IncludeShields;
+    public bool IncludeShields =>
+        P.UIHelper.AutoRotationConfigControlled("IncludeShields") is { } includeShields
+            ? includeShields.state == 1
+            : settings.IncludeShields;
     #endregion
 }

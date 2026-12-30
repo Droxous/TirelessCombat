@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using Dalamud.Interface.Colors;
 using ECommons;
@@ -305,12 +305,12 @@ public static class ConflictingPlugins
         {
             var color = type switch
             {
-                ConflictType.Combo        => ImGuiColors.DalamudRed,
-                ConflictType.Targeting    => ImGuiColors.DalamudYellow,
-                ConflictType.Settings     => ImGuiColors.DalamudOrange,
-                ConflictType.WrathSetting => ImGuiColors.DalamudYellow,
-                ConflictType.GameSetting  => ImGuiColors.DalamudOrange,
-                ConflictType.Dalamud      => ImGuiColors.DalamudYellow,
+                ConflictType.Combo        => Tint.DalamudRed,
+                ConflictType.Targeting    => Tint.DalamudYellow,
+                ConflictType.Settings     => Tint.DalamudOrange,
+                ConflictType.WrathSetting => Tint.DalamudYellow,
+                ConflictType.GameSetting  => Tint.DalamudOrange,
+                ConflictType.Dalamud      => Tint.DalamudYellow,
                 _ => throw new ArgumentOutOfRangeException(nameof(type),
                     $"{MainWindowUI.Warning_UnknownConflictType} {type}"),
             };
@@ -716,21 +716,21 @@ public static class ConflictingPlugins
         {
             if (ConflictingPluginsChecks.Wrath.ActionReplacingOffNoAutos)
                 conflicts = conflicts.Append(new Conflict(
-                        "Wrath", ConflictType.WrathSetting,
+                        "Tireless Combat", ConflictType.WrathSetting,
                         "Action Replacing OFF" +
                         "    " +
                         "Your current job has no Combos enabled in Auto-Mode; " +
-                        "Wrath cannot work in this state."))
+                        "Tireless Combat cannot work in this state."))
                     .ToArray();
 
             if (ConflictingPluginsChecks.Wrath.ActionReplacingOffInPvP)
                 conflicts = conflicts.Append(new Conflict(
-                        "Wrath", ConflictType.WrathSetting,
+                        "Tireless Combat", ConflictType.WrathSetting,
                         "Action Replacing OFF" +
                         "    " +
                         "Your current job has PvP Combos on, " +
                         "and you're in a PVP zone; " +
-                        "Wrath cannot work in this state."))
+                        "Tireless Combat cannot work in this state."))
                     .ToArray();
 
 #if !DEBUG
@@ -782,6 +782,8 @@ public static class ConflictingPlugins
         "XIVComboVX",
         "XIVSlothCombo",
         "RotationSolver",
+        "RotationSolverReborn",
+        "WrathCombo",
     ];
 
     /// <summary>

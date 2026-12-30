@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface.Textures.TextureWraps;
+using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using ECommons;
 using ECommons.ExcelServices;
@@ -24,25 +24,13 @@ internal class PvEFeatures : FeaturesWindow
 {
     internal static new void Draw()
     {
-        //#if !DEBUG
-        if (ActionReplacer.ClassLocked())
-        {
-            ImGui.TextWrapped(FeaturesUI.Warning_EquipJobStone);
-            return;
-        }
-        //#endif
-
-        using (ImRaii.Child("scrolling", new Vector2(AvailableWidth, ImGui.GetContentRegionAvail().Y), true))
+        using (ImRaii.Child("scrolling", new Vector2(AvailableWidth, ImGui.GetContentRegionAvail().Y), false))
         {
             var openJob = OpenJob; // Cache because back button will set it to null while this is running
             if (openJob is null)
             {
                 // The "Main Menu" of PvE features, showing each job to click on
-                ImGui.SameLine(IndentWidth);
-                ImGuiEx.LineCentered(() =>
-                {
-                    ImGuiEx.TextUnderlined(FeaturesUI.Info_SelectAJob);
-                });
+                Genesis.Widgets.TextWrapped(FeaturesUI.Info_SelectAJob, Genesis.Theme.Colors.Muted);
 
                 ColCount = Math.Max(1, (int)(AvailableWidth / 200f.Scale()));
 
@@ -58,7 +46,7 @@ internal class PvEFeatures : FeaturesWindow
                     kvp.Value[0].JobInfo.Role == Jobs.JobRole.DoL ||
                     kvp.Value[0].JobInfo.Role == Jobs.JobRole.DoH).ToList();
 
-                ImGuiExtensions.TextUnderlinedAndCentered("Regular Jobs");
+                Look.Heading("Regular Jobs");
                 DrawJobsTable("PvETableRegular", regularJobs);
 
                 if (regularJobs.Count > 0 && specialJobs.Count > 0)
@@ -67,7 +55,7 @@ internal class PvEFeatures : FeaturesWindow
                     ImGui.Spacing();
                 }
 
-                ImGuiExtensions.TextUnderlinedAndCentered("Limited Jobs and Misc");
+                Look.Heading("Limited Jobs and Misc");
                 DrawJobsTable("PvETableSpecial", specialJobs);
             }
             else
@@ -75,17 +63,6 @@ internal class PvEFeatures : FeaturesWindow
                 // Draw Presets for a selected Job
                 DrawHeader(openJob.Value);
                 DrawSearchBar();
-                if (OpenJob != openJob)
-                {
-                    ImGuiEx.LineCentered(() =>
-                    {
-                        if (ImGui.Button($"Wait... this isn't {OpenJob?.Name()}. Get me out of here!"))
-                        {
-                            Service.Configuration.AprilFools2026 = false;
-                            OpenJob = null;
-                        }
-                    });
-                }
                 ImGuiEx.Spacing(new Vector2(0, 10));
 
                 using var content = ImRaii.Child(MiscUI.Content, Vector2.Zero);
@@ -109,7 +86,7 @@ internal class PvEFeatures : FeaturesWindow
                     {
                         if (groupedPresets[openJob.Value].Any(x => x.IsBlueTank))
                         {
-                            if (ImGui.BeginTabItem(MiscUI.Tank))
+                            if (Look.BeginTab(MiscUI.Tank))
                             {
                                 SetCurrentTab(FeatureTab.BlueTank);
                                 DrawBlueContents(FeatureTab.BlueTank);
@@ -119,7 +96,7 @@ internal class PvEFeatures : FeaturesWindow
 
                         if (groupedPresets[openJob.Value].Any(x => x.IsBlueDPS))
                         {
-                            if (ImGui.BeginTabItem(MiscUI.DPS))
+                            if (Look.BeginTab(MiscUI.DPS))
                             {
                                 SetCurrentTab(FeatureTab.BlueDPS);
                                 DrawBlueContents(FeatureTab.BlueDPS);
@@ -129,7 +106,7 @@ internal class PvEFeatures : FeaturesWindow
 
                         if (groupedPresets[openJob.Value].Any(x => x.IsBlueHealer))
                         {
-                            if (ImGui.BeginTabItem(MiscUI.Healer))
+                            if (Look.BeginTab(MiscUI.Healer))
                             {
                                 SetCurrentTab(FeatureTab.BlueHealer);
                                 DrawBlueContents(FeatureTab.BlueHealer);
@@ -137,7 +114,7 @@ internal class PvEFeatures : FeaturesWindow
                             }
                         }
 
-                        if (ImGui.BeginTabItem(MiscUI.Miscellaneous))
+                        if (Look.BeginTab(MiscUI.Miscellaneous))
                         {
                             SetCurrentTab(FeatureTab.Normal);
                             DrawHeadingContents(openJob.Value);
@@ -151,7 +128,7 @@ internal class PvEFeatures : FeaturesWindow
                             Job.ADV => MiscUI.Job_Roles,
                             _ => MiscUI.Normal,
                         };
-                        if (ImGui.BeginTabItem(mainTabName))
+                        if (Look.BeginTab(mainTabName))
                         {
                             SetCurrentTab(FeatureTab.Normal);
                             DrawHeadingContents(openJob.Value); // This draws all the normal PvE Combos for a job
@@ -162,7 +139,7 @@ internal class PvEFeatures : FeaturesWindow
                         {
                             if (groupedPresets[openJob.Value].Any(x => x.IsVariant))
                             {
-                                if (ImGui.BeginTabItem(MiscUI.Variant_Dungeons))
+                                if (Look.BeginTab(MiscUI.Variant_Dungeons))
                                 {
                                     SetCurrentTab(FeatureTab.Variant);
                                     DrawVariantContents(openJob.Value);
@@ -172,7 +149,7 @@ internal class PvEFeatures : FeaturesWindow
 
                             if (groupedPresets[openJob.Value].Any(x => x.IsBozja))
                             {
-                                if (ImGui.BeginTabItem(MiscUI.Bozja))
+                                if (Look.BeginTab(MiscUI.Bozja))
                                 {
                                     SetCurrentTab(FeatureTab.Bozja);
                                     DrawBozjaContents(openJob.Value);
@@ -183,7 +160,7 @@ internal class PvEFeatures : FeaturesWindow
                             if (groupedPresets[openJob.Value].Any(x =>
                                     x.IsOccultCrescent))
                             {
-                                if (ImGui.BeginTabItem(MiscUI.Occult_Crescent))
+                                if (Look.BeginTab(MiscUI.Occult_Crescent))
                                 {
                                     SetCurrentTab(FeatureTab.OccultCrescent);
                                     DrawOccultContents(openJob.Value);
@@ -194,7 +171,7 @@ internal class PvEFeatures : FeaturesWindow
 
                         if (groupedPresets[openJob.Value].Any(x => x.IsDeepDungeon))
                         {
-                            if (ImGui.BeginTabItem(MiscUI.Deep_Dungeon))
+                            if (Look.BeginTab(MiscUI.Deep_Dungeon))
                             {
                                 SetCurrentTab(FeatureTab.DeepDungeon);
                                 DrawDeepDungeonContents(openJob.Value);

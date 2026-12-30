@@ -87,7 +87,7 @@ public static class DebugFile
     public static string GetDebugFilePath()
     {
         var separator = DesktopPath?.Contains('\\') == true ? "\\" : "/";
-        return $"{DesktopPath}{separator}WrathDebug.txt";
+        return $"{DesktopPath}{separator}TirelessCombatDebug.txt";
     }
 
     /// <summary>
@@ -172,20 +172,16 @@ public static class DebugFile
             AddLine("END DEBUG LOG");
 
             DuoLog.Information(
-                "WrathDebug.txt created on your desktop, for " +
+                "TirelessCombatDebug.txt created on your desktop, for " +
                 (job is null ? "all jobs" : job.Value.Abbreviation.ToString()) +
                 ". Upload this file where requested.\n" +
-                "If you're unsure of where the file was created, use: /wrath debug path");
+                "If you're unsure of where the file was created, use: /tcombat debug path");
         }
     }
 
     private static void AddPluginInfo()
     {
-        var repo = RepoCheckFunctions.FetchCurrentRepo()?.InstalledFromUrl
-                   ?? "Unknown";
-
         AddLine($"Plugin Version: {Svc.PluginInterface.Manifest.AssemblyVersion}");
-        AddLine($"Installation Repo: {repo}");
 
         AddLine();
     }
@@ -1009,7 +1005,7 @@ public static class DebugFile
                         if (currentEntry.Length > 0)
                         {
                             var entryText = currentEntry.ToString();
-                            if (!onlyOurs || entryText.Contains("WrathCombo"))
+                            if (!onlyOurs || entryText.Contains("TirelessCombat"))
                             {
                                 mergedEntries.Add(entryText);
                                 foundEntries++;
@@ -1049,7 +1045,7 @@ public static class DebugFile
             if (currentEntry.Length > 0 && foundEntries < count)
             {
                 var entryText = currentEntry.ToString();
-                if (!onlyOurs || entryText.Contains("WrathCombo"))
+                if (!onlyOurs || entryText.Contains("TirelessCombat"))
                 {
                     mergedEntries.Add(entryText);
                 }

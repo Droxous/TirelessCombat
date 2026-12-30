@@ -41,12 +41,8 @@ public partial class Configuration : IPluginConfiguration
 
     #region UI Settings
 
-    /// <summary>
-    /// For the Oops all MNK gag
-    /// </summary>
-    [SettingCategory(Main_UI_Options)]
-    [Setting(Setting.Type.Toggle)]
-    public bool AprilFools2026 = true;
+    /// The colors of the window: those of Tireless, or those of Dalamud.
+    public Genesis.ThemeChoice Theme;
 
     /// Whether to hide the children of a feature if it is disabled. Default: false.
     /// <seealso cref="Presets.DrawPreset"/>
@@ -72,23 +68,15 @@ public partial class Configuration : IPluginConfiguration
     [Setting(Setting.Type.Toggle)]
     public bool ShowOpenerDtr = false;
 
-    /// Hides the message of the day. Default: false.
-    /// <seealso cref="WrathCombo.PrintLoginMessage"/>
+    /// Doesn't say what a command has set. Default: false.
     [SettingCategory(Main_UI_Options)]
     [Setting(Setting.Type.Toggle)]
     public bool SuppressSetCommands = false;
 
-    /// Hides the Autorot set message. Default: false.
-    /// <seealso cref="WrathCombo.PrintLoginMessage"/>
+    /// Doesn't say when the automatic mode is switched on or off. Default: false.
     [SettingCategory(Main_UI_Options)]
     [Setting(Setting.Type.Toggle)]
     public bool SuppressAutorotCommand = false;
-
-    /// Hides the message of the day. Default: false.
-    /// <seealso cref="WrathCombo.PrintLoginMessage"/>
-    [SettingCategory(Main_UI_Options)]
-    [Setting(Setting.Type.Toggle)]
-    public bool HideMessageOfTheDay = false;
 
     /// Whether to draw a box around targeted party members. Default: false.
     /// <seealso cref="TargetHelper"/>
@@ -457,18 +445,6 @@ public partial class Configuration : IPluginConfiguration
 
     #endregion
 
-    #region Popups
-
-    /// <summary>
-    ///     Whether the Major Changes window was hidden for a
-    ///     specific version.
-    /// </summary>
-    /// <seealso cref="MajorChangesWindow" />
-    public Version HideMajorChangesForVersion =
-        Svc.PluginInterface.Manifest.AssemblyVersion;
-
-    #endregion
-
     #region UserConfig Values
 
     [JsonProperty("CustomFloatValuesV6")]
@@ -500,10 +476,6 @@ public partial class Configuration : IPluginConfiguration
     public Dictionary<uint, uint[]> ElementalWeaknessCache = [];
 
     public HashSet<(ushort Status, uint BaseId)> StatusBlacklist = [];
-
-    public OpCodeConfig OpCodes = new();
-
-    public List<FFXIVOPCodes> OpCodesBackup = [];
 
     public Dictionary<Preset, bool> BurstPresets = [];
 

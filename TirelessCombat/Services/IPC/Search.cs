@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.Attributes;
 using WrathCombo.Core;
 using static WrathCombo.CustomComboNS.Functions.Jobs;
@@ -82,13 +82,13 @@ public class Search(Leasing leasing)
                 LastCacheUpdateForAutoRotationConfigs)
                 return field;
 
-            field = _leasing.Registrations.Values
+            field = _leasing.Book.Leases.Values
                 .SelectMany(registration => registration
-                    .AutoRotationConfigsControlled
+                    .Options
                     .Select(pair => new
                     {
                         pair.Key,
-                        registration.PluginName,
+                        registration.Name,
                         pair.Value,
                         registration.LastUpdated,
                     }))
@@ -96,7 +96,8 @@ public class Search(Leasing leasing)
                 .ToDictionary(
                     g => g.Key,
                     g => g.OrderByDescending(x => x.LastUpdated)
-                        .ToDictionary(x => x.PluginName, x => x.Value)
+                        .DistinctBy(x => x.Name)
+                        .ToDictionary(x => x.Name, x => x.Value)
                 );
 
             LastCacheUpdateForAutoRotationConfigs =
@@ -124,20 +125,21 @@ public class Search(Leasing leasing)
                 _leasing.JobsUpdated == LastCacheUpdateForAllJobsControlled)
                 return field;
 
-            field = _leasing.Registrations.Values
-                .SelectMany(registration => registration.JobsControlled
-                    .Select(pair => new
+            field = _leasing.Book.Leases.Values
+                .SelectMany(registration => _leasing.JobsOf(registration)
+                    .Select(job => new
                     {
-                        pair.Key,
-                        registration.PluginName,
-                        pair.Value,
+                        Key = job,
+                        registration.Name,
+                        Value = true,
                         registration.LastUpdated,
                     }))
                 .GroupBy(x => x.Key)
                 .ToDictionary(
                     g => g.Key,
                     g => g.OrderByDescending(x => x.LastUpdated)
-                        .ToDictionary(x => x.PluginName, x => x.Value)
+                        .DistinctBy(x => x.Name)
+                        .ToDictionary(x => x.Name, x => x.Value)
                 );
 
             LastCacheUpdateForAllJobsControlled = _leasing.JobsUpdated;
@@ -174,30 +176,31 @@ public class Search(Leasing leasing)
                 presetsUpdated == LastCacheUpdateForAllPresetsControlled)
                 return field;
 
-            field = _leasing.Registrations.Values
-                .SelectMany(registration => registration.CombosControlled
+            field = _leasing.Book.Leases.Values
+                .SelectMany(registration => registration.Combos
                     .Select(pair => new
                     {
-                        pair.Key,
-                        registration.PluginName,
-                        pair.Value.enabled,
-                        pair.Value.autoMode,
+                        Key = (Preset)pair.Key,
+                        registration.Name,
+                        enabled = pair.Value.Enabled,
+                        autoMode = pair.Value.AutoMode,
                         registration.LastUpdated,
                     }))
                 .GroupBy(x => x.Key)
                 .ToDictionary(
                     g => g.Key,
                     g => g.OrderByDescending(x => x.LastUpdated)
-                        .ToDictionary(x => x.PluginName,
+                        .DistinctBy(x => x.Name)
+                        .ToDictionary(x => x.Name,
                             x => (x.enabled, x.autoMode))
                 )
                 .Concat(
-                    _leasing.Registrations.Values
-                        .SelectMany(registration => registration.OptionsControlled
+                    _leasing.Book.Leases.Values
+                        .SelectMany(registration => registration.ComboOptions
                             .Select(pair => new
                             {
-                                pair.Key,
-                                registration.PluginName,
+                                Key = (Preset)pair.Key,
+                                registration.Name,
                                 pair.Value,
                                 registration.LastUpdated,
                             }))
@@ -205,7 +208,8 @@ public class Search(Leasing leasing)
                         .ToDictionary(
                             g => g.Key,
                             g => g.OrderByDescending(x => x.LastUpdated)
-                                .ToDictionary(x => x.PluginName,
+                                .DistinctBy(x => x.Name)
+                                .ToDictionary(x => x.Name,
                                     x => (x.Value, false))
                         )
                 )
@@ -236,7 +240,7 @@ public class Search(Leasing leasing)
             pluginConfig =
                 pluginConfig
                     [..pluginConfig.LastIndexOf(Path.DirectorySeparatorChar)];
-            pluginConfig = Path.Combine(pluginConfig, "WrathCombo.json");
+            pluginConfig = Path.Combine(pluginConfig, "TirelessCombat.json");
             return pluginConfig;
         }
     }
@@ -274,20 +278,20 @@ public class Search(Leasing leasing)
         // Walk every lease once, keeping only the most-recently-updated
         // combo override per Preset — avoids an O(leases) scan being
         // repeated for every preset below.
-        var latestComboOverrides = _leasing.Registrations.Values
+        var latestComboOverrides = _leasing.Book.Leases.Values
         .SelectMany(registration =>
-            registration.CombosControlled
+            registration.Combos
                 .Select(pair => new
                 {
-                    pair.Key,
-                    pair.Value.enabled,
-                    pair.Value.autoMode,
+                    Key = (Preset)pair.Key,
+                    enabled = pair.Value.Enabled,
+                    autoMode = pair.Value.AutoMode,
                     registration.LastUpdated,
                 })
-            .Concat(registration.OptionsControlled
+            .Concat(registration.ComboOptions
                 .Select(pair => new
                 {
-                    pair.Key,
+                    Key = (Preset)pair.Key,
                     enabled = pair.Value,
                     autoMode = false, // Options don't have auto-mode
                     registration.LastUpdated,

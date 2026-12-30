@@ -109,7 +109,7 @@ internal partial class WAR
                 case Preset.WAR_ST_BalanceOpener:
                     DrawBossOnlyChoice(WAR_BalanceOpener_Content);
                     DrawOpenerPotionChoice(WAR_Opener_Potion);
-                   ImGuiEx.TextUnderlined($"{Onslaught.ActionName()} Settings");
+                   Look.Heading($"{Onslaught.ActionName()} Settings");
                     ImGui.Spacing();
                     DrawRadioButton(WAR_ST_BalanceOpener_GapcloserChoice,
                         "Use Gapclosers", "Uses Onslaughts use in opener.", 1, descriptionAsTooltip: true);
@@ -127,7 +127,7 @@ internal partial class WAR
                     DrawSliderInt(0, 75, WAR_ST_InnerRelease_Threshold,
                         Generics.StopEnemyHpPercent);
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     ImGui.NewLine();
                     DrawHorizontalRadioButton(WAR_ST_InnerRelease_Threshold_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
@@ -220,7 +220,7 @@ internal partial class WAR
                     DrawSliderInt(0, 75, WAR_AoE_InnerRelease_Threshold,
                         Generics.StopEnemyHpPercent);
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudYellow, Generics.EnemyTypeCheck);
+                    ImGui.TextColored(Tint.DalamudYellow, Generics.EnemyTypeCheck);
                     ImGui.NewLine();
                     DrawHorizontalRadioButton(WAR_AoE_InnerRelease_Threshold_SubOption,
                         Generics.NonBossEncountersOnly, Generics.HPCheckNonBossEncountersOnly, 0);
@@ -425,7 +425,7 @@ internal partial class WAR
 
                 case Preset.WAR_RawIntuition_Targeting_TT:
                     ImGui.Indent();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+                    ImGuiEx.TextWrapped(Tint.DalamudGrey,
                         "Note: If you are Off-Tanking, and want to use Bloodwhetting on yourself, the expectation would be that you do so via the One-Button Mitigation Feature or the Mitigation options in your rotation.\n" +
                         "You could also mouseover yourself in the party to use Bloodwhetting or raw Intuition in this case.\n" +
                         "If you don't, Nascent Flash would replace the combo, and it would go to the main tank.\n" +
@@ -449,11 +449,11 @@ internal partial class WAR
                         DrawHorizontalRadioButton(WAR_RetargetTomahawk_SmartTargeting,
                             Generics.FurthestOOR, 
                             FormatAndCache(Generics.FurthestOORRetarget, Tomahawk.ActionName()), 0, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         DrawHorizontalRadioButton(WAR_RetargetTomahawk_SmartTargeting,
                             Generics.NearestOOR, 
                             FormatAndCache(Generics.NearestOORRetarget, Tomahawk.ActionName()), 1, 
-                            descriptionColor:ImGuiColors.DalamudWhite);
+                            descriptionColor:Tint.DalamudWhite);
                         ImGuiEx.Spacing(new Vector2(0, 5));
                         ImGui.Unindent();
                         

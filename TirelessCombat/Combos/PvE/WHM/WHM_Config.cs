@@ -1,4 +1,4 @@
-﻿#region
+#region
 using Dalamud.Interface.Colors;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Data;
@@ -31,11 +31,11 @@ internal partial class WHM
 
                 case Preset.WHM_ST_MainCombo:
                     DrawHorizontalRadioButton(WHM_ST_MainCombo_Actions, "On Stones/Glares", "Apply options to all Stones and Glares.", 0,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     DrawHorizontalRadioButton(WHM_ST_MainCombo_Actions, "On Aeros/Dia", "Apply options to all Aeros And Dia.", 1,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     DrawHorizontalRadioButton(WHM_ST_MainCombo_Actions, "On Stone II", "Apply options to Stone II.", 2,
-                        descriptionColor: ImGuiColors.DalamudWhite);
+                        descriptionColor: Tint.DalamudWhite);
                     break;
 
                 case Preset.WHM_ST_MainCombo_Opener:
@@ -55,8 +55,8 @@ internal partial class WHM
                     break;
 
                 case Preset.WHM_ST_MainCombo_Misery:
-                    DrawHorizontalRadioButton(WHM_ST_MainCombo_Misery_Option, "Hold for Burst", "Will attempt to hold for burst as long as possible without overcapping. \nWill prevent afflatus heals from being possible when at full Blood Lily stacks.", 0, descriptionColor: ImGuiColors.DalamudWhite);
-                    DrawHorizontalRadioButton(WHM_ST_MainCombo_Misery_Option, "Use Immediately", "Will Use Immediately to make sure you are free to use Afflatus heals. ", 1, descriptionColor: ImGuiColors.DalamudWhite);
+                    DrawHorizontalRadioButton(WHM_ST_MainCombo_Misery_Option, "Hold for Burst", "Will attempt to hold for burst as long as possible without overcapping. \nWill prevent afflatus heals from being possible when at full Blood Lily stacks.", 0, descriptionColor: Tint.DalamudWhite);
+                    DrawHorizontalRadioButton(WHM_ST_MainCombo_Misery_Option, "Use Immediately", "Will Use Immediately to make sure you are free to use Afflatus heals. ", 1, descriptionColor: Tint.DalamudWhite);
                     break;
 
                 case Preset.WHM_ST_MainCombo_LilyOvercap:
@@ -92,8 +92,8 @@ internal partial class WHM
                     break;
 
                 case Preset.WHM_AoE_DPS_Misery:
-                    DrawHorizontalRadioButton(WHM_AoE_DPS_Misery_Option, "Hold for Burst", "Will attempt to hold for burst as long as possible without overcapping. \nWill prevent afflatus heals from being possible when at full Blood Lily stacks.", 0, descriptionColor: ImGuiColors.DalamudWhite);
-                    DrawHorizontalRadioButton(WHM_AoE_DPS_Misery_Option, "Use Immediately", "Will Use Immediately to make sure you are free to use Afflatus heals. ", 1, descriptionColor: ImGuiColors.DalamudWhite);
+                    DrawHorizontalRadioButton(WHM_AoE_DPS_Misery_Option, "Hold for Burst", "Will attempt to hold for burst as long as possible without overcapping. \nWill prevent afflatus heals from being possible when at full Blood Lily stacks.", 0, descriptionColor: Tint.DalamudWhite);
+                    DrawHorizontalRadioButton(WHM_AoE_DPS_Misery_Option, "Use Immediately", "Will Use Immediately to make sure you are free to use Afflatus heals. ", 1, descriptionColor: Tint.DalamudWhite);
                     break;
 
                 case Preset.WHM_AoE_DPS_LilyOvercap:
@@ -357,7 +357,7 @@ internal partial class WHM
 
                 case Preset.WHM_Re_Asylum:
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudGrey, "Options to try to Retarget Asylum to before Self:");
+                    ImGui.TextColored(Tint.DalamudGrey, "Options to try to Retarget Asylum to before Self:");
                     ImGui.Unindent();
                     DrawHorizontalMultiChoice(WHM_AsylumOptions,
                         Generics.EnemyHardTarget, Generics.EnemyHardTarget, 3, 0);
@@ -367,7 +367,7 @@ internal partial class WHM
 
                 case Preset.WHM_Re_LiturgyOfTheBell:
                     ImGui.Indent();
-                    ImGui.TextColored(ImGuiColors.DalamudGrey, "Options to try to Retarget Liturgy of the Bell to before Self:");
+                    ImGui.TextColored(Tint.DalamudGrey, "Options to try to Retarget Liturgy of the Bell to before Self:");
                     ImGui.Unindent();
                     DrawHorizontalMultiChoice(WHM_LiturgyOfTheBellOptions,
                         Generics.EnemyHardTarget, Generics.EnemyHardTarget, 2, 0);

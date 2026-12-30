@@ -7,6 +7,8 @@ using ECommons.Logging;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using System;
 using System.Threading.Tasks;
+using TirelessCombat.Core;
+using WrathCombo.AutoRotation;
 using WrathCombo.Combos.PvE;
 using WrathCombo.CustomComboNS.Functions;
 using WrathCombo.Extensions;
@@ -136,6 +138,9 @@ public static class StancePartner
             return;
         PluginLog.Verbose(
             $"OnIPCInstanceChange: Trying to cast {action.ActionName()}");
+
+        if (Guard.Check(AutoRotationController.cfg?.Enabled ?? false) is not HoldReason.None)
+            return;
 
         callAgain = true;
 

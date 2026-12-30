@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -135,7 +135,7 @@ remove the conflicting setting in the plugins
 to prevent unexpected behavior and bugs.</value>
   </data>
   <data name="Tooltip_ConflictingWrathSettings" xml:space="preserve">
-    <value>The following Wrath settings are known to conflict with {0}'s Settings:
+    <value>The following Tireless Combat settings are known to conflict with {0}'s Settings:
 {1}
 
 It is recommended you disable these settings to prevent unexpected behavior and bugs.</value>
@@ -176,7 +176,7 @@ to prevent unexpected behavior and bugs.</value>
     <value>Unknown conflict type:</value>
   </data>
   <data name="Wrath_Combo" xml:space="preserve">
-    <value>Wrath Combo</value>
+    <value>Tireless Combat</value>
     <comment>Plugin Name</comment>
   </data>
   <data name="Button_CollapseSidebar" xml:space="preserve">

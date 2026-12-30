@@ -1,4 +1,4 @@
-﻿using Dalamud.Interface;
+using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
@@ -60,7 +60,7 @@ public static class UserConfig
                 Vector2 currentPos = ImGui.GetCursorPos();
                 ImGui.SetCursorPosX(currentPos.X + itemWidth);
                 ImGui.PushTextWrapPos(wrapPos);
-                ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudWhite);
+                ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudWhite);
                 ImGui.Text($"{sliderDescription}");
                 Vector2 height = ImGui.GetItemRectSize();
                 float lines = height.Y / ImGui.GetFontSize();
@@ -82,7 +82,7 @@ public static class UserConfig
                 if (hasAdditionalChoice)
                 {
                     ImGui.SameLine();
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.HealerGreen);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.HealerGreen);
                     ImGui.PushFont(UiBuilder.IconFont);
                     ImGuiEx.Spacing(new Vector2(5, 0));
                     ImGui.TextWrapped($"{FontAwesomeIcon.Search.ToIconString()}");
@@ -180,7 +180,7 @@ public static class UserConfig
                 Vector2 currentPos = ImGui.GetCursorPos();
                 ImGui.SetCursorPosX(currentPos.X + itemWidth);
                 ImGui.PushTextWrapPos(wrapPos);
-                ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudWhite);
+                ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudWhite);
                 ImGui.Text($"{sliderDescription}");
                 Vector2 height = ImGui.GetItemRectSize();
                 float lines = height.Y / ImGui.GetFontSize();
@@ -201,7 +201,7 @@ public static class UserConfig
                 if (hasAdditionalChoice)
                 {
                     ImGui.SameLine();
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.HealerGreen);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.HealerGreen);
                     ImGui.PushFont(UiBuilder.IconFont);
                     ImGuiEx.Spacing(new Vector2(5, 0));
                     ImGui.TextWrapped($"{FontAwesomeIcon.Search.ToIconString()}");
@@ -267,7 +267,7 @@ public static class UserConfig
                 Vector2 currentPos = ImGui.GetCursorPos();
                 ImGui.SetCursorPosX(currentPos.X + itemWidth);
                 ImGui.PushTextWrapPos(wrapPos);
-                ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudWhite);
+                ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudWhite);
                 ImGui.Text($"{sliderDescription}");
                 Vector2 height = ImGui.GetItemRectSize();
                 float lines = height.Y / ImGui.GetFontSize();
@@ -289,7 +289,7 @@ public static class UserConfig
                 if (hasAdditionalChoice)
                 {
                     ImGui.SameLine();
-                    ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.HealerGreen);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Tint.HealerGreen);
                     ImGui.PushFont(UiBuilder.IconFont);
                     ImGuiEx.Spacing(new Vector2(5, 0));
                     ImGui.TextWrapped($"{FontAwesomeIcon.Search.ToIconString()}");
@@ -332,14 +332,14 @@ public static class UserConfig
     public static void DrawRadioButton(string config, string checkBoxName, string checkboxDescription, int outputValue, float itemWidth = 150, Vector4 descriptionColor = new Vector4(), bool descriptionAsTooltip = false)
     {
         ImGui.Indent();
-        if (descriptionColor == new Vector4()) descriptionColor = ImGuiColors.DalamudYellow;
+        if (descriptionColor == new Vector4()) descriptionColor = Tint.DalamudYellow;
         int output = Configuration.GetCustomIntValue(config, outputValue);
         ImGui.PushItemWidth(itemWidth);
         ImGui.SameLine();
         ImGuiEx.Spacing(new Vector2(21, 0));
         bool enabled = output == outputValue;
 
-        if (ImGui.RadioButton($"{checkBoxName}###{config}{outputValue}", enabled))
+        if (Look.RadioButton($"{checkBoxName}###{config}{outputValue}", enabled))
             Configuration.SetCustomIntValue(config, outputValue);
 
         if (!checkboxDescription.IsNullOrEmpty())
@@ -374,7 +374,7 @@ public static class UserConfig
     /// <param name="descriptionColor"></param>
     public static bool DrawHorizontalRadioButton(string config, string checkBoxName, string checkboxDescription, int outputValue, float itemWidth = 150, Vector4 descriptionColor = new Vector4())
     {
-        if (descriptionColor == new Vector4()) descriptionColor = ImGuiColors.DalamudYellow;
+        if (descriptionColor == new Vector4()) descriptionColor = Tint.DalamudYellow;
         int output = Configuration.GetCustomIntValue(config);
         ImGui.SameLine();
         ImGui.PushItemWidth(itemWidth);
@@ -388,7 +388,7 @@ public static class UserConfig
         bool o = false;
         using (ImRaii.PushColor(ImGuiCol.Text, descriptionColor))
         {
-            if (ImGui.RadioButton($"{checkBoxName}###{config}{outputValue}", enabled))
+            if (Look.RadioButton($"{checkBoxName}###{config}{outputValue}", enabled))
             {
                 Configuration.SetCustomIntValue(config, outputValue);
                 o = true;
@@ -421,13 +421,13 @@ public static class UserConfig
     public static void DrawHorizontalBoolRadioButton(string config, string
         checkBoxName, string checkboxDescription, int choice, float itemWidth = 150, Vector4 descriptionColor = new Vector4())
     {
-        if (descriptionColor == new Vector4()) descriptionColor = ImGuiColors.DalamudYellow;
+        if (descriptionColor == new Vector4()) descriptionColor = Tint.DalamudYellow;
         bool[]? values = Configuration.GetCustomBoolArrayValue(config);
         ImGui.PushItemWidth(itemWidth);
 
         using (ImRaii.PushColor(ImGuiCol.Text, descriptionColor))
         {
-            if (ImGui.RadioButton($"{checkBoxName}###{config}{choice}", values[choice]))
+            if (Look.RadioButton($"{checkBoxName}###{config}{choice}", values[choice]))
             {
                 for (var i = 0; i < values.Length; i++)
                     values[i] = false;
@@ -464,7 +464,7 @@ public static class UserConfig
             ImGui.Indent();
         else
         {
-            using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.HealerGreen))
+            using (ImRaii.PushColor(ImGuiCol.Text, Tint.HealerGreen))
             {
                 ImGui.PushFont(UiBuilder.IconFont);
                 ImGui.AlignTextToFramePadding();
@@ -476,7 +476,7 @@ public static class UserConfig
             ImGuiEx.Spacing(new Vector2(3, 0));
             if (isConditionalChoice) ImGui.Indent(); //Align checkbox after the + symbol
         }
-        if (ImGui.Checkbox($"{checkBoxName}##{config}", ref output))
+        if (Look.Checkbox($"{checkBoxName}##{config}", ref output))
         {
             Configuration.SetCustomBoolValue(config, output);
             valChanged = true;
@@ -489,7 +489,7 @@ public static class UserConfig
             if (indentDescription)
                 ImGui.Indent();
 
-            ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey, checkboxDescription);
+            ImGuiEx.TextWrapped(Tint.DalamudGrey, checkboxDescription);
 
             if (indentDescription)
                 ImGui.Unindent();
@@ -512,7 +512,7 @@ public static class UserConfig
     public static void DrawHorizontalMultiChoice(string config, string checkBoxName, string checkboxDescription, int totalChoices, int choice, Vector4 descriptionColor = new Vector4())
     {
         ImGui.Indent();
-        if (descriptionColor == new Vector4()) descriptionColor = ImGuiColors.DalamudWhite;
+        if (descriptionColor == new Vector4()) descriptionColor = Tint.DalamudWhite;
         bool[]? values = Configuration.GetCustomBoolArrayValue(config);
 
         //If new saved options or amount of choices changed, resize and save
@@ -535,7 +535,7 @@ public static class UserConfig
             if (finishPos >= ImGui.GetContentRegionMax().X)
                 ImGui.NewLine();
 
-            if (ImGui.Checkbox($"{checkBoxName}###{config}{choice}", ref values[choice]))
+            if (Look.Checkbox($"{checkBoxName}###{config}{choice}", ref values[choice]))
                 Configuration.SetCustomBoolArrayValue(config, values);
 
             if (!checkboxDescription.IsNullOrEmpty() && ImGui.IsItemHovered())
@@ -561,13 +561,13 @@ public static class UserConfig
         bool[]? values = Configuration.GetCustomBoolArrayValue(config);
         Array.Resize(ref values, PvPCommon.QuickPurify.Statuses.Length);
 
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.ParsedPink);
+        ImGui.PushStyleColor(ImGuiCol.Text, Tint.ParsedPink);
         ImGui.Columns(4, $"{config}", false);
 
         for (var i = 0; i < PvPCommon.QuickPurify.Statuses.Length; i++)
         {
             var status = PvPCommon.QuickPurify.Statuses[i];
-            if (ImGui.Checkbox($"{status.label}###{config}{i}", ref values[i]))
+            if (Look.Checkbox($"{status.label}###{config}{i}", ref values[i]))
                 Configuration.SetCustomBoolArrayValue(config, values);
 
             ImGui.NextColumn();
@@ -636,7 +636,7 @@ public static class UserConfig
     private static void DrawHalvedDifficultyMultiChoice
         (string config, string overrideText = "")
     {
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudYellow);
+        ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudYellow);
         ImGui.Indent();
         ImGui.TextUnformatted(overrideText.IsNullOrEmpty()
             ? "Select what difficulty the above should apply to:"
@@ -648,13 +648,13 @@ public static class UserConfig
             config, "Easiest Content",
             ContentCheck.BottomHalfContentList,
             totalChoices: 2, choice: 0,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
         DrawHorizontalMultiChoice(
             config, "Hardest Content",
             ContentCheck.TopHalfContentList,
             totalChoices: 2, choice: 1,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
     }
 
@@ -680,7 +680,7 @@ public static class UserConfig
     private static void DrawCasualVSHardDifficultyMultiChoice
         (string config, string overrideText = "")
     {
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudYellow);
+        ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudYellow);
         ImGui.Indent();
         ImGui.TextUnformatted(overrideText.IsNullOrEmpty()
             ? "Select what difficulty the above should apply to:"
@@ -692,13 +692,13 @@ public static class UserConfig
             config, "Casual Content",
             ContentCheck.CasualContentList,
             totalChoices: 2, choice: 0,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
         DrawHorizontalMultiChoice(
             config, "'Hard' Content",
             ContentCheck.HardContentList,
             totalChoices: 2, choice: 1,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
     }
 
@@ -727,7 +727,7 @@ public static class UserConfig
     private static void DrawCoredDifficultyMultiChoice
         (string config, string overrideText = "")
     {
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudYellow);
+        ImGui.PushStyleColor(ImGuiCol.Text, Tint.DalamudYellow);
         ImGui.Indent();
         ImGui.TextUnformatted(overrideText.IsNullOrEmpty()
             ? "Select what difficulty the above should apply to:"
@@ -739,19 +739,19 @@ public static class UserConfig
             config, "SoftCore Content",
             ContentCheck.SoftCoreContentList,
             totalChoices: 3, choice: 0,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
         DrawHorizontalMultiChoice(
             config, "MidCore Content",
             ContentCheck.MidCoreContentList,
             totalChoices: 3, choice: 1,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
         DrawHorizontalMultiChoice(
             config, "HardCore Content",
             ContentCheck.HardCoreContentList,
             totalChoices: 3, choice: 2,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
     }
 
@@ -776,7 +776,7 @@ public static class UserConfig
     /// <seealso cref="ContentCheck.IsInBossOnlyContent"/>
     internal static void DrawBossOnlyChoice(UserBoolArray config, string overrideText = "")
     {
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
+        using (ImRaii.PushColor(ImGuiCol.Text, Tint.DalamudYellow))
         {
             ImGui.Text(overrideText.IsNullOrEmpty()
                 ? "Select what kind of content this option applies to:"
@@ -787,14 +787,14 @@ public static class UserConfig
             config, Generics.AllContent,
             "Applies to all content in the game.",
             choice: 0,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
 
         DrawHorizontalBoolRadioButton(
             config, "Boss Only Content",
             "Only applies in instances where you directly fight a boss. Excludes many A Realm Reborn & Heavensward raids that include trash.",
             choice: 1,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
 
         ImGui.NewLine();
@@ -821,7 +821,7 @@ public static class UserConfig
     /// <seealso cref="ContentCheck.IsInBossOnlyContent"/>
     internal static void DrawBossOnlyChoice(UserInt config, string overrideText = "")
     {
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
+        using (ImRaii.PushColor(ImGuiCol.Text, Tint.DalamudYellow))
         {
 
             ImGui.TextUnformatted(overrideText.IsNullOrEmpty()
@@ -833,13 +833,13 @@ public static class UserConfig
             config, Generics.AllContent,
             Generics.AllContentDescription,
             outputValue: 0,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
         DrawHorizontalRadioButton(
             config, Generics.BossOnlyContent,
             Generics.BossOnlyDescription,
             outputValue: 1,
-            descriptionColor: ImGuiColors.DalamudYellow
+            descriptionColor: Tint.DalamudYellow
         );
 
     }
@@ -855,7 +855,7 @@ public static class UserConfig
 
     internal static void DrawOpenerPotionChoice(UserBool config)
     {
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.HealerGreen))
+        using (ImRaii.PushColor(ImGuiCol.Text, Tint.HealerGreen))
         {
             DrawAdditionalBoolChoice(config, "Include Potion?", "Adds the strongest potion appropriate for your job to the opener.");
         }
@@ -996,7 +996,7 @@ public static class UserConfig
         }
 
         if (helpMarkerTextForStack != "")
-            ImGuiComponents.HelpMarker(helpMarkerTextForStack);
+            Look.HelpMarker(helpMarkerTextForStack);
 
             #endregion
 
@@ -1009,7 +1009,7 @@ public static class UserConfig
             ref customStackSetting,
             ref _customStackLongestProperty, ref _customStackTallestProperty,
             thisIsForRaiseStack);
-        ImGuiComponents.HelpMarker("Click this dropdown to open the list of available Target options.\nClick any entry to add it to your Custom Stack, at the bottom.\nThere is a Textbox that says 'Filter...' at the top, type into this to search the list.");
+        Look.HelpMarker("Click this dropdown to open the list of available Target options.\nClick any entry to add it to your Custom Stack, at the bottom.\nThere is a Textbox that says 'Filter...' at the top, type into this to search the list.");
 
             #endregion
 

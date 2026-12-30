@@ -1,4 +1,4 @@
-﻿#region Directives
+#region Directives
 
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Interface;
@@ -25,7 +25,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Numerics;
 using System.Text;
-using WrathCombo.API.Enum;
+using TirelessCombat.Core;
 using WrathCombo.AutoRotation;
 using WrathCombo.Combos.PvE;
 using WrathCombo.Combos.PvE.ALL;
@@ -49,7 +49,7 @@ using Status = Dalamud.Game.ClientState.Statuses.IStatus;
 
 namespace WrathCombo.Window.Tabs;
 
-internal class Debug : ConfigWindow, IDisposable
+internal class Debug : ConfigWindow
 {
     public static bool DebugConfig;
     private static int _sheetCustomId = 0;
@@ -81,23 +81,23 @@ internal class Debug : ConfigWindow, IDisposable
     private const string VariantPresetPrefix = "Variant_";
 
     private static int CountLeaseJobCombos(Lease lease) =>
-        lease.CombosControlled.Keys.Count(p =>
-            !p.ToString().StartsWith(VariantPresetPrefix, StringComparison.Ordinal));
+        lease.Combos.Keys.Count(p =>
+            !((Preset)p).ToString().StartsWith(VariantPresetPrefix, StringComparison.Ordinal));
 
     private static string FormatLeaseVariantStatus(Lease lease)
     {
-        var variantParents = lease.CombosControlled
-            .Where(kvp => kvp.Key is Preset.Variant_Tank or Preset.Variant_Healer
+        var variantParents = lease.Combos
+            .Where(kvp => (Preset)kvp.Key is Preset.Variant_Tank or Preset.Variant_Healer
                 or Preset.Variant_Melee or Preset.Variant_PhysRanged or Preset.Variant_Magic)
             .ToList();
-        var variantOptionCount = lease.OptionsControlled.Keys.Count(p =>
-            p.ToString().StartsWith(VariantPresetPrefix, StringComparison.Ordinal));
+        var variantOptionCount = lease.ComboOptions.Keys.Count(p =>
+            ((Preset)p).ToString().StartsWith(VariantPresetPrefix, StringComparison.Ordinal));
 
         var variantControlled = variantParents.Count + variantOptionCount;
         if (variantControlled == 0)
             return "off";
 
-        var parentEnabled = variantParents.Any(kvp => kvp.Value.enabled);
+        var parentEnabled = variantParents.Any(kvp => kvp.Value.Enabled);
         var status = parentEnabled ? "on" : "partial";
         return $"{status} ({variantControlled})";
     }
@@ -114,12 +114,12 @@ internal class Debug : ConfigWindow, IDisposable
 
         if (DebugConfig)
         {
-            ImGuiEx.Text(ImGuiColors.HealerGreen, "You are now in config debug mode.");
+            ImGuiEx.Text(Tint.HealerGreen, "You are now in config debug mode.");
             _debugError = "";
         }
 
         if (_debugError != "")
-            ImGuiEx.Text(ImGuiColors.DalamudRed, _debugError);
+            ImGuiEx.Text(Tint.DalamudRed, _debugError);
 
         ImGui.Text("Debug Config: ");
         ImGui.SameLine();
@@ -212,7 +212,7 @@ internal class Debug : ConfigWindow, IDisposable
             }
         }
 
-        ImGuiComponents.HelpMarker(
+        Look.HelpMarker(
             "Paste a base64 encoded configuration here to load it into the plugin." +
             "\nThis comes from a debug file." +
             "\nThis will overwrite your current configuration temporarily, restoring your own configuration when you disable debug mode." +
@@ -242,13 +242,13 @@ internal class Debug : ConfigWindow, IDisposable
         ImGui.Text("Status Effects");
         ImGui.Separator();
 
-        if (ImGui.CollapsingHeader("Player Statuses"))
+        if (Look.Fold("Player Statuses"))
         {
             DrawStatuses(player);
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("Target Statuses"))
+        if (Look.Fold("Target Statuses"))
         {
             DrawStatuses(target);
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
@@ -263,7 +263,7 @@ internal class Debug : ConfigWindow, IDisposable
         ImGui.Text("Character");
         ImGui.Separator();
 
-        if (ImGui.CollapsingHeader("Player Data"))
+        if (Look.Fold("Player Data"))
         {
             CustomStyleText("Health:", $"{player.CurrentHp:N0} / {player.MaxHp:N0} ({MathF.Round(PlayerHealthPercentageHp(), 2)}%)");
             CustomStyleText("MP:", $"{player.CurrentMp:N0} / {player.MaxMp:N0}");
@@ -405,17 +405,17 @@ internal class Debug : ConfigWindow, IDisposable
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("Target Data"))
+        if (Look.Fold("Target Data"))
         {
             DrawTargetInfo(target);
         }
 
-        if (ImGui.CollapsingHeader("All Enemies"))
+        if (Look.Fold("All Enemies"))
         {
             ImGui.Indent();
             foreach (var e in Svc.Objects.Where(x => x.IsHostile()))
             {
-                if (ImGui.CollapsingHeader($"{e.Name} ({e.GameObjectId})"))
+                if (Look.Fold($"{e.Name} ({e.GameObjectId})"))
                 {
                     DrawTargetInfo(e);
                 }
@@ -432,7 +432,7 @@ internal class Debug : ConfigWindow, IDisposable
         ImGui.Text("Party");
         ImGui.Separator();
 
-        if (ImGui.CollapsingHeader("Party Data"))
+        if (Look.Fold("Party Data"))
         {
             CustomStyleText("Party ID:", Svc.Party.PartyId);
             CustomStyleText("Party Size:", GetPartyMembers().Count);
@@ -459,7 +459,7 @@ internal class Debug : ConfigWindow, IDisposable
             }
         }
 
-        if (ImGui.CollapsingHeader("Member Data"))
+        if (Look.Fold("Member Data"))
         {
             foreach (var member in GetPartyMembers())
             {
@@ -532,7 +532,7 @@ internal class Debug : ConfigWindow, IDisposable
                 x.RowId is not (41593 or 41632))
             .OrderBy(x => x.RowId);
 
-        if (ImGui.CollapsingHeader("Action Data"))
+        if (Look.Fold("Action Data"))
         {
             CustomStyleText("Time Since Last Action:", $"{ActionWatching.TimeSinceLastAction}");
             CustomStyleText("Last Action:",
@@ -600,7 +600,7 @@ internal class Debug : ConfigWindow, IDisposable
                     }
 
                     int stepIndex = 0;
-                    if (ImGui.CollapsingHeader("Opener Actions"))
+                    if (Look.Fold("Opener Actions"))
                     {
                         ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
                         foreach (var action in WrathOpener.CurrentOpener.OpenerActions)
@@ -629,7 +629,7 @@ internal class Debug : ConfigWindow, IDisposable
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("ActionReady"))
+        if (Look.Fold("ActionReady"))
         {
             if (ImGui.TreeNode("PvE"))
             {
@@ -681,7 +681,7 @@ internal class Debug : ConfigWindow, IDisposable
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("ActionSheet"))
+        if (Look.Fold("ActionSheet"))
         {
             var prevAction = _debugSpell == null
                 ? "Select Action"
@@ -836,12 +836,12 @@ internal class Debug : ConfigWindow, IDisposable
 
 
                 ImGui.Spacing();
-                if (ImGui.CollapsingHeader("Enemies in Range"))
+                if (Look.Fold("Enemies in Range"))
                 {
                     ImGui.Indent();
                     foreach (var e in EnemiesInRange(_debugSpell.Value.RowId))
                     {
-                        if (ImGui.CollapsingHeader($"{e?.Name}###{e?.SafeGameObjectId}"))
+                        if (Look.Fold($"{e?.Name}###{e?.SafeGameObjectId}"))
                         {
                             DrawTargetInfo(e);
                         }
@@ -860,7 +860,7 @@ internal class Debug : ConfigWindow, IDisposable
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("Action Retargeting"))
+        if (Look.Fold("Action Retargeting"))
         {
             var retargets = P.ActionRetargeting.Retargets;
 
@@ -868,14 +868,14 @@ internal class Debug : ConfigWindow, IDisposable
                 $"{retargets.Select(x => x.Value.ID)
                     .Distinct().Count()}");
             CustomStyleText("Current Total Retargeting entries:", $"{retargets.Count}");
-            ImGuiComponents.HelpMarker("This includes all entries for combos' Replaced Actions as well.");
+            Look.HelpMarker("This includes all entries for combos' Replaced Actions as well.");
 
             if (retargets.Count > 0)
             {
                 ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
 
                 ImGui.Indent();
-                ImGuiEx.TextUnderlined("Retargets:");
+                Look.Heading("Retargets:");
                 var first = true;
                 var distinctRetargets = retargets
                     .OrderBy(x => x.Key);
@@ -893,7 +893,7 @@ internal class Debug : ConfigWindow, IDisposable
                     ImGui.SameLine();
                     ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 110f.Scale() - width);
                     ImGui.Text("");
-                    ImGuiComponents.HelpMarker("If you see the ID constantly changing, that's a sign that the Retarget is constantly being Partially Overwritten.\n\nThis occurs when two different Retargets keep being registered, which do not fully overwrite each other (they do not share the same Replaced Actions).\nUsually this is when you have a retargeting of an action in Feature and also in a Main Combo, and is a sign that both/all the Retargets will likely work.");
+                    Look.HelpMarker("If you see the ID constantly changing, that's a sign that the Retarget is constantly being Partially Overwritten.\n\nThis occurs when two different Retargets keep being registered, which do not fully overwrite each other (they do not share the same Replaced Actions).\nUsually this is when you have a retargeting of an action in Feature and also in a Main Combo, and is a sign that both/all the Retargets will likely work.");
 
                     ImGui.Indent();
 
@@ -902,12 +902,12 @@ internal class Debug : ConfigWindow, IDisposable
                         val.ReplacedActions.Select(x => x.ActionName()));
                     ImGuiEx.Text("Replaced Actions:");
                     ImGui.SameLine();
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey, replacedActionsString);
+                    ImGuiEx.TextWrapped(Tint.DalamudGrey, replacedActionsString);
                     ImGui.Unindent(10f.Scale());
 
                     CustomStyleText($"Resolver: {val.ResolverName}",
                         $"Resolved Target: '{val.Resolver()?.Name ?? "Null"}'");
-                    ImGuiComponents.HelpMarker("Resolvers may only resolve to a fallback target,\nexcept under conditions where the Retargeting would actually be applied.");
+                    Look.HelpMarker("Resolvers may only resolve to a fallback target,\nexcept under conditions where the Retargeting would actually be applied.");
 
                     var createdTimeString = val.Created.ToString(@"HH\:mm\:ss");
                     CustomStyleText($"Created: {createdTimeString}",
@@ -921,7 +921,7 @@ internal class Debug : ConfigWindow, IDisposable
             }
         }
 
-        if (ImGui.CollapsingHeader("Simple Target Resolvers"))
+        if (Look.Fold("Simple Target Resolvers"))
         {
             if (ImGui.TreeNode("SimpleTarget Stack Data"))
             {
@@ -1331,7 +1331,7 @@ internal class Debug : ConfigWindow, IDisposable
         ImGui.Text("Other");
         ImGui.Separator();
 
-        if (ImGui.CollapsingHeader("Blue Mage Data"))
+        if (Look.Fold("Blue Mage Data"))
         {
             if (ImGui.TreeNode("Active Spells"))
             {
@@ -1342,14 +1342,14 @@ internal class Debug : ConfigWindow, IDisposable
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("Miscellaneous Data"))
+        if (Look.Fold("Miscellaneous Data"))
         {
             CustomStyleText("Countdown Active:", $"{CountdownActive}");
             CustomStyleText("Countdown Remaining:", $"{CountdownRemaining}");
             CustomStyleText("Raidwide Incoming:", $"{GroupDamageIncoming()} {(GroupDamageIncoming(out var multi) ? $"Multi: {multi}" : "")}");
 
             ImGui.Indent();
-            if (ImGui.CollapsingHeader("Occult Crescent Job Icons"))
+            if (Look.Fold("Occult Crescent Job Icons"))
             {
                 ImGui.Text("Icons in `ui/uld/MKDSupportJob.uld`");
                 ImGui.NewLine();
@@ -1381,14 +1381,14 @@ internal class Debug : ConfigWindow, IDisposable
             ImGui.Unindent();
         }
 
-        if (ImGui.CollapsingHeader("VFX Info"))
+        if (Look.Fold("VFX Info"))
         {
             ImGui.Indent();
 
             CustomStyleText($"Shared Damage Effect On", CheckForSharedDamageEffect(out bool multihit, out var poorsap, 45) ? $"{poorsap?.Name} {GetTargetDistance(poorsap):F1}y Multi-Hit {multihit}" : "");
             CustomStyleText($"Tankbuster Detected On", $"{(TryGetTankBusterTarget(out var tankBusterTarget) ? tankBusterTarget?.Name : "")}");
 
-            if (ImGui.CollapsingHeader("Friendly Target VFX"))
+            if (Look.Fold("Friendly Target VFX"))
             {
                 ImGuiEx.TextWrapped($"Mainly to be used with ARR and real party members since they don't actually get added to the party for some reason.");
                 ImGui.Separator();
@@ -1398,7 +1398,7 @@ internal class Debug : ConfigWindow, IDisposable
                     DrawVFXTree(obj);
                 }
             }
-            if (ImGui.CollapsingHeader("Hostile Target VFX"))
+            if (Look.Fold("Hostile Target VFX"))
             {
                 foreach (var obj in Svc.Objects.Where(x => x.IsHostile()))
                 {
@@ -1409,15 +1409,15 @@ internal class Debug : ConfigWindow, IDisposable
             ImGui.Unindent();
         }
 
-        if (ImGui.CollapsingHeader("Auto-Rotation Info"))
+        if (Look.Fold("Auto-Rotation Info"))
         {
             ImGui.Indent();
-            if (ImGui.CollapsingHeader("Heal Targets"))
+            if (Look.Fold("Heal Targets"))
             {
                 ImGui.Indent();
                 foreach (var t in AutoRotationController.HealerTargeting.HealTargets())
                 {
-                    if (ImGui.CollapsingHeader($"{t.Name}###{t.SafeGameObjectId}"))
+                    if (Look.Fold($"{t.Name}###{t.SafeGameObjectId}"))
                         DrawTargetInfo(t);
                 }
                 ImGui.Unindent();
@@ -1425,20 +1425,20 @@ internal class Debug : ConfigWindow, IDisposable
             ImGui.Unindent();
         }
 
-        if (ImGui.CollapsingHeader("Pending HP"))
+        if (Look.Fold("Pending HP"))
         {
             ImGui.Indent();
             foreach (var p in SimpleTargetState.TargetStates)
             {
                 if (p.GameObjectID.GetObject() is IBattleChara t)
                 {
-                    if (ImGui.CollapsingHeader($"{t?.Name}###SimpleTarget{p.GameObjectID}"))
+                    if (Look.Fold($"{t?.Name}###SimpleTarget{p.GameObjectID}"))
                     {
                         CustomStyleText($"ID", $"{p.GameObjectID}");
                         CustomStyleText($"HP", $"{p.CurrentHP} ({GetTargetHPPercent(t, forceUsePending: true):N0}%)");
                         CustomStyleText($"Object HP", $"{t.CurrentHp} ({GetTargetHPPercent(t, forceUsePending: false):N0}%)");
 
-                        if (ImGui.CollapsingHeader($"Action Efftcts###af{t.GameObjectId}"))
+                        if (Look.Fold($"Action Efftcts###af{t.GameObjectId}"))
                         {
                             foreach (var eff in t.Struct()->ActionEffectHandler.IncomingEffects)
                             {
@@ -1460,14 +1460,10 @@ internal class Debug : ConfigWindow, IDisposable
                 }
             }
 
-            foreach (var pending in ActionWatching.PendingHPChanges)
-            {
-                ImGui.Text($"{pending.gameObjectId.GetObject()?.Name} {pending.gameObjectId} {pending.globalSequence}");
-            }
             ImGui.Unindent();
         }
 
-        if (ImGui.CollapsingHeader("Battle Data"))
+        if (Look.Fold("Battle Data"))
         {
             CustomStyleText($"Battle Data Loaded", $"{BattleData.BattleDataLoaded}");
             CustomStyleText($"Pausing Actions:", $"{BattleData.PauseActions()}");
@@ -1476,7 +1472,7 @@ internal class Debug : ConfigWindow, IDisposable
             CustomStyleText($"Ignored Raidwides:", $"{BattleData.IgnoreRaidwideAIDs.Count}");
         }
 
-        if (ImGui.CollapsingHeader("Items"))
+        if (Look.Fold("Items"))
         {
             foreach (var pot in Items.AllPots)
             {
@@ -1484,7 +1480,7 @@ internal class Debug : ConfigWindow, IDisposable
             }
         }
 
-        if (ImGui.CollapsingHeader("Custom Actions"))
+        if (Look.Fold("Custom Actions"))
         {
             foreach (var act in P.CustomActions.Manager.Actions)
             {
@@ -1492,7 +1488,7 @@ internal class Debug : ConfigWindow, IDisposable
             }
         }
 
-        if (ImGui.CollapsingHeader("Deep Dungeons"))
+        if (Look.Fold("Deep Dungeons"))
         {
             foreach (var pomander in Enum.GetValues<Pomanders>())
             {
@@ -1514,24 +1510,24 @@ internal class Debug : ConfigWindow, IDisposable
             _wrathLease = null;
         }
 
-        if (ImGui.CollapsingHeader("Wrath IPC"))
+        if (Look.Fold("Control by other plugins"))
         {
-            CustomStyleText("Wrath Leased:", _wrathLease is not null);
+            CustomStyleText("Test lease:", _wrathLease is not null);
             if (_wrathLease is null)
             {
                 ImGui.Indent();
                 if (ImGui.Button("Register"))
                 {
-                    _wrathLease = P.IPC.RegisterForLease("WrathCombo", "WrathCombo", WrathIPCCallback);
+                    _wrathLease = P.IPC.RegisterForLease("TirelessCombat", "Tireless Combat", WrathIPCCallback);
                 }
                 ImGui.Unindent();
             }
 
             if (_wrathLease is not null)
             {
-                var wrathRegistration = P.IPC.Leasing.Registrations[_wrathLease!.Value];
+                var wrathRegistration = P.IPC.Leasing.Book.Leases[_wrathLease!.Value];
                 CustomStyleText("Lease GUID", $"{_wrathLease}");
-                CustomStyleText("Configurations: ", $"{wrathRegistration.SetsLeased}");
+                CustomStyleText("Configurations: ", $"{wrathRegistration.Count}");
                 CustomStyleText(
                     "Lease combos",
                     $"Combos: {CountLeaseJobCombos(wrathRegistration),-3}; " +
@@ -1549,11 +1545,6 @@ internal class Debug : ConfigWindow, IDisposable
                 if (ImGui.Button("Set Autorot For Job"))
                 {
                     P.IPC.SetCurrentJobAutoRotationReady(_wrathLease!.Value);
-                }
-                ImGui.SameLine();
-                if (ImGui.Button("Set Autorot For WHM"))
-                {
-                    P.IPC.Leasing.AddRegistrationForCurrentJob(_wrathLease!.Value, jobOverride: Job.WHM);
                 }
 
                 ImGuiEx.Spacing(new Vector2(10, 10));
@@ -1602,30 +1593,30 @@ internal class Debug : ConfigWindow, IDisposable
 
             CustomStyleText("All Leases:", "");
 
-            if (P.IPC.Leasing.Registrations.Count > 0)
+            if (P.IPC.Leasing.Book.Leases.Count > 0)
             {
                 ImGui.SameLine();
                 if (ImGui.Button("Release All Leases"))
                 {
-                    P.IPC.Leasing.SuspendLeases();
+                    P.IPC.Leasing.Book.RevokeAll();
                     _wrathLease = null;
                 }
             }
 
-            if (P.IPC.Leasing.Registrations.Count > 0)
+            if (P.IPC.Leasing.Book.Leases.Count > 0)
             {
-                foreach (var registration in P.IPC.Leasing.Registrations)
+                foreach (var registration in P.IPC.Leasing.Book.Leases)
                 {
-                    var jobs = registration.Value.JobsControlled.Count > 0
-                        ? string.Join(",", registration.Value.JobsControlled.Keys)
+                    var jobs = registration.Value.ReadyJob is not null
+                        ? string.Join(",", P.IPC.Leasing.JobsOf(registration.Value))
                         : "0";
                     var combos = CountLeaseJobCombos(registration.Value);
                     var variants = FormatLeaseVariantStatus(registration.Value);
 
                     CustomStyleText(
-                        $"{registration.Value.PluginName}",
-                        $"Configurations: {registration.Value.SetsLeased,3}; " +
-                        $"Auto-Rotation: {registration.Value.AutoRotationControlled.Count > 0}");
+                        $"{registration.Value.Name}",
+                        $"Configurations: {registration.Value.Count,3}; " +
+                        $"Auto-Rotation: {registration.Value.State}");
 
                     ImGui.NewLine();
                     ImGuiEx.Spacing(new Vector2(10, 0));
@@ -1668,7 +1659,7 @@ internal class Debug : ConfigWindow, IDisposable
             ImGuiEx.Spacing(new Vector2(0f, SpacingSmall));
         }
 
-        if (ImGui.CollapsingHeader("Orbwalker IPC"))
+        if (Look.Fold("Orbwalker IPC"))
         {
             CustomStyleText("Plugin Installed & On:", $"{OrbwalkerIPC.IsEnabled}");
             if (OrbwalkerIPC.IsEnabled)
@@ -1696,7 +1687,7 @@ internal class Debug : ConfigWindow, IDisposable
             }
         }
 
-        if (ImGui.CollapsingHeader("Action Request"))
+        if (Look.Fold("Action Request"))
         {
             ImGui.Indent();
             ActionRequestDebugUI.Draw();
@@ -1709,18 +1700,18 @@ internal class Debug : ConfigWindow, IDisposable
 
         #region Hidden Features
 
-        if (ImGui.Checkbox("Show Hidden Features",
+        if (Look.Checkbox("Show Hidden Features",
                 ref Service.Configuration.ShowHiddenFeatures))
             Service.Configuration.Save();
 
-        ImGuiComponents.HelpMarker("Some features can be marked as hidden, and will only be shown if this setting is enabled.\nThis is here instead of on the Settings tab while this behavior is still early in its life, and to keep such features more secretive.");
+        Look.HelpMarker("Some features can be marked as hidden, and will only be shown if this setting is enabled.\nThis is here instead of on the Settings tab while this behavior is still early in its life, and to keep such features more secretive.");
 
         ImGui.SameLine();
-        ImGui.TextColored(ImGuiColors.DalamudGrey, "(Do NOT publicly direct users to this setting!)");
+        ImGui.TextColored(Tint.DalamudGrey, "(Do NOT publicly direct users to this setting!)");
         if (Service.Configuration.ShowHiddenFeatures)
         {
             ImGui.Indent();
-            ImGuiEx.TextWrapped(ImGuiColors.DalamudGrey,
+            ImGuiEx.TextWrapped(Tint.DalamudGrey,
                 "Hidden Features are minor one-offs that are not priorities for dev time.\n" +
                 "Do not request new ones or maintenance for existing ones publicly.\n" +
                 "Do not expect Hidden Features to be maintained or even stick around after they cease to be applicable.");
@@ -1912,7 +1903,7 @@ internal class Debug : ConfigWindow, IDisposable
         ImGui.NextColumn();
 
         // Optional Color
-        Vector4 textColor = optionalColor ?? ImGuiColors.DalamudGrey;
+        Vector4 textColor = optionalColor ?? Tint.DalamudGrey;
         ImGui.PushStyleColor(ImGuiCol.Text, textColor);
 
         // Optional Monofont
@@ -1994,7 +1985,7 @@ internal class Debug : ConfigWindow, IDisposable
         UpdateCaches(true, true, false);
     }
 
-    public new static void Dispose()
+    public static void Dispose()
     {
         DisableDebugConfig();
     }
